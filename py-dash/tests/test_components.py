@@ -5,7 +5,9 @@ which drives Chrome (headless; see pyproject.toml).
 """
 
 from dash import Dash, Input, Output, html
+from dash.testing.wait import until
 from selenium.webdriver.common.by import By
+from selenium.webdriver.support.select import Select as SeleniumSelect
 
 import dash_carbonite as dc
 
@@ -89,3 +91,279 @@ def test_fonts_are_served(dash_duo):
         """
     )
     assert status == [200, "font/woff2"]
+
+
+def shadow_select(dash_duo, selector):
+    """The native <select> inside a Carbon select's shadow root, for Selenium's Select."""
+    host = dash_duo.find_element(selector)
+    return SeleniumSelect(host.shadow_root.find_element(By.CSS_SELECTOR, "select"))
+
+
+def choose(dash_duo, selector, label):
+    """Pick an option by typing its label, as a user can on a focused select.
+
+    (Selenium's select_by_value fires only `change`; a user's pick also
+    fires `input`, which is what Carbon listens to.)
+    """
+    host = dash_duo.find_element(selector)
+    host.shadow_root.find_element(By.CSS_SELECTOR, "select").send_keys(label)
+
+
+def test_select_reports_choices_and_takes_callback_options(dash_duo):
+    app = Dash(__name__)
+    app.layout = html.Div(
+        [
+            dc.Select(id="year", label="Year", options=[2024, 2025]),
+            dc.Button("More years", id="more"),
+            html.P(id="out"),
+        ]
+    )
+
+    @app.callback(Output("out", "children"), Input("year", "value"))
+    def show(value):
+        return f"value: {value!r}"
+
+    @app.callback(
+        Output("year", "options"), Output("year", "value"), Input("more", "n_clicks"), prevent_initial_call=True
+    )
+    def more_years(_):
+        return [2023, 2024, 2025, 2026], 2026
+
+    dash_duo.start_server(app)
+    dash_duo.wait_for_text_to_equal("#out", "value: None")
+    # Nothing selected yet: Carbon shows the placeholder
+    assert shadow_select(dash_duo, "#year").first_selected_option.text.strip() == "Choose an option"
+
+    # A numeric value comes back as a number
+    choose(dash_duo, "#year", "2025")
+    dash_duo.wait_for_text_to_equal("#out", "value: 2025")
+
+    # New options and value from a callback: the native select follows
+    dash_duo.find_element("#more").click()
+    dash_duo.wait_for_text_to_equal("#out", "value: 2026")
+    select = shadow_select(dash_duo, "#year")
+    assert [option.get_attribute("value") for option in select.options] == ["2023", "2024", "2025", "2026"]
+    assert select.first_selected_option.get_attribute("value") == "2026"
+
+    assert dash_duo.get_logs() == []
+
+
+def test_select_keeps_its_value_when_the_options_change(dash_duo):
+    app = Dash(__name__)
+    app.layout = html.Div(
+        [
+            dc.Select(id="size", options=["S", "M", "L"], value="M"),
+            dc.Button("Add XL", id="add"),
+            html.P(id="out"),
+        ]
+    )
+
+    @app.callback(Output("out", "children"), Input("size", "value"))
+    def show(value):
+        return f"value: {value!r}"
+
+    @app.callback(Output("size", "options"), Input("add", "n_clicks"), prevent_initial_call=True)
+    def add(_):
+        return ["XS", "S", "M", "L", "XL"]
+
+    dash_duo.start_server(app)
+    dash_duo.wait_for_element("#size")
+    assert shadow_select(dash_duo, "#size").first_selected_option.get_attribute("value") == "M"
+
+    # The user picks L, then the options change: L stays selected
+    choose(dash_duo, "#size", "L")
+    dash_duo.wait_for_text_to_equal("#out", "value: 'L'")
+    dash_duo.find_element("#add").click()
+    until(lambda: len(shadow_select(dash_duo, "#size").options) == 5, timeout=4)
+    assert shadow_select(dash_duo, "#size").first_selected_option.get_attribute("value") == "L"
+
+    assert dash_duo.get_logs() == []
+
+
+def test_page_has_a_header_and_sets_the_theme(dash_duo):
+    app = Dash(__name__)
+    app.layout = dc.Page(
+        html.P("Hello", id="content"),
+        title="Sales Dashboard",
+        logo=html.Img(src="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1 1'/>", height=24),
+        header_content=dc.Select(id="region", options=["World"], value="World", size="sm"),
+        theme="g10",
+    )
+
+    dash_duo.start_server(app)
+    dash_duo.wait_for_text_to_equal(".carbonite-header-title", "Sales Dashboard")
+
+    script = dash_duo.driver.execute_script
+    assert script("return document.documentElement.dataset.carbonTheme") == "g10"
+    # The content starts below the fixed 3rem header
+    header_bottom = script("return document.querySelector('cds-header').getBoundingClientRect().bottom")
+    content_top = script("return document.getElementById('content').getBoundingClientRect().top")
+    assert header_bottom == 48
+    assert content_top > header_bottom
+    assert dash_duo.find_element(".carbonite-header-content #region")
+
+    assert dash_duo.get_logs() == []
+
+
+def current_nav_links(dash_duo):
+    """The labels of the side nav links Carbon shows as the current page."""
+    return dash_duo.driver.execute_script(
+        """
+        return [...document.querySelectorAll('cds-side-nav-link')]
+            .filter(link => link.shadowRoot.querySelector('a').classList.contains('cds--side-nav__link--current'))
+            .map(link => link.textContent.trim());
+        """
+    )
+
+
+def test_side_nav_navigates_without_reloading(dash_duo):
+    from dash import dcc
+
+    app = Dash(__name__)
+    app.layout = dc.Page(
+        [dcc.Location(id="url"), html.H1(id="heading")],
+        title="Shop",
+        sidebar=dc.SideNav(
+            [
+                dc.NavItem("Home", href="/"),
+                dc.NavItem("Sales", href="/sales"),
+                dc.NavItem("Costs", href="/costs"),
+            ]
+        ),
+    )
+
+    @app.callback(Output("heading", "children"), Input("url", "pathname"))
+    def show(pathname):
+        return {"/sales": "Sales", "/costs": "Costs"}.get(pathname, "Home")
+
+    # Wider than Carbon's lg breakpoint (1056px), where the nav is always shown
+    dash_duo.driver.set_window_size(1280, 800)
+    dash_duo.start_server(app)
+    dash_duo.wait_for_text_to_equal("#heading", "Home")
+    assert current_nav_links(dash_duo) == ["Home"]
+
+    # Survives only if the page isn't reloaded
+    dash_duo.driver.execute_script("window.notReloaded = true")
+
+    dash_duo.find_element("cds-side-nav-link[href='/sales']").click()
+    dash_duo.wait_for_text_to_equal("#heading", "Sales")
+    assert dash_duo.driver.current_url.endswith("/sales")
+    assert current_nav_links(dash_duo) == ["Sales"]
+
+    dash_duo.find_element("cds-side-nav-link[href='/costs']").click()
+    dash_duo.wait_for_text_to_equal("#heading", "Costs")
+
+    # Back
+    dash_duo.driver.back()
+    dash_duo.wait_for_text_to_equal("#heading", "Sales")
+    until(lambda: current_nav_links(dash_duo) == ["Sales"], timeout=4)
+
+    assert dash_duo.driver.execute_script("return window.notReloaded") is True
+    # On a wide window the nav is shown beside the content, with no menu button
+    assert dash_duo.find_element("cds-side-nav-link[href='/']").is_displayed()
+    assert not dash_duo.find_element("cds-header-menu-button").is_displayed()
+
+    assert dash_duo.get_logs() == []
+
+
+def test_page_nav_items_link_dash_pages(dash_duo):
+    import dash
+
+    app = Dash(__name__, use_pages=True, pages_folder="")
+    dash.register_page("home", path="/", name="Overview", order=0, layout=html.H1("Overview page", id="heading"))
+    dash.register_page("reports", path="/reports", name="Reports", order=1, layout=html.H1("Reports page", id="heading"))
+
+    items = dc.page_nav_items()
+    assert [(item.children, item.href) for item in items] == [("Overview", "/"), ("Reports", "/reports")]
+
+    app.layout = dc.Page(dash.page_container, title="Pages", sidebar=dc.SideNav(items))
+
+    dash_duo.driver.set_window_size(1280, 800)
+    dash_duo.start_server(app)
+    dash_duo.wait_for_text_to_equal("#heading", "Overview page")
+    dash_duo.driver.execute_script("window.notReloaded = true")
+
+    dash_duo.find_element("cds-side-nav-link[href='/reports']").click()
+    dash_duo.wait_for_text_to_equal("#heading", "Reports page")
+    assert current_nav_links(dash_duo) == ["Reports"]
+    assert dash_duo.driver.execute_script("return window.notReloaded") is True
+
+    assert dash_duo.get_logs() == []
+
+
+def test_side_nav_opens_from_the_menu_button_on_small_screens(dash_duo):
+    from dash import dcc
+
+    app = Dash(__name__)
+    app.layout = dc.Page(
+        [dcc.Location(id="url"), html.H1(id="heading")],
+        sidebar=dc.SideNav([dc.NavItem("Home", href="/"), dc.NavItem("Sales", href="/sales")]),
+    )
+
+    @app.callback(Output("heading", "children"), Input("url", "pathname"))
+    def show(pathname):
+        return "Sales" if pathname == "/sales" else "Home"
+
+    dash_duo.driver.set_window_size(400, 800)
+    dash_duo.start_server(app)
+    dash_duo.wait_for_text_to_equal("#heading", "Home")
+
+    expanded = lambda: dash_duo.driver.execute_script("return document.querySelector('cds-side-nav').expanded")
+    assert expanded() is False
+
+    dash_duo.find_element("cds-header-menu-button").click()
+    until(lambda: expanded() is True, timeout=4)
+
+    # Choosing a page navigates and closes the nav
+    dash_duo.find_element("cds-side-nav-link[href='/sales']").click()
+    dash_duo.wait_for_text_to_equal("#heading", "Sales")
+    until(lambda: expanded() is False, timeout=4)
+
+    assert dash_duo.get_logs() == []
+
+
+def test_rail_side_nav_shows_icons_and_expands_on_hover(dash_duo):
+    from dash import dcc
+    from selenium.webdriver.common.action_chains import ActionChains
+
+    app = Dash(__name__)
+    app.layout = dc.Page(
+        [dcc.Location(id="url"), html.H1("Content", id="heading")],
+        sidebar=dc.SideNav(
+            [
+                dc.NavItem("Home", href="/", icon=dc.icon("home")),
+                dc.NavItem("Reports", href="/reports", icon=dc.icon("report")),
+            ],
+            rail=True,
+        ),
+    )
+
+    dash_duo.driver.set_window_size(1280, 800)
+    dash_duo.start_server(app)
+    dash_duo.wait_for_text_to_equal("#heading", "Content")
+
+    script = dash_duo.driver.execute_script
+    nav_width = lambda: script(
+        "return document.querySelector('cds-side-nav').shadowRoot.querySelector('.cds--side-nav').getBoundingClientRect().width"
+    )
+    content_left = lambda: script("return document.getElementById('heading').getBoundingClientRect().left")
+
+    # A 3rem strip of icons, with the content after it
+    until(lambda: nav_width() == 48, timeout=4)
+    assert content_left() == 48 + 16
+    icon_box = script(
+        "const r = document.querySelector('cds-side-nav-link svg').getBoundingClientRect(); return [r.width, r.height];"
+    )
+    assert icon_box == [16, 16]
+
+    # Hovering expands it over the content, which stays put
+    ActionChains(dash_duo.driver).move_to_element(dash_duo.find_element("cds-side-nav-link[href='/reports']")).perform()
+    until(lambda: nav_width() == 256, timeout=4)
+    assert content_left() == 48 + 16
+
+    # A rail stays a strip on small screens too
+    dash_duo.driver.set_window_size(400, 800)
+    ActionChains(dash_duo.driver).move_by_offset(300, 300).perform()
+    until(lambda: content_left() == 48 + 16, timeout=4)
+
+    assert dash_duo.get_logs() == []

@@ -1,47 +1,102 @@
-"""A small Dash app using dash_carbonite: run `uv run python usage.py`."""
+"""A small Dash Pages app using dash_carbonite: run `uv run python usage.py`."""
 
-from dash import Dash, Input, Output, State, callback, html
+import dash
+from dash import Dash, Input, Output, callback, html
 
 import dash_carbonite as dc
 
-app = Dash(__name__)
+# pages_folder="": the pages are registered below, in this file
+app = Dash(__name__, title="Order desk", use_pages=True, pages_folder="")
 
-app.layout = html.Div(
-    [
-        html.H1("dash-carbonite"),
-        dc.TextInput(
-            id="name",
-            label="Name",
-            placeholder="Ada Lovelace",
-            helper_text="Greeted as you type",
-        ),
-        html.P(id="greeting"),
+
+def order_page():
+    return [
+        html.H1("New order", className="cds--type-heading-05", style={"marginBottom": "2rem"}),
         html.Div(
             [
-                dc.Button("Count", id="count"),
-                dc.Button("Clear name", id="clear", kind="secondary"),
+                dc.TextInput(
+                    id="name",
+                    label="Customer",
+                    placeholder="Ada Lovelace",
+                    helper_text="Greeted as you type",
+                ),
+                dc.Select(
+                    id="size",
+                    label="Size",
+                    options=[
+                        {"label": "Any size", "value": "any"},
+                        {"label": "Sizes", "options": ["S", "M", "L"]},
+                        {"label": "XL (sold out)", "value": "XL", "disabled": True},
+                    ],
+                    value="any",
+                ),
+                dc.Select(id="quantity", label="Quantity", options=[1, 2, 3, 5, 10]),
+                html.Div(
+                    [
+                        dc.Button("Place order", id="place"),
+                        dc.Button("Clear", id="clear", kind="secondary"),
+                    ],
+                    style={"display": "flex", "gap": "1rem"},
+                ),
             ],
-            style={"display": "flex", "gap": "1rem"},
+            style={"display": "grid", "gap": "1.5rem", "maxWidth": "24rem"},
         ),
-        html.P(id="clicks"),
-    ],
-    style={"padding": "2rem", "maxWidth": "30rem"},
+        html.P(id="summary", className="cds--type-body-02", style={"marginTop": "2rem"}),
+    ]
+
+
+def about_page():
+    return [
+        html.H1("About", className="cds--type-heading-05", style={"marginBottom": "1rem"}),
+        html.P(
+            "An example of dash-carbonite: Carbon's page, side navigation and inputs in a Dash Pages app.",
+            className="cds--type-body-02",
+        ),
+    ]
+
+
+dash.register_page("order", path="/", name="New order", order=0, layout=order_page, icon="shopping--cart")
+dash.register_page("about", path="/about", name="About", order=1, layout=about_page, icon="information")
+
+app.layout = dc.Page(
+    dash.page_container,
+    title="Order desk",
+    logo=html.Img(src=app.get_asset_url("logo.svg"), alt="", height=20),
+    header_content=dc.Select(
+        id="store",
+        options={"nyc": "New York", "sf": "San Francisco"},
+        value="nyc",
+        size="sm",
+        style={"width": "min(12rem, 40vw)"},
+    ),
+    sidebar=dc.SideNav(dc.page_nav_items()),
+    theme="g10",
 )
 
 
-@callback(Output("greeting", "children"), Input("name", "value"))
-def greet(name):
-    return f"Hello, {name}!" if name else "Type a name above."
+@callback(
+    Output("summary", "children"),
+    Input("name", "value"),
+    Input("size", "value"),
+    Input("quantity", "value"),
+    Input("place", "n_clicks"),
+    Input("store", "value"),
+)
+def summarize(name, size, quantity, n_clicks, store):
+    parts = [f"{name or 'Someone'} wants {quantity or '?'} × size {size} from the {store} store."]
+    if n_clicks:
+        parts.append(f"Orders placed: {n_clicks}.")
+    return " ".join(parts)
 
 
-@callback(Output("clicks", "children"), Input("count", "n_clicks"))
-def show_clicks(n_clicks):
-    return f"Clicked {n_clicks} times."
-
-
-@callback(Output("name", "value"), Input("clear", "n_clicks"), State("name", "value"), prevent_initial_call=True)
-def clear_name(_, name):
-    return ""
+@callback(
+    Output("name", "value"),
+    Output("quantity", "value"),
+    Input("clear", "n_clicks"),
+    prevent_initial_call=True,
+)
+def clear(_):
+    return "", None
 
 
 if __name__ == "__main__":

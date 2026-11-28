@@ -19,7 +19,7 @@ built with carbonite ([source](https://github.com/etbrand/worlddata)).*
 | Package | Directory | Status |
 |---|---|---|
 | carbonite for R Shiny | [`r-shiny/`](r-shiny/) | Available: see the [R package's README](r-shiny/README.md) |
-| carbonite for Dash | [`py-dash/`](py-dash/) | In development: `Button` and `TextInput` (see its [README](py-dash/README.md)) |
+| carbonite for Dash | [`py-dash/`](py-dash/) | In development: `Page` with side navigation, `Button`, `TextInput` and `Select` (see its [README](py-dash/README.md)) |
 | carbonite for Shiny for Python | `py-shiny/` | Planned |
 
 Install the R package with:
@@ -44,8 +44,9 @@ pak::pak("etbrand/carbonite/r-shiny")
 carbonite is released under the MIT license. It bundles Carbon's web
 components, styles and icons (Apache-2.0, IBM), IBM Plex fonts (SIL Open
 Font License 1.1, IBM), and other open-source libraries; see
-[`r-shiny/inst/COPYRIGHTS`](r-shiny/inst/COPYRIGHTS) for their copyright
-holders and licenses.
+[`r-shiny/inst/COPYRIGHTS`](r-shiny/inst/COPYRIGHTS) (R) and
+[`py-dash/NOTICE`](py-dash/NOTICE) (Dash) for their copyright holders and
+licenses.
 
 IBM, Carbon, and IBM Plex are trademarks of IBM Corp. carbonite is not
 affiliated with or endorsed by IBM.

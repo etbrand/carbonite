@@ -4,42 +4,120 @@ IBM's [Carbon Design System](https://carbondesignsystem.com/) for
 [Dash](https://dash.plotly.com/). dash-carbonite wraps Carbon's official web
 components (`@carbon/web-components`) as Dash components.
 
-**Status: early development.** Only `Button` and `TextInput` exist so far, and
-the package isn't on PyPI yet. The R Shiny version, in
-[`r-shiny/`](../r-shiny/), is complete.
+**Status: early development.** Only `Page`, `SideNav`, `NavItem`, `Button`,
+`TextInput` and `Select` exist so far, and the package isn't on PyPI yet. The R Shiny
+version, in [`r-shiny/`](../r-shiny/), is complete.
 
 ```python
 from dash import Dash, Input, Output, callback, html
 import dash_carbonite as dc
 
-app = Dash(__name__)
-app.layout = html.Div(
+app = Dash(__name__, title="Greeter")
+app.layout = dc.Page(
     [
         dc.TextInput(id="name", label="Name"),
+        dc.Select(id="greeting", label="Greeting", options=["Hello", "Welcome"], value="Hello"),
         dc.Button("Greet", id="greet"),
-        html.P(id="greeting"),
-    ]
+        html.P(id="message"),
+    ],
+    title="Greeter",
+    theme="g10",
 )
 
 
-@callback(Output("greeting", "children"), Input("greet", "n_clicks"), Input("name", "value"))
-def greet(n_clicks, name):
-    return f"Hello, {name}!" if n_clicks else ""
+@callback(
+    Output("message", "children"),
+    Input("greet", "n_clicks"),
+    Input("name", "value"),
+    Input("greeting", "value"),
+)
+def greet(n_clicks, name, greeting):
+    return f"{greeting}, {name}!" if n_clicks else ""
 ```
 
 ## Components
 
 | Component | Updates | Like |
 |---|---|---|
+| `Page` | — | `carbon_page()` in R |
+| `SideNav`, `NavItem` | the URL | `carbon_sidebar()`, `carbon_nav_item()` in R; `dcc.Link` |
 | `Button` | `n_clicks` | `html.Button` |
 | `TextInput` | `value`, as the user types | `dcc.Input` |
+| `Select` | `value` | `dcc.Dropdown`, as a native drop-down |
 
 Like `html.Button` and `dcc.Input`, a prop that isn't set in the layout
 reaches callbacks as `None` until the user changes it (`n_clicks` is `None`
-before the first click).
+before the first click, and a `Select` without a `value` shows its
+placeholder).
 
-Pages use Carbon's white theme, or its dark g100 theme for viewers whose
-system is set to dark mode. Choosing a theme isn't supported yet.
+`Select(options=)` takes options the way `dcc.Dropdown` does: a list of
+strings or numbers, a `{value: label}` dict, or dicts with `label`, `value`
+and `disabled`. A dict with `label` and `options` is a group under a heading.
+Numeric values come back as numbers.
+
+`Page(theme=)` sets Carbon's theme: `"white"` (the default) or `"g10"`
+(light), or `"g90"` or `"g100"` (dark). Viewers whose system is set to dark
+mode get `"g100"`. Without a `Page`, pages use the white theme, or g100 in
+dark mode.
+
+## Side navigation
+
+`Page(sidebar=dc.SideNav([...]))` adds Carbon's side navigation: shown left
+of the content on large screens (from 1056px), and opened from a menu button
+in the header on smaller ones. Each `NavItem` is a link, highlighted while
+its page is shown. Like `dcc.Link`, it changes the URL without reloading the
+page, so it works with Dash Pages, or with a `dcc.Location` callback in a
+one-page app.
+
+With [Dash Pages](https://dash.plotly.com/urls), `dc.page_nav_items()` makes
+a `NavItem` for each registered page, in the registry's order:
+
+```python
+import dash
+from dash import Dash
+import dash_carbonite as dc
+
+app = Dash(__name__, use_pages=True)
+app.layout = dc.Page(
+    dash.page_container,
+    title="Sales",
+    sidebar=dc.SideNav(dc.page_nav_items()),
+)
+```
+
+Pass it some of `dash.page_registry.values()` to list only those pages, or
+write the items yourself: `dc.NavItem("Reports", href="/reports")`.
+
+### Icons and rail mode
+
+`NavItem(icon=)` shows one of Carbon's icons before the label. Get it with
+`dc.icon()`, or with Dash Pages, give the page an `icon` and
+`page_nav_items()` uses it:
+
+```python
+dc.NavItem("Reports", href="/reports", icon=dc.icon("report"))
+
+dash.register_page(__name__, path="/reports", icon="report")
+```
+
+`SideNav(rail=True)` collapses the nav to a narrow strip of icons, at every
+screen size; it expands over the page on hover or keyboard focus. Give every
+item an icon.
+
+`dc.icon_names("chart")` searches the icons' names and aliases;
+`dc.icon(name, size=)` takes 16, 20, 24 or 32. An unknown name suggests
+close matches. Browse them all in
+[Carbon's icon library](https://carbondesignsystem.com/elements/icons/library/).
+
+## License
+
+dash-carbonite is MIT licensed. Its wheel bundles Carbon's web components,
+styles and icons (Apache-2.0, IBM), IBM Plex fonts (SIL Open Font License
+1.1, IBM), and other open-source libraries; see [NOTICE](NOTICE) for their
+copyright holders, and [LICENSES/](LICENSES/) for the license texts.
+
+IBM, Carbon, and IBM Plex are trademarks of IBM Corp. dash-carbonite is not
+affiliated with or endorsed by IBM.
 
 ## Development
 
@@ -53,8 +131,8 @@ cd ../srcjs && npm install   # the shared Carbon code's packages
 cd ../py-dash
 npm install
 uv sync                      # Python environment, with Dash's dev tools
-npm run build                # bundle into dash_carbonite/dist/, then generate the Python classes
+npm run build                # bundle into dash_carbonite/dist/, icon data, then the Python classes
 npm test                     # JavaScript tests (Vitest)
-uv run pytest                # browser tests (needs Chrome)
+uv run pytest                # Python and browser tests (needs Chrome)
 uv run python usage.py       # example app
 ```

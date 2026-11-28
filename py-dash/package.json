@@ -7,7 +7,8 @@
   "scripts": {
     "build:js": "vite build",
     "build:backends": "uv run dash-generate-components src/components dash_carbonite -p package-info.json",
-    "build": "npm run build:js && npm run build:backends",
+    "build:icons": "node scripts/icons.mjs",
+    "build": "npm run build:js && npm run build:icons && npm run build:backends",
     "test": "node ../srcjs/scripts/vitest.mjs run",
     "test:watch": "node ../srcjs/scripts/vitest.mjs"
   },

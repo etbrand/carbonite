@@ -25,6 +25,17 @@ export function showPanel(id) {
         });
 }
 
+// Mark the carbon_nav_item() for the route as the current page: Carbon's
+// `active` property styles it (and is read before the element upgrades, if
+// it hasn't yet)
+export function highlightNav(route) {
+    document
+        .querySelectorAll("cds-side-nav-link[data-carbon-nav]")
+        .forEach(link => {
+            link.active = link.dataset.route === route;
+        });
+}
+
 function reportRoute(route) {
     if (window.Shiny?.setInputValue) {
         Shiny.setInputValue("carbon_page", route, { priority: "event" });
@@ -35,6 +46,7 @@ export function navigate(route) {
     if (!app()) return;
 
     showPanel(route);
+    highlightNav(route);
     reportRoute(route);
 }
 

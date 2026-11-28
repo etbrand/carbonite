@@ -8,7 +8,11 @@ dynamic = ["version"]
 description = "IBM's Carbon Design System for Dash"
 readme = "README.md"
 requires-python = ">=3.10"
-license = "MIT"
+# dash-carbonite's own code is MIT; the wheel also bundles Carbon (Apache-2.0),
+# Lit (BSD-3-Clause), flatpickr, Floating UI and lodash (MIT), and IBM Plex
+# (OFL-1.1). See NOTICE.
+license = "MIT AND Apache-2.0 AND BSD-3-Clause AND OFL-1.1"
+license-files = ["LICENSE", "NOTICE", "LICENSES/*.txt"]
 authors = [{ name = "Evan Brand" }]
 dependencies = ["dash>=4.0"]
 classifiers = [
@@ -39,10 +43,29 @@ artifacts = [
     "dash_carbonite/dist/",
     "dash_carbonite/*.py",
     "dash_carbonite/*.json",
+    "dash_carbonite/icons.json.gz",
 ]
 
 [tool.hatch.build.targets.wheel]
 packages = ["dash_carbonite"]
+
+# The source as well as the built package, but not the development
+# environment (node_modules, .venv)
+[tool.hatch.build.targets.sdist]
+include = [
+    "dash_carbonite/",
+    "src/",
+    "scripts/",
+    "test/",
+    "tests/",
+    "assets/",
+    "usage.py",
+    "package.json",
+    "package-lock.json",
+    "vite.config.mjs",
+    "uv.lock",
+    "README.md",
+]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]

@@ -346,12 +346,20 @@ carbon_sidebar <- function(..., rail = FALSE) {
     cli::cli_abort("{.arg rail} must be {.code TRUE} or {.code FALSE}.")
   }
 
+  # Named arguments are attributes for the nav; the rest are its links, which
+  # go in Carbon's nav list (role="list"; each link is a role="listitem")
+  args <- rlang::list2(...)
+  named <- rlang::have_name(args)
+
   .build_carbon_tag(
     "cds-side-nav",
-    list(
-      id = "carbon-sidebar",
-      `collapse-mode` = if (rail) "rail",
-      ...
+    c(
+      list(
+        id = "carbon-sidebar",
+        `collapse-mode` = if (rail) "rail"
+      ),
+      args[named],
+      list(htmltools::tag("cds-side-nav-items", unname(args[!named])))
     )
   )
 }

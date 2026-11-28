@@ -28,9 +28,10 @@ Run all R commands from `r-shiny/` (the package root; its `.Rprofile` activates 
 ### Dash Package
 Run from `py-dash/`. It has its own `package.json` (React wrappers, Vite, Vitest, `react-docgen`) and uses `uv` for Python; `srcjs/` must have its `npm install` done too, since `srcjs/core.js` resolves Carbon from `srcjs/node_modules`.
 - **Install:** `npm install` and `uv sync`
-- **Build:** `npm run build` (Vite bundle into `dash_carbonite/dist/`, then `dash-generate-components` writes the Python classes from `src/components/`)
+- **Build:** `npm run build` (Vite bundle into `dash_carbonite/dist/`, the icon data `dash_carbonite/icons.json.gz` from `srcjs/node_modules/@carbon/icons` via `scripts/icons.mjs`, then `dash-generate-components` writes the Python classes from `src/components/`)
 - **JS tests:** `npm test` (uses `srcjs/scripts/vitest.mjs`)
-- **Browser tests:** `uv run pytest` (after a build; headless Chrome)
+- **Python and browser tests:** `uv run pytest` (after a build; headless Chrome for the browser tests)
+- **Package:** `uv build`. The sdist is an explicit `include` list in `pyproject.toml`; check its contents after adding top-level files.
 - **Example app:** `uv run python usage.py`
 
 ## Architecture & Directory Structure
@@ -41,10 +42,12 @@ Run from `py-dash/`. It has its own `package.json` (React wrappers, Vite, Vitest
   - `r-shiny/tests/testthat/` — Unit tests for R tag generation, attribute mapping, dependency attachment, and the messages sent by `update_carbon_*()` (`helper-inputs.R` provides a `fake_session()` that records them)
   - `r-shiny/data-raw/` — Demo Shiny apps showcasing Carbon components and bindings, and `icons.R`, which builds `R/sysdata.rda` (excluded from the package build)
 - `py-dash/` — the Dash package:
-  - `py-dash/src/components/` — one React wrapper per Carbon component (`React.createElement`, no JSX). Their `propTypes` and doc comments become the generated Python classes. Files starting with `_` are skipped by the generator; shared helpers go in `src/` (`src/element.js` has the `useProperties`/`useEvent` hooks).
+  - `py-dash/src/components/` — one React wrapper per Carbon component (`React.createElement`, no JSX). Their `propTypes` and doc comments become the generated Python classes. Files starting with `_` are skipped by the generator; shared helpers go in `src/` (`src/element.js` has the `useProperties`/`useEvent` hooks; `src/options.js` normalises `options` the way `dcc.Dropdown` accepts them; `src/navigation.js` does `dcc.Link`-style navigation: `history.pushState` then a `_dashprivate_pushstate` event, which `dcc.Location` and Dash Pages listen for). Dash-only layout CSS is in `src/page.css`.
   - `py-dash/src/index.js` — the bundle entry: imports `srcjs/core.js` and exports the components on the `dash_carbonite` global.
-  - `py-dash/dash_carbonite/` — the Python package. Only `__init__.py` is in git; `dist/`, the component `.py` files, `_imports_.py` and the JSON metadata are build output.
-  - `py-dash/test/` — Vitest tests for the wrappers (Carbon not loaded); `py-dash/tests/` — pytest browser tests.
+  - `py-dash/dash_carbonite/` — the Python package. Only the hand-written modules (`__init__.py`; `_pages.py` with `page_nav_items()`; `_icons.py` with `icon()` and `icon_names()`) are in git; `dist/`, `icons.json.gz`, the component `.py` files, `_imports_.py` and the JSON metadata are build output. A new hand-written module needs a `!dash_carbonite/<name>.py` line in `py-dash/.gitignore`.
+  - Icons: Python resolves them (`dc.icon("home")` returns `{view_box, svg, size}`), so the JS bundle carries no icon data; a component's `icon` prop takes that shape (declared inline in its `propTypes`) and renders it with `renderIcon()` from `src/icon.js`. The data is the same as the R package's `R/sysdata.rda`.
+  - `py-dash/LICENSE`, `NOTICE` and `LICENSES/` — the wheel's license notices. `LICENSES/` copies `r-shiny/inst/licenses/` (hatchling can only ship files inside `py-dash/`); `tests/test_licenses.py` checks they match. When the bundled third-party code changes, update both `NOTICE` and `r-shiny/inst/COPYRIGHTS`.
+  - `py-dash/test/` — Vitest tests for the wrappers (Carbon not loaded); `py-dash/tests/` — pytest tests (`test_components.py` in the browser; `test_icons.py`, `test_licenses.py` without).
 - `srcjs/` — Source JavaScript and Sass. `srcjs/core.js` is the framework-neutral part (Carbon components, `carbonite.scss`, Carbon bug fixes) shared by every package; `srcjs/carbonite.js` is the Shiny entry point, adding the input bindings in `srcjs/bindings/` and the modules that talk to Shiny or rely on R's markup. `srcjs/vite-plugins.js` holds the font-copying plugin both builds use. Keep this directory's name: the published R package's `inst/COPYRIGHTS` links to it on GitHub.
 - `srcjs/test/` — Vitest unit tests for the bindings. `test/setup.js` stubs the global `Shiny` object (use `getBinding("carbon.xxx")` to fetch a registered binding) and provides real jQuery. Carbon components are not loaded, so `cds-*` elements are plain elements whose properties tests set directly.
 

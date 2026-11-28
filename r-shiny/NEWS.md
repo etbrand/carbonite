@@ -4,6 +4,12 @@
   tag (an SVG or `img()`) shown before the title. On small screens the header
   shows only the logo. The header title now stays on one line, clipping
   instead of wrapping when the header is narrow.
+* `carbon_sidebar()` puts its links in Carbon's nav list
+  (`cds-side-nav-items`), so screen readers announce them as a list of
+  links. Named arguments are still attributes of the `cds-side-nav`.
+* The side navigation highlights the `carbon_nav_item()` for the panel being
+  shown, as Carbon's UI shell does, following clicks, back/forward and
+  links to a `#route`.
 
 # carbonite 0.1.0
 

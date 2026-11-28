@@ -89,6 +89,24 @@ test_that("with a rail sidebar: rail layout class and collapse-mode", {
   expect_match(html, '<cds-side-nav id="carbon-sidebar" collapse-mode="rail">', fixed = TRUE)
 })
 
+test_that("carbon_sidebar() puts its links in Carbon's nav list", {
+  nav <- carbon_sidebar(carbon_nav_item("a", "A"), carbon_nav_item("b", "B"))
+
+  # The list is the nav's only child, and holds the links
+  child_tags <- Filter(function(x) inherits(x, "shiny.tag"), nav$children)
+  expect_equal(vapply(child_tags, `[[`, "", "name"), "cds-side-nav-items")
+  expect_length(find_tags(nav, "cds-side-nav-items > cds-side-nav-link"), 2)
+})
+
+test_that("carbon_sidebar() keeps named arguments as attributes of the nav", {
+  nav <- carbon_sidebar(carbon_nav_item("a", "A"), class = "wide", `aria-label` = "Main")
+
+  expect_equal(htmltools::tagGetAttribute(nav, "class"), "wide")
+  expect_equal(htmltools::tagGetAttribute(nav, "aria-label"), "Main")
+  expect_equal(htmltools::tagGetAttribute(nav, "id"), "carbon-sidebar")
+  expect_length(find_tags(nav, "cds-side-nav-items > cds-side-nav-link"), 1)
+})
+
 test_that("carbon_sidebar() is not a rail by default and validates rail", {
   html <- render(carbon_sidebar(carbon_nav_item("a", "A")))
 

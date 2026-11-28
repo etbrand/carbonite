@@ -11,14 +11,19 @@ afterEach(() => {
     history.replaceState(null, "", "#");
 });
 
-function mountApp({ defaultRoute, panels = [] } = {}) {
+function mountApp({ defaultRoute, panels = [], nav = [] } = {}) {
     document.body.innerHTML = `
         <div id="carbon-app"${defaultRoute ? ` data-default-route="${defaultRoute}"` : ""}>
+            <cds-side-nav><cds-side-nav-items>${nav
+                .map(route => `<cds-side-nav-link href="#${route}" data-route="${route}" data-carbon-nav="">${route}</cds-side-nav-link>`)
+                .join("")}</cds-side-nav-items></cds-side-nav>
             <main>${panels.map(id => `<div id="${id}" class="carbon-panel"></div>`).join("")}</main>
         </div>`;
 }
 
 const active = () => [...document.querySelectorAll(".carbon-panel.active")].map(el => el.id);
+const highlighted = () =>
+    [...document.querySelectorAll("cds-side-nav-link")].filter(link => link.active).map(link => link.dataset.route);
 
 describe("carbon_page routing", () => {
     it("does nothing on pages that aren't a carbon_page()", () => {
@@ -62,6 +67,51 @@ describe("carbon_page routing", () => {
 
         expect(active()).toEqual(["b"]);
         expect(globalThis.Shiny.setInputValue).toHaveBeenLastCalledWith("carbon_page", "b", { priority: "event" });
+    });
+});
+
+describe("carbon_page nav highlighting", () => {
+    it("marks the routed nav item as the current page", () => {
+        mountApp({ defaultRoute: "a", panels: ["a", "b"], nav: ["a", "b"] });
+
+        page.navigate("a");
+        expect(highlighted()).toEqual(["a"]);
+
+        page.navigate("b");
+        expect(highlighted()).toEqual(["b"]);
+    });
+
+    it("highlights nothing for a route without a nav item", () => {
+        mountApp({ defaultRoute: "a", panels: ["a", "hidden"], nav: ["a"] });
+
+        page.navigate("hidden");
+        expect(highlighted()).toEqual([]);
+    });
+
+    it("follows nav clicks and back/forward", () => {
+        mountApp({ defaultRoute: "a", panels: ["a", "b"], nav: ["a", "b"] });
+        window.scrollTo = vi.fn();
+        page.navigate("a");
+
+        document.querySelector('[data-route="b"]').click();
+        expect(highlighted()).toEqual(["b"]);
+
+        history.replaceState(null, "", "#a");
+        window.dispatchEvent(new HashChangeEvent("hashchange"));
+        expect(highlighted()).toEqual(["a"]);
+    });
+
+    it("leaves links that aren't carbon_nav_item()s alone", () => {
+        mountApp({ defaultRoute: "a", panels: ["a"], nav: ["a"] });
+        document.querySelector("cds-side-nav-items").insertAdjacentHTML(
+            "beforeend",
+            '<cds-side-nav-link href="https://example.org">Docs</cds-side-nav-link>'
+        );
+        const other = document.querySelector('cds-side-nav-link[href="https://example.org"]');
+        other.active = true;
+
+        page.navigate("a");
+        expect(other.active).toBe(true);
     });
 });
 
