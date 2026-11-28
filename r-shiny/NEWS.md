@@ -7,10 +7,22 @@
 * `carbon_sidebar()` puts its links in Carbon's nav list
   (`cds-side-nav-items`), so screen readers announce them as a list of
   links. Named arguments are still attributes of the `cds-side-nav`.
+* `carbon_multiselect()` and `update_carbon_multiselect()` take choices whose
+  values contain commas. The choice inputs (`carbon_select()`,
+  `carbon_dropdown()`, `carbon_combobox()`, `carbon_multiselect()`,
+  `carbon_checkbox_group()`, `carbon_radio_group()`) now value their items by
+  position and keep the choices' values in a `data-values` attribute; inputs
+  still return the values as strings.
+* `update_carbon_*()` functions with `choices` keep choices whose labels are
+  the same (they used to lose all but one), and `update_carbon_select()` can
+  update grouped choices, as `carbon_select()` takes them.
 * `carbon_combobox()` filters its choices as the user types, showing only
   those that match (it used to only highlight the first match).
 * `carbon_combobox()` reports clearing by deleting the text: the input becomes
   `""` once the list closes. It used to keep the last choice.
+* `carbon_number_input()`: deleting a number one character at a time works
+  again. Carbon rewrote the text as the user typed, moving the cursor to the
+  start, so after "4.5" and a backspace, further backspaces did nothing.
 * A combo box list that's short enough to lose its scrollbar no longer shows
   a stray horizontal scrollbar.
 * The side navigation highlights the `carbon_nav_item()` for the panel being

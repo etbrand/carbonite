@@ -19,7 +19,7 @@ built with carbonite ([source](https://github.com/etbrand/worlddata)).*
 | Package | Directory | Status |
 |---|---|---|
 | carbonite for R Shiny | [`r-shiny/`](r-shiny/) | Available: see the [R package's README](r-shiny/README.md) |
-| carbonite for Dash | [`py-dash/`](py-dash/) | In development: `Page` with side navigation, `Button`, `TextInput`, `Select`, `Dropdown`, `ComboBox` and `MultiSelect` (see its [README](py-dash/README.md)) |
+| carbonite for Dash | [`py-dash/`](py-dash/) | In development: `Page` with side navigation, `Button`, and the form inputs (see its [README](py-dash/README.md)) |
 | carbonite for Shiny for Python | `py-shiny/` | Planned |
 
 Install the R package with:

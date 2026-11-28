@@ -1,7 +1,8 @@
 import React from "react";
 import PropTypes from "prop-types";
-import { useEvent, useProperties } from "../element.js";
-import { flattenOptions, normalizeOptions } from "../options.js";
+import { select } from "../../../srcjs/controllers/choices.js";
+import { flattenOptions, indexOfValue, normalizeOptions } from "../../../srcjs/controllers/options.js";
+import { useController, useProperties } from "../element.js";
 
 const { createElement: h, useMemo, useRef } = React;
 
@@ -26,11 +27,10 @@ export default function Select({
     setProps
 }) {
     const ref = useRef(null);
-    const items = useMemo(() => normalizeOptions(options), [options]);
-    const selected = value == null ? "" : String(value);
+    const normalized = useMemo(() => normalizeOptions(options), [options]);
+    const values = useMemo(() => flattenOptions(normalized).map(option => option.value), [normalized]);
 
     useProperties(ref, {
-        value: selected,
         labelText: label,
         placeholder,
         helperText: helper_text,
@@ -40,35 +40,34 @@ export default function Select({
         invalidText: invalid_text
     });
 
-    useEvent(ref, "cds-select-selected", event => {
-        // The native select's values are strings: report the option's own
-        // value, so a numeric value comes back as a number
-        const option = flattenOptions(items).find(item => String(item.value) === event.detail.value);
+    // Element handling and value encoding (items valued by index): the
+    // shared controller in srcjs/controllers/choices.js
+    useController(ref, select, { value, setProps, values });
 
-        setProps({ value: option ? option.value : event.detail.value });
-    });
-
-    // Carbon renders its <select> from these items' attributes. React 18 sets
-    // custom elements' attributes as given, so a boolean attribute is
+    // Carbon renders its <select> from these items' attributes. `selected`
+    // keeps the native select on the value when the options change. React 18
+    // sets custom elements' attributes as given, so a boolean attribute is
     // passed only when true ("" sets it; false would set it to "false").
-    // `selected` keeps the native select on the value when the options
-    // change.
-    const item = option =>
-        h(
+    const selectedIndex = indexOfValue(values, value);
+    let index = 0;
+    const item = option => {
+        const i = index++;
+        return h(
             "cds-select-item",
             {
-                key: `item-${String(option.value)}`,
-                value: String(option.value),
+                key: `item-${typeof option.value}:${String(option.value)}`,
+                value: String(i),
                 disabled: option.disabled ? "" : undefined,
-                selected: String(option.value) === selected ? "" : undefined
+                selected: i === selectedIndex ? "" : undefined
             },
             option.label
         );
+    };
 
     return h(
         "cds-select",
         { id, ref, class: className, style },
-        items.map((option, i) =>
+        normalized.map((option, i) =>
             option.options
                 ? h("cds-select-item-group", { key: `group-${i}`, label: option.label }, option.options.map(item))
                 : item(option)

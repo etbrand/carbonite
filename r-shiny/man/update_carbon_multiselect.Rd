@@ -26,8 +26,7 @@ selection is unchanged.}
 
 \item{choices}{An optional vector of new choices. If the vector is named,
 the names are displayed to the user while the values are returned to
-the server. Choice values cannot contain commas. If `NULL`, the existing
-choices are unchanged.}
+the server. If `NULL`, the existing choices are unchanged.}
 
 \item{placeholder}{Optional new placeholder text. If `NULL`, the existing
 placeholder is unchanged.}

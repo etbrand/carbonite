@@ -1,6 +1,6 @@
 import { describe, expect, it, vi } from "vitest";
 import Select from "../src/components/Select.js";
-import { flattenOptions, normalizeOptions } from "../src/options.js";
+import { flattenOptions, normalizeOptions } from "../../srcjs/controllers/options.js";
 
 // What Carbon does when the user picks an option: set the host's value, then
 // fire cds-select-selected with the native select's (string) value
@@ -75,9 +75,9 @@ describe("Select", () => {
 
         expect(el.id).toBe("city");
         expect(items(el)).toEqual([
-            { value: "nyc", label: "New York", disabled: false, selected: true },
-            { value: "paris", label: "Paris", disabled: true, selected: false },
-            { value: "Rome", label: "Rome", disabled: false, selected: false }
+            { value: "0", label: "New York", disabled: false, selected: true },
+            { value: "1", label: "Paris", disabled: true, selected: false },
+            { value: "2", label: "Rome", disabled: false, selected: false }
         ]);
     });
 
@@ -89,8 +89,9 @@ describe("Select", () => {
         const group = container.querySelector("cds-select-item-group");
 
         expect(group.getAttribute("label")).toBe("Sizes");
-        expect([...group.children].map(item => item.getAttribute("value"))).toEqual(["S", "M"]);
-        expect(container.querySelector("cds-select > cds-select-item").getAttribute("value")).toBe("All");
+        // Valued by index, across groups (see srcjs/controllers/options.js)
+        expect([...group.children].map(item => item.getAttribute("value"))).toEqual(["1", "2"]);
+        expect(container.querySelector("cds-select > cds-select-item").getAttribute("value")).toBe("0");
     });
 
     it("maps props to Carbon's property names, with a placeholder by default", () => {
@@ -123,10 +124,11 @@ describe("Select", () => {
         const { container } = render(Select, { options: [1, 2, { label: "Three", value: "3" }], setProps });
         const el = container.querySelector("cds-select");
 
-        choose(el, "2");
+        // The native select's values are the items' indices
+        choose(el, "1");
         expect(setProps).toHaveBeenLastCalledWith({ value: 2 });
 
-        choose(el, "3");
+        choose(el, "2");
         expect(setProps).toHaveBeenLastCalledWith({ value: "3" });
     });
 
@@ -134,7 +136,7 @@ describe("Select", () => {
         const setProps = vi.fn();
         const { container } = render(Select, { options: [{ label: "Years", options: [2024, 2025] }], setProps });
 
-        choose(container.querySelector("cds-select"), "2025");
+        choose(container.querySelector("cds-select"), "1");
         expect(setProps).toHaveBeenLastCalledWith({ value: 2025 });
     });
 
@@ -144,7 +146,7 @@ describe("Select", () => {
         const el = container.querySelector("cds-select");
 
         rerender({ options: ["a", "b", "c"], value: "c", setProps });
-        expect(el.value).toBe("c");
+        expect(el.value).toBe("2");
         expect(items(el).map(item => item.selected)).toEqual([false, false, true]);
 
         rerender({ options: ["a", "b", "c"], value: null, setProps });

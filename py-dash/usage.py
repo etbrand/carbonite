@@ -48,6 +48,8 @@ def order_page():
                     value="standard",
                 ),
                 dc.MultiSelect(id="extras", label="Extras", options=["Gift wrap", "Card", "Insurance"]),
+                dc.NumberInput(id="tip", label="Tip (%)", min=0, max=30, step=5, value=10),
+                dc.TextArea(id="notes", label="Delivery notes", rows=3, max_count=200),
                 html.Div(
                     [
                         dc.Button("Place order", id="place"),
@@ -62,6 +64,33 @@ def order_page():
     ]
 
 
+def account_page():
+    return [
+        html.H1("Account", className="cds--type-heading-05", style={"marginBottom": "2rem"}),
+        html.Div(
+            [
+                dc.PasswordInput(id="password", label="New password", autocomplete="new-password"),
+                dc.RadioGroup(
+                    id="contact",
+                    label="Contact me by",
+                    options={"email": "Email", "sms": "Text message", "none": "Don't contact me"},
+                    value="email",
+                    orientation="horizontal",
+                ),
+                dc.CheckboxGroup(
+                    id="topics",
+                    label="Send me",
+                    options=["Order updates", "Offers", "Newsletter"],
+                    value=["Order updates"],
+                ),
+                dc.Toggle(id="compact", label="Compact layout", on_label="On", off_label="Off"),
+            ],
+            style={"display": "grid", "gap": "1.5rem", "maxWidth": "30rem"},
+        ),
+        html.P(id="account-summary", className="cds--type-body-02", style={"marginTop": "2rem"}),
+    ]
+
+
 def about_page():
     return [
         html.H1("About", className="cds--type-heading-05", style={"marginBottom": "1rem"}),
@@ -73,7 +102,8 @@ def about_page():
 
 
 dash.register_page("order", path="/", name="New order", order=0, layout=order_page, icon="shopping--cart")
-dash.register_page("about", path="/about", name="About", order=1, layout=about_page, icon="information")
+dash.register_page("account", path="/account", name="Account", order=1, layout=account_page, icon="user")
+dash.register_page("about", path="/about", name="About", order=2, layout=about_page, icon="information")
 
 app.layout = dc.Page(
     dash.page_container,
@@ -99,12 +129,14 @@ app.layout = dc.Page(
     Input("country", "value"),
     Input("delivery", "value"),
     Input("extras", "value"),
+    Input("tip", "value"),
     Input("place", "n_clicks"),
     Input("store", "value"),
 )
-def summarize(name, size, quantity, country, delivery, extras, n_clicks, store):
+def summarize(name, size, quantity, country, delivery, extras, tip, n_clicks, store):
     parts = [f"{name or 'Someone'} wants {quantity or '?'} × size {size} from the {store} store."]
     parts.append(f"Ship {delivery} to {country or '?'}" + (f", with {', '.join(extras).lower()}." if extras else "."))
+    parts.append(f"Tip: {tip if tip is not None else 0}%.")
     if n_clicks:
         parts.append(f"Orders placed: {n_clicks}.")
     return " ".join(parts)
@@ -115,11 +147,27 @@ def summarize(name, size, quantity, country, delivery, extras, n_clicks, store):
     Output("quantity", "value"),
     Output("country", "value"),
     Output("extras", "value"),
+    Output("notes", "value"),
     Input("clear", "n_clicks"),
     prevent_initial_call=True,
 )
 def clear(_):
-    return "", None, None, []
+    return "", None, None, [], ""
+
+
+@callback(
+    Output("account-summary", "children"),
+    Input("password", "value"),
+    Input("contact", "value"),
+    Input("topics", "value"),
+    Input("compact", "value"),
+)
+def summarize_account(password, contact, topics, compact):
+    strength = "none" if not password else "short" if len(password) < 8 else "OK"
+    return (
+        f"Password: {strength}. Contact: {contact}. Topics: {', '.join(topics or []) or 'none'}. "
+        f"Compact layout: {'on' if compact else 'off'}."
+    )
 
 
 if __name__ == "__main__":

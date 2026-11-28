@@ -17,7 +17,7 @@ test_that("carbon_dropdown renders items with sub-ids", {
   items <- find_tags(dd, "cds-dropdown-item")
   expect_length(items, 2)
   expect_equal(vapply(items, attr_of, "", "id"), c("city__paris", "city__new_york"))
-  expect_equal(vapply(items, attr_of, "", "value"), c("paris", "new york"))
+  expect_equal(item_values(dd, items), c("paris", "new york"))
   expect_match(as.character(items[[2]]), ">New York</cds-dropdown-item>", fixed = TRUE)
 })
 
@@ -41,12 +41,12 @@ test_that("carbon_combobox renders cds-combo-box items", {
   expect_equal(attr_of(cb, "size"), "lg")
 
   items <- find_tags(cb, "cds-combo-box-item")
-  expect_equal(vapply(items, attr_of, "", "value"), c("a", "b"))
+  expect_equal(item_values(cb, items), c("a", "b"))
   expect_equal(vapply(items, has_attr, logical(1), "selected"), c(TRUE, FALSE))
 })
 
 test_that("carbon_combobox sets its value to the selected choice", {
-  expect_equal(attr_of(carbon_combobox("x", choices = c("a", "b"), selected = "b"), "value"), "b")
+  expect_equal(host_value(carbon_combobox("x", choices = c("a", "b"), selected = "b")), "b")
   expect_false(has_attr(carbon_combobox("x", choices = c("a", "b")), "value"))
 })
 
@@ -65,14 +65,15 @@ test_that("dropdown-style inputs validate size", {
 
 # carbon_multiselect ----------------------------------------------------------
 
-test_that("carbon_multiselect joins selected values with commas", {
+test_that("carbon_multiselect sets its value to the selected items' indices", {
   ms <- carbon_multiselect(
     "tags", "Tags",
     choices = c("a", "b", "c"), selected = c("a", "c")
   )
 
   expect_equal(ms$name, "cds-multi-select")
-  expect_equal(attr_of(ms, "value"), "a,c")
+  expect_equal(attr_of(ms, "value"), "0,2")
+  expect_equal(host_value(ms), c("a", "c"))
 
   items <- find_tags(ms, "cds-multi-select-item")
   expect_length(items, 3)
@@ -97,7 +98,10 @@ test_that("carbon_multiselect fixes item order unless sorting is requested", {
   )
 })
 
-test_that("carbon_multiselect rejects choices containing commas", {
-  # The binding serialises the value as a comma-separated string
-  expect_error(carbon_multiselect("x", choices = c("a,b", "c")), "commas")
+test_that("carbon_multiselect takes choices containing commas", {
+  # Carbon joins the chosen items' values with commas, but they're indices
+  ms <- carbon_multiselect("x", choices = c("a,b", "c"), selected = c("a,b", "c"))
+
+  expect_equal(attr_of(ms, "value"), "0,1")
+  expect_equal(host_value(ms), c("a,b", "c"))
 })

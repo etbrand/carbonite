@@ -1,6 +1,7 @@
 import React from "react";
 import PropTypes from "prop-types";
-import { useEvent, useProperties } from "../element.js";
+import { button } from "../../../srcjs/controllers/simple.js";
+import { useProperties } from "../element.js";
 
 /**
  * A Carbon button. Like `html.Button`, it counts its clicks in `n_clicks`:
@@ -21,12 +22,18 @@ export default function Button({
 
     useProperties(ref, { kind, size, disabled });
 
-    useEvent(ref, "click", () => {
-        // Carbon already stops clicks on a disabled button
-        if (!disabled) {
-            setProps({ n_clicks: n_clicks + 1 });
-        }
-    });
+    // Clicks (not while disabled): the shared controller in
+    // srcjs/controllers/simple.js. The handler sees the latest count.
+    const latest = React.useRef(null);
+    latest.current = { n_clicks, setProps };
+    React.useLayoutEffect(
+        () =>
+            button.subscribe(ref.current, () => {
+                const { n_clicks: count, setProps: report } = latest.current;
+                report({ n_clicks: (count ?? 0) + 1 });
+            }),
+        []
+    );
 
     // `class`, not `className`: React 18 passes props to custom elements as
     // attributes under their own names

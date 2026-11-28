@@ -24,7 +24,7 @@ values.}
 
 \item{choices}{A vector of choices to display. If the vector is named,
 the names are displayed to the user while the values are returned to
-the server. Choice values cannot contain commas.}
+the server.}
 
 \item{selected}{One or more values selected by default. If `NULL`, no
 values are initially selected.}

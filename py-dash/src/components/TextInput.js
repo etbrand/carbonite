@@ -1,6 +1,9 @@
 import React from "react";
 import PropTypes from "prop-types";
-import { useEvent, useProperties } from "../element.js";
+import { text } from "../../../srcjs/controllers/simple.js";
+import { useController, useProperties } from "../element.js";
+
+const { createElement: h, useRef } = React;
 
 /**
  * A Carbon text input. `value` is updated as the user types; set it from a
@@ -20,10 +23,9 @@ export default function TextInput({
     style,
     setProps
 }) {
-    const ref = React.useRef(null);
+    const ref = useRef(null);
 
     useProperties(ref, {
-        value,
         label,
         placeholder,
         helperText: helper_text,
@@ -33,16 +35,11 @@ export default function TextInput({
         invalidText: invalid_text
     });
 
-    // `cds-text-input` has no custom input event; the inner <input>'s native
-    // `input` event is composed, so it reaches the host element, by which
-    // time Carbon has updated the host's `value`.
-    useEvent(ref, "input", () => {
-        setProps({ value: ref.current.value });
-    });
+    // Element handling: the shared controller in
+    // srcjs/controllers/simple.js
+    useController(ref, text, { value, setProps, empty: null });
 
-    // `class`, not `className`: React 18 passes props to custom elements as
-    // attributes under their own names
-    return React.createElement("cds-text-input", { id, ref, class: className, style });
+    return h("cds-text-input", { id, ref, class: className, style });
 }
 
 TextInput.propTypes = {

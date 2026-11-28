@@ -1,18 +1,12 @@
+# Items for a list box (`tag_name` is the box: its items are `<tag_name>-item`),
+# valued by index, with the choices' values for its `data-values` (see
+# .choice_items()). Returns list(items, values).
 .create_items <- function(inputId, tag_name, choices, selected) {
-  choices <- .normalize_choices(choices)
-  Map(
-    function(text, value) {
-      option_id <- .sub_id(inputId, value)
-      attrs <- list(id = option_id, value = value)
-
-      if (!is.null(selected) && value %in% selected) {
-        attrs$selected <- NA
-      }
-
-      htmltools::tag(paste0(tag_name, "-item"), c(attrs, text))
-    },
-    names(choices),
-    unname(choices)
+  .choice_items(
+    choices,
+    paste0(tag_name, "-item"),
+    selected = selected,
+    attrs = function(value) list(id = .sub_id(inputId, value))
   )
 }
 
@@ -68,11 +62,12 @@ carbon_dropdown <- function(
     c(
       list(
         id = inputId,
+        `data-values` = .values_json(items$values),
         `title-text` = label,
         label = placeholder,
         size = size,
         `helper-text` = helper_text,
-        items
+        items$items
       ),
       list(...)
     )
@@ -128,23 +123,25 @@ carbon_combobox <- function(
 ) {
   size <- match.arg(size)
   items <- .create_items(inputId, "cds-combo-box", choices, selected)
+  value <- .value_indices(items$values, selected)
 
   .build_carbon_tag(
     "cds-combo-box",
     c(
       list(
         id = inputId,
+        `data-values` = .values_json(items$values),
         `title-text` = label,
         label = placeholder,
         # Marking the item selected isn't enough: the combo box's value (and
-        # so the Shiny input) comes from this attribute
-        value = selected,
+        # so the Shiny input) comes from this attribute: the item's index
+        value = if (length(value)) value[[1]],
         size = size,
         `helper-text` = helper_text,
         # Hide the choices that don't match the text (Carbon otherwise only
         # highlights the first match)
         `should-filter-item` = NA,
-        items
+        items$items
       ),
       list(...)
     )
@@ -160,7 +157,7 @@ carbon_combobox <- function(
 #' @param label An optional label for the input.
 #' @param choices A vector of choices to display. If the vector is named,
 #'   the names are displayed to the user while the values are returned to
-#'   the server. Choice values cannot contain commas.
+#'   the server.
 #' @param selected One or more values selected by default. If `NULL`, no
 #'   values are initially selected.
 #' @param size The size of the input. One of `"md"`, `"xs"`, `"sm"`, or
@@ -201,26 +198,25 @@ carbon_multiselect <- function(
   sort_choices = FALSE,
   ...
 ) {
-  if (any(grepl(",", choices, fixed = TRUE))) {
-    stop("`choices` values cannot contain commas.", call. = FALSE)
-  }
-
   size <- match.arg(size)
   items <- .create_items(inputId, "cds-multi-select", choices, selected)
+  value <- .value_indices(items$values, selected)
 
   .build_carbon_tag(
     "cds-multi-select",
     c(
       list(
         id = inputId,
+        `data-values` = .values_json(items$values),
         `title-text` = label,
         label = placeholder,
-        value = if (!is.null(selected)) paste(selected, collapse = ","),
+        # The chosen items' indices, comma-separated, as Carbon keeps them
+        value = if (length(value)) paste(value, collapse = ","),
         size = size,
         `helper-text` = helper_text,
         # Must be an attribute so Carbon doesn't reorder items on first render
         `selection-feedback` = if (!sort_choices) "fixed",
-        items
+        items$items
       ),
       list(...)
     )
@@ -393,8 +389,7 @@ update_carbon_combobox <- function(
 #'   selection is unchanged.
 #' @param choices An optional vector of new choices. If the vector is named,
 #'   the names are displayed to the user while the values are returned to
-#'   the server. Choice values cannot contain commas. If `NULL`, the existing
-#'   choices are unchanged.
+#'   the server. If `NULL`, the existing choices are unchanged.
 #' @param placeholder Optional new placeholder text. If `NULL`, the existing
 #'   placeholder is unchanged.
 #' @param helper_text Optional new helper text. If `NULL`, the existing helper
@@ -431,10 +426,6 @@ update_carbon_multiselect <- function(
   ...,
   session = shiny::getDefaultReactiveDomain()
 ) {
-  if (any(grepl(",", choices, fixed = TRUE))) {
-    stop("`choices` values cannot contain commas.", call. = FALSE)
-  }
-
   msg <- list(...)
 
   if (!is.null(label)) {
@@ -442,10 +433,9 @@ update_carbon_multiselect <- function(
   }
 
   if (!is.null(selected)) {
-    if (length(selected) > 1) {
-      selected <- paste(selected, collapse = ",")
-    }
-    msg$value <- selected
+    # The values themselves: the JS finds their items (see
+    # srcjs/controllers/choices.js)
+    msg$value <- as.character(selected)
   }
 
   if (!is.null(choices)) {

@@ -134,8 +134,12 @@ test_that("update_carbon_select maps arguments to properties", {
   expect_equal(msg$message$labelText, "Fruit")
   expect_equal(msg$message$value, "b")
   expect_equal(msg$message$helperText, "Help")
-  # Unnamed choices are named by their values so the JS can use them as labels
-  expect_equal(msg$message$choices, list(a = "a", b = "b"))
+  # An ordered list of {label, value} (the JS's normalizeOptions() format);
+  # unnamed choices are labelled with their values
+  expect_equal(
+    msg$message$choices,
+    list(list(label = "a", value = "a"), list(label = "b", value = "b"))
+  )
 })
 
 test_that("update_carbon_select keeps choice labels", {
@@ -145,7 +149,30 @@ test_that("update_carbon_select keeps choice labels", {
     session
   )
 
-  expect_equal(msg$message$choices, list(Apple = "apple"))
+  expect_equal(msg$message$choices, list(list(label = "Apple", value = "apple")))
+})
+
+test_that("update_carbon_select sends groups, and labels needn't be unique", {
+  session <- fake_session()
+  msg <- capture_input_message(
+    update_carbon_select(
+      "s",
+      choices = list(All = "all", Sizes = c(Small = "s", Small = "S")),
+      session = session
+    ),
+    session
+  )
+
+  expect_equal(
+    msg$message$choices,
+    list(
+      list(label = "All", value = "all"),
+      list(label = "Sizes", options = list(
+        list(label = "Small", value = "s"),
+        list(label = "Small", value = "S")
+      ))
+    )
+  )
 })
 
 # update_carbon_radio_group / update_carbon_checkbox_group --------------------
@@ -164,7 +191,8 @@ test_that("update_carbon_radio_group maps arguments to properties", {
     msg$message,
     list(
       legendText = "Size", value = "l",
-      choices = list(Small = "s", Large = "l"), helperText = "Help"
+      choices = list(list(label = "Small", value = "s"), list(label = "Large", value = "l")),
+      helperText = "Help"
     )
   )
 })
@@ -181,7 +209,10 @@ test_that("update_carbon_checkbox_group sends every selected value", {
 
   expect_equal(msg$message$legendText, "Opts")
   expect_equal(msg$message$value, c("a", "c"))
-  expect_equal(msg$message$choices, list(a = "a", b = "b", c = "c"))
+  expect_equal(
+    msg$message$choices,
+    list(list(label = "a", value = "a"), list(label = "b", value = "b"), list(label = "c", value = "c"))
+  )
 })
 
 # Dropdown family -------------------------------------------------------------
@@ -200,7 +231,8 @@ test_that("update_carbon_dropdown and combobox map label and placeholder", {
     expect_equal(
       msg$message,
       list(
-        titleText = "City", value = "a", choices = list(a = "a", b = "b"),
+        titleText = "City", value = "a",
+        choices = list(list(label = "a", value = "a"), list(label = "b", value = "b")),
         helperText = "Help", label = "Choose"
       )
     )
@@ -215,14 +247,15 @@ test_that("single-select dropdowns reject multiple selected values", {
   expect_length(session$messages, 0)
 })
 
-test_that("update_carbon_multiselect joins selected values with commas", {
+test_that("update_carbon_multiselect sends the selected values themselves", {
   session <- fake_session()
   msg <- capture_input_message(
     update_carbon_multiselect("m", selected = c("a", "c"), session = session),
     session
   )
 
-  expect_equal(msg$message, list(value = "a,c"))
+  # The JS finds their items (srcjs/controllers/choices.js)
+  expect_equal(msg$message, list(value = c("a", "c")))
 })
 
 test_that("update_carbon_multiselect sends a single selected value as-is", {
@@ -238,20 +271,22 @@ test_that("update_carbon_multiselect sends a single selected value as-is", {
   expect_equal(
     msg$message,
     list(
-      titleText = "Tags", value = "a", choices = list(a = "a", b = "b"),
+      titleText = "Tags", value = "a",
+      choices = list(list(label = "a", value = "a"), list(label = "b", value = "b")),
       helperText = "Help", label = "Pick"
     )
   )
 })
 
-test_that("update_carbon_multiselect rejects choices containing commas", {
+test_that("update_carbon_multiselect takes choices containing commas", {
   session <- fake_session()
-
-  expect_error(
-    update_carbon_multiselect("m", choices = c("a,b", "c"), session = session),
-    "commas"
+  msg <- capture_input_message(
+    update_carbon_multiselect("m", choices = c("a,b", "c"), selected = "a,b", session = session),
+    session
   )
-  expect_length(session$messages, 0)
+
+  expect_equal(msg$message$value, "a,b")
+  expect_equal(msg$message$choices[[1]], list(label = "a,b", value = "a,b"))
 })
 
 # Real Shiny session ----------------------------------------------------------
@@ -302,7 +337,11 @@ test_that("choices are sent without jsonlite's named-vector warning", {
     session
   )
 
-  # Same {label: value} object the JS expects, with no deprecation message
+  # The ordered [{label, value}] list the JS expects, with no deprecation
+  # message
   expect_silent(json <- shiny:::toJSON(msg$message))
-  expect_equal(as.character(json), '{"choices":{"USD – US dollar":"USD","EUR – Euro":"EUR"}}')
+  expect_equal(
+    as.character(json),
+    '{"choices":[{"label":"USD – US dollar","value":"USD"},{"label":"EUR – Euro","value":"EUR"}]}'
+  )
 })

@@ -1,0 +1,314 @@
+import { describe, it, expect, vi } from "vitest";
+import { button, number, text, toggle } from "../controllers/simple.js";
+import { checkboxGroup, comboBox, dropdown, multiSelect, radioGroup, select } from "../controllers/choices.js";
+import { decode, encode, indexOfValue, normalizeOptions, setValues, valuesOf } from "../controllers/options.js";
+import { mount, fire } from "./helpers.js";
+
+// Carbon isn't loaded: `cds-*` elements are plain elements, so the tests
+// set the properties Carbon would and fire its events.
+
+describe("value encoding", () => {
+    it("reads values from the data-values attribute (R markup)", () => {
+        const el = mount(`<cds-dropdown id="d" data-values='["a", "b,c", 3]'></cds-dropdown>`);
+
+        expect(valuesOf(el)).toEqual(["a", "b,c", 3]);
+        expect(encode(el, "b,c")).toBe("1");
+        expect(encode(el, "3")).toBe("2");
+        expect(encode(el, "zzz")).toBe("");
+        expect(decode(el, "2")).toBe(3);
+        expect(decode(el, "")).toBeNull();
+        expect(decode(el, "9")).toBeNull();
+    });
+
+    it("prefers values set as a property (Dash, and after render())", () => {
+        const el = mount(`<cds-dropdown id="d" data-values='["old"]'></cds-dropdown>`);
+        setValues(el, ["new"]);
+
+        expect(decode(el, "0")).toBe("new");
+    });
+
+    it("falls back to the items' own values without either", () => {
+        const el = mount(`<cds-dropdown id="d"></cds-dropdown>`);
+
+        expect(encode(el, "a")).toBe("a");
+        expect(decode(el, "a")).toBe("a");
+        expect(decode(el, "")).toBeNull();
+    });
+
+    it("re-parses data-values when it changes", () => {
+        const el = mount(`<cds-dropdown id="d" data-values='["a"]'></cds-dropdown>`);
+        expect(decode(el, "0")).toBe("a");
+
+        el.dataset.values = '["b"]';
+        expect(decode(el, "0")).toBe("b");
+    });
+
+    it("matches values exactly first, then as strings", () => {
+        expect(indexOfValue([1, "1"], "1")).toBe(1);
+        expect(indexOfValue([1, 2], "2")).toBe(1);
+        expect(indexOfValue(["a"], null)).toBe(-1);
+    });
+
+    it("normalises options the way dcc.Dropdown takes them", () => {
+        expect(normalizeOptions({ a: "A" })).toEqual([{ label: "A", value: "a", disabled: false }]);
+        expect(normalizeOptions([{ label: "G", options: [1] }])).toEqual([
+            { label: "G", options: [{ label: "1", value: 1, disabled: false }] }
+        ]);
+    });
+});
+
+describe("simple controllers", () => {
+    it("text: reads and writes value, empty as \"\"", () => {
+        const el = mount(`<cds-text-input id="t"></cds-text-input>`);
+        expect(text.read(el)).toBe("");
+
+        text.write(el, "hi");
+        expect(text.read(el)).toBe("hi");
+        text.write(el, null);
+        expect(el.value).toBe("");
+    });
+
+    it("toggle: reads and writes `toggled` as a boolean", () => {
+        const el = mount(`<cds-toggle id="t"></cds-toggle>`);
+        expect(toggle.read(el)).toBe(false);
+
+        toggle.write(el, 1);
+        expect(el.toggled).toBe(true);
+    });
+
+    it("number: null for empty or unreadable text", () => {
+        const el = mount(`<cds-number-input id="n"></cds-number-input>`);
+        expect(number.read(el)).toBeNull();
+
+        number.write(el, 4.5);
+        expect(el.value).toBe("4.5");
+        expect(number.read(el)).toBe(4.5);
+
+        el.value = "abc";
+        expect(number.read(el)).toBeNull();
+    });
+
+    it("number: calls back after Carbon stores the typed value", async () => {
+        const el = mount(`<cds-number-input id="n"></cds-number-input>`);
+        const seen = [];
+        number.subscribe(el, () => seen.push(number.read(el)));
+
+        // Carbon fires the event, then stores the value
+        el.value = "1";
+        el.dispatchEvent(new CustomEvent("cds-number-input", { bubbles: true, composed: true }));
+        el.value = "15";
+        await Promise.resolve();
+
+        expect(seen).toEqual([15]);
+    });
+
+    it("button: reports clicks unless disabled", () => {
+        const el = mount(`<cds-button id="b"></cds-button>`);
+        const onClick = vi.fn();
+        const stop = button.subscribe(el, onClick);
+
+        el.click();
+        el.disabled = true;
+        el.click();
+        expect(onClick).toHaveBeenCalledTimes(1);
+
+        stop();
+        el.disabled = false;
+        el.click();
+        expect(onClick).toHaveBeenCalledTimes(1);
+    });
+});
+
+describe.each([
+    ["select", select, "cds-select", "cds-select-selected"],
+    ["dropdown", dropdown, "cds-dropdown", "cds-dropdown-selected"],
+    ["comboBox", comboBox, "cds-combo-box", "cds-combo-box-selected"]
+])("%s controller", (name, controller, tag, event) => {
+    const make = () => mount(`<${tag} id="x" data-values='[10, "a,b"]'></${tag}>`);
+
+    it("reads and writes the options' own values through indices", () => {
+        const el = make();
+        expect(controller.read(el)).toBeNull();
+
+        controller.write(el, "a,b");
+        expect(el.value).toBe("1");
+        expect(controller.read(el)).toBe("a,b");
+
+        controller.write(el, 10);
+        expect(controller.read(el)).toBe(10);
+
+        controller.write(el, "not an option");
+        expect(el.value).toBe("");
+    });
+
+    it(`calls back on ${event} and stops when unsubscribed`, () => {
+        const el = make();
+        const onChange = vi.fn();
+        const stop = controller.subscribe(el, onChange);
+
+        fire(el, event);
+        stop();
+        fire(el, event);
+        expect(onChange).toHaveBeenCalledTimes(1);
+    });
+
+    it("renders new options valued by index, keeping their values on the element", () => {
+        const el = make();
+
+        controller.render(el, [{ label: "One", value: 1 }, { label: "Two", value: 2, disabled: true }]);
+
+        const items = [...el.querySelectorAll(`${tag}-item`)];
+        expect(items.map(i => [i.getAttribute("value"), i.textContent, i.hasAttribute("disabled")])).toEqual([
+            ["0", "One", false],
+            ["1", "Two", true]
+        ]);
+        expect(valuesOf(el)).toEqual([1, 2]);
+    });
+
+    it("asks Carbon to re-read the items on refresh", () => {
+        const el = make();
+        el.requestUpdate = vi.fn();
+
+        controller.refresh(el);
+        expect(el.requestUpdate).toHaveBeenCalledWith("value");
+    });
+});
+
+describe("select controller", () => {
+    it("renders groups", () => {
+        const el = mount(`<cds-select id="s"></cds-select>`);
+
+        select.render(el, ["All", { label: "Sizes", options: ["S", "M"] }]);
+
+        const group = el.querySelector("cds-select-item-group");
+        expect(group.getAttribute("label")).toBe("Sizes");
+        expect([...group.children].map(i => i.getAttribute("value"))).toEqual(["1", "2"]);
+        expect(valuesOf(el)).toEqual(["All", "S", "M"]);
+    });
+
+    it("replaces groups on a new render", () => {
+        const el = mount(`<cds-select id="s"></cds-select>`);
+        select.render(el, [{ label: "G", options: ["a"] }]);
+        select.render(el, ["b"]);
+
+        expect(el.querySelectorAll("cds-select-item-group").length).toBe(0);
+        expect(el.querySelectorAll("cds-select-item").length).toBe(1);
+    });
+});
+
+describe("comboBox controller", () => {
+    it("re-reads after the list closes, once Carbon has updated", async () => {
+        const el = mount(`<cds-combo-box id="c"></cds-combo-box>`);
+        const onChange = vi.fn();
+        comboBox.subscribe(el, onChange);
+
+        el.open = true;
+        fire(el, "cds-combo-box-toggled");
+        await Promise.resolve();
+        expect(onChange).not.toHaveBeenCalled();
+
+        el.open = false;
+        el.updateComplete = Promise.resolve();
+        fire(el, "cds-combo-box-toggled");
+        await el.updateComplete;
+        await Promise.resolve();
+        expect(onChange).toHaveBeenCalledTimes(1);
+    });
+});
+
+describe("multiSelect controller", () => {
+    it("reads and writes lists, commas in values included", () => {
+        const el = mount(`<cds-multi-select id="m" data-values='["a", "b,c", 3]'></cds-multi-select>`);
+        expect(multiSelect.read(el)).toEqual([]);
+
+        multiSelect.write(el, ["b,c", 3, "zzz"]);
+        expect(el.value).toBe("1,2");
+        expect(multiSelect.read(el)).toEqual(["b,c", 3]);
+
+        // A single value, not in a list
+        multiSelect.write(el, "a");
+        expect(multiSelect.read(el)).toEqual(["a"]);
+    });
+
+    it("initialises its value from items marked selected", () => {
+        const el = mount(`<cds-multi-select id="m">
+            <cds-multi-select-item value="0" selected></cds-multi-select-item>
+            <cds-multi-select-item value="1"></cds-multi-select-item>
+            <cds-multi-select-item value="2" selected></cds-multi-select-item>
+        </cds-multi-select>`);
+
+        multiSelect.initialize(el);
+        expect(el.value).toBe("0,2");
+    });
+});
+
+describe("checkboxGroup controller", () => {
+    const make = () => {
+        const el = mount(`<cds-checkbox-group id="g" data-values='["a", 2, "c"]'>
+            <cds-checkbox value="0"></cds-checkbox>
+            <cds-checkbox value="1"></cds-checkbox>
+            <cds-checkbox value="2"></cds-checkbox>
+        </cds-checkbox-group>`);
+        return el;
+    };
+    const checked = el => [...el.querySelectorAll("cds-checkbox")].map(c => Boolean(c.checked));
+
+    it("checks the boxes for the values, and reads them back in order", () => {
+        const el = make();
+
+        checkboxGroup.write(el, ["c", "2"]);
+        expect(checked(el)).toEqual([false, true, true]);
+        expect(checkboxGroup.read(el)).toEqual([2, "c"]);
+
+        checkboxGroup.write(el, null);
+        expect(checkboxGroup.read(el)).toEqual([]);
+    });
+
+    it("renders checkboxes with labels", () => {
+        const el = make();
+        checkboxGroup.render(el, ["x", "y"]);
+
+        const boxes = [...el.querySelectorAll("cds-checkbox")];
+        expect(boxes.map(b => [b.getAttribute("value"), b.getAttribute("label-text")])).toEqual([
+            ["0", "x"],
+            ["1", "y"]
+        ]);
+    });
+});
+
+describe("radioGroup controller", () => {
+    const make = () =>
+        mount(`<cds-radio-button-group id="r" name="r" data-values='["s", 2]'>
+            <cds-radio-button value="0"></cds-radio-button>
+            <cds-radio-button value="1"></cds-radio-button>
+        </cds-radio-button-group>`);
+
+    it("sets the group's value and checks the button", () => {
+        const el = make();
+
+        radioGroup.write(el, 2);
+        expect(el.value).toBe("1");
+        expect(radioGroup.read(el)).toBe(2);
+
+        radioGroup.write(el, null);
+        expect(radioGroup.read(el)).toBeNull();
+    });
+
+    it("calls back on a button's change event", () => {
+        const el = make();
+        const onChange = vi.fn();
+        radioGroup.subscribe(el, onChange);
+
+        fire(el.querySelector("cds-radio-button"), "cds-radio-button-changed");
+        expect(onChange).toHaveBeenCalledTimes(1);
+    });
+
+    it("renders buttons sharing the group's name", () => {
+        const el = make();
+        radioGroup.render(el, ["x"]);
+
+        const radio = el.querySelector("cds-radio-button");
+        expect(radio.getAttribute("name")).toBe("r");
+        expect(radio.getAttribute("label-text")).toBe("x");
+    });
+});

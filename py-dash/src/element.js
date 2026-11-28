@@ -5,6 +5,7 @@
 // properties and add listeners themselves, on a ref to the element. That
 // also works unchanged with React 19, which Dash can be switched to.
 import React from "react";
+import { sameValue, setValues } from "../../srcjs/controllers/options.js";
 
 const { useLayoutEffect, useRef } = React;
 
@@ -22,6 +23,58 @@ export function useProperties(ref, properties) {
             }
         }
     });
+}
+
+// Keep an input in step with Dash through its controller (from
+// srcjs/controllers/, shared with the Shiny bindings, which handle Carbon's
+// events, quirks and value encoding):
+//
+// - after every render, write `value` if the element shows something else
+//   (not if it already shows it: re-rendering with the value the user just
+//   typed mustn't rewrite their text)
+// - for choice inputs, first put the options' values (`values`) on the
+//   element, and after new options, have Carbon re-read its items
+// - report the user's changes with setProps, only when they differ from
+//   `value` (a callback's own value isn't reported back)
+//
+// `empty` is what `value` means when it's None: [] for lists.
+export function useController(ref, controller, { value, setProps, values, empty = null }) {
+    const latest = useRef({ value, setProps, empty });
+    const lastValues = useRef(undefined);
+    const mounted = useRef(false);
+
+    useLayoutEffect(() => {
+        latest.current = { value, setProps, empty };
+        const el = ref.current;
+        const newValues = values !== undefined && values !== lastValues.current;
+
+        if (newValues) {
+            setValues(el, values);
+            lastValues.current = values;
+        }
+        // Always on mount, so the element starts from Dash's value whatever
+        // its own default
+        if (!mounted.current || !sameValue(controller.read(el), value ?? empty)) {
+            controller.write(el, value ?? empty);
+            mounted.current = true;
+        }
+        if (newValues) {
+            controller.refresh?.(el);
+        }
+    });
+
+    useLayoutEffect(
+        () =>
+            controller.subscribe(ref.current, () => {
+                const { value: current, setProps: report, empty: none } = latest.current;
+                const next = controller.read(ref.current);
+
+                if (!sameValue(next, current ?? none)) {
+                    report({ value: next });
+                }
+            }),
+        [ref, controller]
+    );
 }
 
 // Listen for an event on the element. The handler sees the latest props

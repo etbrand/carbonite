@@ -142,8 +142,10 @@ def test_select_reports_choices_and_takes_callback_options(dash_duo):
     dash_duo.find_element("#more").click()
     dash_duo.wait_for_text_to_equal("#out", "value: 2026")
     select = shadow_select(dash_duo, "#year")
-    assert [option.get_attribute("value") for option in select.options] == ["2023", "2024", "2025", "2026"]
-    assert select.first_selected_option.get_attribute("value") == "2026"
+    # The options show their labels (their values are indices: see
+    # srcjs/controllers/options.js)
+    assert [option.text.strip() for option in select.options] == ["2023", "2024", "2025", "2026"]
+    assert select.first_selected_option.text.strip() == "2026"
 
     assert dash_duo.get_logs() == []
 
@@ -168,14 +170,14 @@ def test_select_keeps_its_value_when_the_options_change(dash_duo):
 
     dash_duo.start_server(app)
     dash_duo.wait_for_element("#size")
-    assert shadow_select(dash_duo, "#size").first_selected_option.get_attribute("value") == "M"
+    assert shadow_select(dash_duo, "#size").first_selected_option.text.strip() == "M"
 
     # The user picks L, then the options change: L stays selected
     choose(dash_duo, "#size", "L")
     dash_duo.wait_for_text_to_equal("#out", "value: 'L'")
     dash_duo.find_element("#add").click()
     until(lambda: len(shadow_select(dash_duo, "#size").options) == 5, timeout=4)
-    assert shadow_select(dash_duo, "#size").first_selected_option.get_attribute("value") == "L"
+    assert shadow_select(dash_duo, "#size").first_selected_option.text.strip() == "L"
 
     assert dash_duo.get_logs() == []
 
@@ -505,5 +507,165 @@ def test_multi_select_reports_a_list(dash_duo):
     # The badge's × clears them all
     dash_duo.find_element("#sizes").shadow_root.find_element(By.CSS_SELECTOR, "#selection-button").click()
     dash_duo.wait_for_text_to_equal("#out", "value: []")
+
+    assert dash_duo.get_logs() == []
+
+
+def shadow(dash_duo, selector, inner):
+    """An element inside a Carbon component's shadow root."""
+    return dash_duo.find_element(selector).shadow_root.find_element(By.CSS_SELECTOR, inner)
+
+
+def test_checkbox_and_radio_groups(dash_duo):
+    app = Dash(__name__)
+    app.layout = html.Div(
+        [
+            dc.CheckboxGroup(id="toppings", label="Toppings", options=["Cheese", "Ham", "Olives"], value=["Ham"]),
+            dc.RadioGroup(id="crust", label="Crust", options={"thin": "Thin", "deep": "Deep pan"}, orientation="horizontal"),
+            dc.Button("Reset", id="reset"),
+            html.P(id="out"),
+        ]
+    )
+
+    @app.callback(Output("out", "children"), Input("toppings", "value"), Input("crust", "value"))
+    def show(toppings, crust):
+        return f"{toppings!r} {crust!r}"
+
+    @app.callback(
+        Output("toppings", "value"), Output("crust", "value"), Input("reset", "n_clicks"), prevent_initial_call=True
+    )
+    def reset(_):
+        return ["Olives"], "thin"
+
+    dash_duo.start_server(app)
+    dash_duo.wait_for_text_to_equal("#out", "['Ham'] None")
+    checked = lambda: dash_duo.driver.execute_script(
+        "return [...document.querySelectorAll('#toppings cds-checkbox')].map(c => c.checked)"
+    )
+    radio = lambda: dash_duo.driver.execute_script(
+        "return [...document.querySelectorAll('#crust cds-radio-button')].map(r => r.checked)"
+    )
+    assert checked() == [False, True, False]
+
+    dash_duo.find_element("#toppings cds-checkbox:nth-of-type(3)").click()
+    dash_duo.wait_for_text_to_equal("#out", "['Ham', 'Olives'] None")
+    dash_duo.find_element("#toppings cds-checkbox:nth-of-type(1)").click()
+    # In the options' order
+    dash_duo.wait_for_text_to_equal("#out", "['Cheese', 'Ham', 'Olives'] None")
+
+    dash_duo.find_element("#crust cds-radio-button:nth-of-type(2)").click()
+    dash_duo.wait_for_text_to_equal("#out", "['Cheese', 'Ham', 'Olives'] 'deep'")
+
+    # Values from a callback check the right boxes and button
+    dash_duo.find_element("#reset").click()
+    dash_duo.wait_for_text_to_equal("#out", "['Olives'] 'thin'")
+    until(lambda: checked() == [False, False, True] and radio() == [True, False], timeout=4)
+
+    assert dash_duo.get_logs() == []
+
+
+def test_toggle(dash_duo):
+    app = Dash(__name__)
+    app.layout = html.Div([dc.Toggle(id="alerts", label="Alerts", on_label="Yes", off_label="No"), html.P(id="out")])
+
+    @app.callback(Output("out", "children"), Input("alerts", "value"))
+    def show(value):
+        return f"value: {value!r}"
+
+    dash_duo.start_server(app)
+    dash_duo.wait_for_text_to_equal("#out", "value: None")
+    state_text = lambda: dash_duo.driver.execute_script(
+        "return document.getElementById('alerts').shadowRoot.querySelector('.cds--toggle__text').textContent.trim()"
+    )
+    assert state_text() == "No"
+
+    shadow(dash_duo, "#alerts", ".cds--toggle__switch").click()
+    dash_duo.wait_for_text_to_equal("#out", "value: True")
+    until(lambda: state_text() == "Yes", timeout=4)
+    shadow(dash_duo, "#alerts", ".cds--toggle__switch").click()
+    dash_duo.wait_for_text_to_equal("#out", "value: False")
+
+    assert dash_duo.get_logs() == []
+
+
+def test_number_input_reports_typing_and_steps(dash_duo):
+    from selenium.webdriver.common.keys import Keys
+
+    app = Dash(__name__)
+    app.layout = html.Div(
+        [
+            dc.NumberInput(id="qty", label="Quantity", min=0, max=10, step=2),
+            dc.Button("Set 7", id="set"),
+            html.P(id="out"),
+        ]
+    )
+
+    @app.callback(Output("out", "children"), Input("qty", "value"))
+    def show(value):
+        return f"value: {value!r}"
+
+    @app.callback(Output("qty", "value"), Input("set", "n_clicks"), prevent_initial_call=True)
+    def set_seven(_):
+        return 7
+
+    dash_duo.start_server(app)
+    dash_duo.wait_for_text_to_equal("#out", "value: None")
+    field = lambda: shadow(dash_duo, "#qty", "input")
+
+    # Typing: each keystroke's number, not the one before it
+    field().send_keys("4")
+    dash_duo.wait_for_text_to_equal("#out", "value: 4")
+    field().send_keys(".5")
+    dash_duo.wait_for_text_to_equal("#out", "value: 4.5")
+
+    # Emptying it is None
+    field().send_keys(Keys.BACKSPACE * 3)
+    dash_duo.wait_for_text_to_equal("#out", "value: None")
+
+    # Step buttons, within max
+    dash_duo.find_element("#set").click()
+    dash_duo.wait_for_text_to_equal("#out", "value: 7")
+    until(lambda: field().get_attribute("value") == "7", timeout=4)
+    shadow(dash_duo, "#qty", ".up-icon").click()
+    dash_duo.wait_for_text_to_equal("#out", "value: 9")
+    shadow(dash_duo, "#qty", ".up-icon").click()
+    dash_duo.wait_for_text_to_equal("#out", "value: 10")
+    shadow(dash_duo, "#qty", ".down-icon").click()
+    dash_duo.wait_for_text_to_equal("#out", "value: 8")
+
+    assert dash_duo.get_logs() == []
+
+
+def test_text_area_and_password_input(dash_duo):
+    app = Dash(__name__)
+    app.layout = html.Div(
+        [
+            dc.TextArea(id="notes", label="Notes", max_count=20),
+            dc.PasswordInput(id="pw", label="Password"),
+            html.P(id="out"),
+        ]
+    )
+
+    @app.callback(Output("out", "children"), Input("notes", "value"), Input("pw", "value"))
+    def show(notes, pw):
+        return f"{notes!r} {pw!r}"
+
+    dash_duo.start_server(app)
+    dash_duo.wait_for_text_to_equal("#out", "None None")
+
+    shadow(dash_duo, "#notes", "textarea").send_keys("Two\nlines")
+    # repr() writes the newline as \n
+    dash_duo.wait_for_text_to_equal("#out", "'Two\\nlines' None")
+    counter = dash_duo.driver.execute_script(
+        "return document.getElementById('notes').shadowRoot.querySelector('.cds--label--right, .cds--text-area__label-wrapper').textContent"
+    )
+    assert "9/20" in counter
+
+    field = shadow(dash_duo, "#pw", "input")
+    field.send_keys("s3cret")
+    dash_duo.wait_for_text_to_equal("#out", "'Two\\nlines' 's3cret'")
+    assert field.get_attribute("type") == "password"
+    shadow(dash_duo, "#pw", ".cds--text-input--password__visibility__toggle").click()
+    until(lambda: shadow(dash_duo, "#pw", "input").get_attribute("type") == "text", timeout=4)
 
     assert dash_duo.get_logs() == []

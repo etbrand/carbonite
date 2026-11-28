@@ -4,9 +4,9 @@ IBM's [Carbon Design System](https://carbondesignsystem.com/) for
 [Dash](https://dash.plotly.com/). dash-carbonite wraps Carbon's official web
 components (`@carbon/web-components`) as Dash components.
 
-**Status: early development.** Only `Page`, `SideNav`, `NavItem`, `Button`,
-`TextInput`, `Select`, `Dropdown`, `ComboBox` and `MultiSelect` exist so far,
-and the package isn't on PyPI yet. The R Shiny
+**Status: early development.** The page layout, side navigation, button and
+form inputs exist so far (see [Components](#components)), and the package
+isn't on PyPI yet. The R Shiny
 version, in [`r-shiny/`](../r-shiny/), is complete.
 
 ```python
@@ -48,13 +48,19 @@ def greet(n_clicks, name, greeting):
 | `Dropdown` | `value` | `dcc.Dropdown` |
 | `ComboBox` | `value` | `dcc.Dropdown(searchable=True)`: typing filters the options |
 | `MultiSelect` | `value`, a list | `dcc.Dropdown(multi=True)` |
+| `CheckboxGroup` | `value`, a list | `dcc.Checklist` |
+| `RadioGroup` | `value` | `dcc.RadioItems` |
+| `Toggle` | `value`, True or False | a switch |
+| `NumberInput` | `value`, a number, as the user types or steps | `dcc.Input(type="number")` |
+| `TextArea` | `value`, as the user types | `dcc.Textarea` |
+| `PasswordInput` | `value`, as the user types | `dcc.Input(type="password")` |
 
 Like `html.Button` and `dcc.Input`, a prop that isn't set in the layout
 reaches callbacks as `None` until the user changes it (`n_clicks` is `None`
 before the first click, and a `Select` without a `value` shows its
 placeholder).
 
-`Select`, `Dropdown`, `ComboBox` and `MultiSelect` take `options` the way
+`Select`, `Dropdown`, `ComboBox`, `MultiSelect`, `CheckboxGroup` and `RadioGroup` take `options` the way
 `dcc.Dropdown` does: a list of strings or numbers, a `{value: label}` dict, or
 dicts with `label`, `value` and `disabled`. Values can be strings or numbers
 (numbers come back as numbers), commas included. In a `Select`, a dict with
@@ -62,7 +68,7 @@ dicts with `label`, `value` and `disabled`. Values can be strings or numbers
 and list a group's options in its place.
 
 `value` is `None` while nothing is chosen (the input shows its `placeholder`),
-or for `MultiSelect`, an empty list. A value from a callback that isn't one of
+or for `MultiSelect` and `CheckboxGroup`, an empty list. A value from a callback that isn't one of
 the options shows as nothing chosen.
 
 `Page(theme=)` sets Carbon's theme: `"white"` (the default) or `"g10"`

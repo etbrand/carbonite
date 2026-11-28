@@ -24,12 +24,14 @@ export function fire(el, type) {
     el.dispatchEvent(new CustomEvent(type, { bubbles: true, composed: true }));
 }
 
+// An item's value: its property once Carbon has upgraded it, else its
+// attribute (Carbon isn't loaded in the tests)
 export function childValues(el, selector) {
-    return Array.from(el.querySelectorAll(selector)).map(item => item.value);
+    return Array.from(el.querySelectorAll(selector)).map(item => item.value ?? item.getAttribute("value"));
 }
 
 export function checkedValues(el, selector) {
     return Array.from(el.querySelectorAll(selector))
         .filter(item => item.checked)
-        .map(item => item.value);
+        .map(item => item.value ?? item.getAttribute("value"));
 }

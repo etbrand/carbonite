@@ -55,3 +55,24 @@ ui_session <- function() {
   }
   session
 }
+
+# The choice inputs value their items by index and keep the choices' values
+# in the element's `data-values` JSON (see .choice_items()). These decode
+# them, so tests can check the values a user chose.
+
+# The values the items stand for
+item_values <- function(host, items) {
+  values <- jsonlite::fromJSON(attr_of(host, "data-values"))
+  values[as.integer(vapply(items, attr_of, "", "value")) + 1]
+}
+
+# The value(s) the element's `value` attribute (indices, comma-separated)
+# stands for, or NULL without one
+host_value <- function(host) {
+  indices <- attr_of(host, "value")
+  if (is.null(indices)) {
+    return(NULL)
+  }
+  values <- jsonlite::fromJSON(attr_of(host, "data-values"))
+  values[as.integer(strsplit(indices, ",", fixed = TRUE)[[1]]) + 1]
+}

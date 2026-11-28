@@ -1,5 +1,6 @@
 import React from "react";
 import PropTypes from "prop-types";
+import { multiSelect } from "../../../srcjs/controllers/choices.js";
 import { useListBox } from "../listbox.js";
 
 const TAG = "cds-multi-select";
@@ -29,7 +30,7 @@ export default function MultiSelect({
         { id, options, value, label, placeholder, helper_text, size, disabled, invalid, invalid_text, className, style, setProps },
         {
             multiple: true,
-            selectEvent: "cds-multi-select-selected",
+            controller: multiSelect,
             // Keep the options in their given order: Carbon otherwise moves
             // the chosen ones to the top. An attribute, so it applies from
             // the first render.

@@ -78,7 +78,7 @@ describe("carbon.checkboxGroup", () => {
         const el = group();
 
         binding.receiveMessage(el, {
-            choices: { X: "x", Y: "y" },
+            choices: [{ label: "X", value: "x" }, { label: "Y", value: "y" }],
             value: "y",
             legendText: "Pick"
         });
@@ -133,10 +133,11 @@ describe("carbon.radioGroup", () => {
     it("rebuilds choices with or without a selection", () => {
         const el = group();
 
-        binding.receiveMessage(el, { choices: { A: "a", B: "b" }, value: "b" });
+        binding.receiveMessage(el, { choices: [{ label: "A", value: "a" }, { label: "B", value: "b" }], value: "b" });
         expect(binding.getValue(el)).toBe("b");
 
-        expect(() => binding.receiveMessage(el, { choices: { C: "c" } })).not.toThrow();
+        // New choices without "b": nothing is chosen
+        expect(() => binding.receiveMessage(el, { choices: [{ label: "C", value: "c" }] })).not.toThrow();
         expect(binding.getValue(el)).toBeNull();
     });
 });

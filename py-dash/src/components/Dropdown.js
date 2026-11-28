@@ -1,5 +1,6 @@
 import React from "react";
 import PropTypes from "prop-types";
+import { dropdown } from "../../../srcjs/controllers/choices.js";
 import { useListBox } from "../listbox.js";
 
 const TAG = "cds-dropdown";
@@ -28,7 +29,7 @@ export default function Dropdown({
     const [attributes, items] = useListBox(
         TAG,
         { id, options, value, label, placeholder, helper_text, size, disabled, invalid, invalid_text, className, style, setProps },
-        { selectEvent: "cds-dropdown-selected" }
+        { controller: dropdown }
     );
 
     return React.createElement(TAG, attributes, items);

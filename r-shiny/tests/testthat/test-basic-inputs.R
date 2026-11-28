@@ -63,14 +63,14 @@ test_that("carbon_select renders one cds-select-item per choice", {
 
   items <- find_tags(sel, "cds-select-item")
   expect_length(items, 2)
-  expect_equal(vapply(items, attr_of, "", "value"), c("apple", "banana"))
+  expect_equal(item_values(sel, items), c("apple", "banana"))
   expect_match(as.character(items[[1]]), ">Apple<", fixed = TRUE)
 })
 
 test_that("carbon_select marks the selected item and sets value", {
   sel <- carbon_select("fruit", choices = c("a", "b", "c"), selected = "b")
 
-  expect_equal(attr_of(sel, "value"), "b")
+  expect_equal(host_value(sel), "b")
   items <- find_tags(sel, "cds-select-item")
   expect_equal(vapply(items, has_attr, logical(1), "selected"), c(FALSE, TRUE, FALSE))
 })
@@ -78,19 +78,20 @@ test_that("carbon_select marks the selected item and sets value", {
 test_that("carbon_select uses values as labels for unnamed choices", {
   sel <- carbon_select("x", choices = c("one", "two"))
 
-  expect_match(as.character(sel), '<cds-select-item value="two">two</cds-select-item>', fixed = TRUE)
+  expect_match(as.character(sel), '<cds-select-item value="1">two</cds-select-item>', fixed = TRUE)
+  expect_equal(item_values(sel, find_tags(sel, "cds-select-item")), c("one", "two"))
 })
 
 test_that("carbon_select starts on the first choice, like selectInput()", {
   sel <- carbon_select("x", choices = c(One = "one", Two = "two"))
 
-  expect_equal(attr_of(sel, "value"), "one")
+  expect_equal(host_value(sel), "one")
   items <- find_tags(sel, "cds-select-item")
   expect_equal(vapply(items, has_attr, logical(1), "selected"), c(TRUE, FALSE))
 
   # The first choice of grouped choices, too
   grouped <- carbon_select("g", choices = list(Fruit = c("apple", "pear"), Veg = c("leek", "kale")))
-  expect_equal(attr_of(grouped, "value"), "apple")
+  expect_equal(host_value(grouped), "apple")
 })
 
 test_that("carbon_select with a placeholder and no selection starts empty", {
@@ -100,7 +101,7 @@ test_that("carbon_select with a placeholder and no selection starts empty", {
   expect_false(any(vapply(find_tags(sel, "cds-select-item"), has_attr, logical(1), "selected")))
 
   # An explicit selection still wins over the placeholder
-  expect_equal(attr_of(carbon_select("x", choices = c("one", "two"), selected = "two", placeholder = "Choose"), "value"), "two")
+  expect_equal(host_value(carbon_select("x", choices = c("one", "two"), selected = "two", placeholder = "Choose")), "two")
 })
 
 # carbon_text_input -----------------------------------------------------------
@@ -176,7 +177,7 @@ test_that("carbon_checkbox_group renders checkboxes with sub-ids", {
   boxes <- find_tags(grp, "cds-checkbox")
   expect_length(boxes, 2)
   expect_equal(vapply(boxes, attr_of, "", "id"), c("opts__a", "opts__b_c"))
-  expect_equal(vapply(boxes, attr_of, "", "value"), c("a", "b c"))
+  expect_equal(item_values(grp, boxes), c("a", "b c"))
   expect_equal(vapply(boxes, attr_of, "", "label-text"), c("Alpha", "Beta Gamma"))
 })
 
@@ -186,7 +187,7 @@ test_that("carbon_checkbox_group checks every selected value", {
   boxes <- find_tags(grp, "cds-checkbox")
   expect_equal(vapply(boxes, has_attr, logical(1), "checked"), c(TRUE, FALSE, TRUE))
   # Boolean attribute: rendered bare, not checked="NA"
-  expect_match(as.character(boxes[[1]]), 'value="a" checked>', fixed = TRUE)
+  expect_match(as.character(boxes[[1]]), 'value="0" id="opts__a" checked', fixed = TRUE)
 })
 
 test_that("carbon_checkbox_group with no selection checks nothing", {
@@ -249,14 +250,16 @@ test_that("carbon_select groups list elements with several choices", {
     sub(" .*", "", opening),
     c("<cds-select-item", "<cds-select-item-group", "<cds-select-item", "<cds-select-item", "<cds-select-item")
   )
-  expect_match(html, '<cds-select-item value="World">Whole world</cds-select-item>', fixed = TRUE)
+  expect_match(html, '<cds-select-item value="0">Whole world</cds-select-item>', fixed = TRUE)
 
   group <- find_tags(sel, "cds-select-item-group")[[1]]
   expect_equal(attr_of(group, "label"), "Regions")
   items <- find_tags(group, "cds-select-item")
-  expect_equal(vapply(items, attr_of, "", "value"), c("Africa", "Asia"))
+  expect_equal(item_values(sel, items), c("Africa", "Asia"))
   expect_equal(vapply(items, has_attr, logical(1), "selected"), c(FALSE, TRUE))
-  expect_equal(attr_of(sel, "value"), "Asia")
+  expect_equal(host_value(sel), "Asia")
+  # Indices run across the groups, in order
+  expect_equal(jsonlite::fromJSON(attr_of(sel, "data-values")), c("World", "Africa", "Asia", "Antarctica"))
 })
 
 test_that("carbon_select groups need headings", {

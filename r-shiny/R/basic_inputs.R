@@ -154,18 +154,21 @@ carbon_select <- function(
     selected <- unname(unlist(choices))[1]
   }
   items <- .select_items(choices, selected)
+  value <- .value_indices(items$values, selected)
 
   .build_carbon_tag(
     "cds-select",
     c(
       list(
         id = inputId,
-        value = selected,
+        `data-values` = .values_json(items$values),
+        # The chosen item's index (see .choice_items())
+        value = if (length(value)) value[[1]],
         size = size,
         placeholder = placeholder,
         `helper-text` = helper_text,
         `label-text` = label,
-        items
+        items$items
       ),
       list(...)
     )
@@ -358,20 +361,17 @@ carbon_checkbox_group <- function(
   helper_text = NULL,
   ...
 ) {
-  choices <- .normalize_choices(choices)
-  items <- Map(
-    function(text, value) {
-      checkbox_id <- .sub_id(inputId, value)
-      attrs <- list(id = checkbox_id, `label-text` = text, value = value)
-
-      if (value %in% selected) {
-        attrs$checked <- NA
-      }
-
-      htmltools::tag("cds-checkbox", attrs)
-    },
-    names(choices),
-    unname(choices)
+  # Valued by index (see .choice_items()); `checked`, not `selected`
+  items <- .choice_items(
+    choices,
+    "cds-checkbox",
+    label = "label-text",
+    attrs = function(value) {
+      list(
+        id = .sub_id(inputId, value),
+        checked = if (as.character(value) %in% as.character(selected)) NA
+      )
+    }
   )
 
   .build_carbon_tag(
@@ -379,9 +379,10 @@ carbon_checkbox_group <- function(
     c(
       list(
         id = inputId,
+        `data-values` = .values_json(items$values),
         `legend-text` = label,
         `helper-text` = helper_text,
-        items
+        items$items
       ),
       list(...)
     )
@@ -549,26 +550,19 @@ carbon_radio_group <- function(
   helper_text = NULL,
   ...
 ) {
-  choices <- .normalize_choices(choices)
-  items <- Map(
-    function(text, value) {
-      radio_id <- .sub_id(inputId, value)
-
-      attrs <- list(
-        id = radio_id,
+  # Valued by index (see .choice_items()); `checked`, not `selected`
+  selected <- if (!is.null(selected)) as.character(selected[[1]])
+  items <- .choice_items(
+    choices,
+    "cds-radio-button",
+    label = "label-text",
+    attrs = function(value) {
+      list(
+        id = .sub_id(inputId, value),
         name = inputId,
-        `label-text` = text,
-        value = value
+        checked = if (identical(as.character(value), selected)) NA
       )
-
-      if (identical(value, selected)) {
-        attrs$checked <- NA
-      }
-
-      htmltools::tag("cds-radio-button", attrs)
-    },
-    names(choices),
-    unname(choices)
+    }
   )
 
   .build_carbon_tag(
@@ -576,9 +570,11 @@ carbon_radio_group <- function(
     c(
       list(
         id = inputId,
+        `data-values` = .values_json(items$values),
+        name = inputId,
         `legend-text` = label,
         `helper-text` = helper_text,
-        items
+        items$items
       ),
       list(...)
     )
@@ -939,28 +935,17 @@ update_carbon_number_input <- function(
 
 # `cds-select-item`s for carbon_select(), with `cds-select-item-group`s for
 # grouped choices (a list whose elements with several choices are groups).
+# Valued by index across the groups (see .choice_items()). Returns
+# list(items, values).
 .select_items <- function(
   choices,
   selected = NULL,
   call = rlang::caller_env()
 ) {
-  item <- function(text, value) {
-    htmltools::tag(
-      "cds-select-item",
-      list(
-        value = value,
-        selected = if (!is.null(selected) && identical(value, selected)) TRUE,
-        text
-      )
-    )
-  }
-  flat_items <- function(x) {
-    x <- .normalize_choices(x)
-    unname(Map(item, names(x), unname(x)))
-  }
+  selected <- if (!is.null(selected)) selected[[1]]
 
   if (!is.list(choices)) {
-    return(flat_items(choices))
+    return(.choice_items(choices, "cds-select-item", selected = selected))
   }
 
   labels <- names(choices)
@@ -976,20 +961,35 @@ update_carbon_number_input <- function(
     )
   }
 
-  unname(lapply(seq_along(choices), function(i) {
+  items <- list()
+  values <- list()
+  for (i in seq_along(choices)) {
     if (is_group[[i]]) {
-      htmltools::tag(
-        "cds-select-item-group",
-        c(list(label = labels[[i]]), flat_items(unlist(choices[[i]])))
+      group <- .choice_items(
+        unlist(choices[[i]]),
+        "cds-select-item",
+        selected = selected,
+        start = length(values)
       )
+      items[[i]] <- htmltools::tag(
+        "cds-select-item-group",
+        c(list(label = labels[[i]]), group$items)
+      )
+      values <- c(values, as.list(group$values))
     } else {
       value <- choices[[i]]
-      text <- if (!is.null(labels) && nzchar(labels[[i]])) {
-        labels[[i]]
-      } else {
-        value
-      }
-      item(text, value)
+      text <- if (!is.null(labels) && nzchar(labels[[i]])) labels[[i]] else value
+      named <- value
+      names(named) <- text
+      one <- .choice_items(
+        named,
+        "cds-select-item",
+        selected = selected,
+        start = length(values)
+      )
+      items[[i]] <- one$items[[1]]
+      values <- c(values, as.list(one$values))
     }
-  }))
+  }
+  list(items = unname(items), values = unlist(values))
 }

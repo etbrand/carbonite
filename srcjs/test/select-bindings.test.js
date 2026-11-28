@@ -25,9 +25,9 @@ describe.each([
         expect(found[0].id).toBe("one");
     });
 
-    it("reads the element's value, or null", () => {
+    it("reads the element's value, or \"\" with no choice", () => {
         const el = make();
-        expect(binding.getValue(el)).toBeNull();
+        expect(binding.getValue(el)).toBe("");
 
         el.value = "a";
         expect(binding.getValue(el)).toBe("a");
@@ -55,12 +55,13 @@ describe.each([
         binding.subscribe(el, callback);
 
         binding.receiveMessage(el, {
-            choices: { B: "b", C: "c" },
+            choices: [{ label: "B", value: "b" }, { label: "C", value: "c" }],
             value: "c",
             helperText: "Help"
         });
 
-        expect(childValues(el, itemTag)).toEqual(["b", "c"]);
+        // Items are valued by index; the values are kept on the element
+        expect(childValues(el, itemTag)).toEqual(["0", "1"]);
         expect(binding.getValue(el)).toBe("c");
         expect(el.helperText).toBe("Help");
         expect(callback).toHaveBeenCalledTimes(1);
@@ -176,9 +177,13 @@ describe("carbon.multiSelect", () => {
     it("updates choices and value from a message", () => {
         const el = make();
 
-        binding.receiveMessage(el, { choices: { X: "x", Y: "y" }, value: "x,y" });
+        binding.receiveMessage(el, {
+            choices: [{ label: "X", value: "x" }, { label: "Y, with a comma", value: "y,z" }],
+            value: ["x", "y,z"]
+        });
 
-        expect(childValues(el, "cds-multi-select-item")).toEqual(["x", "y"]);
-        expect(binding.getValue(el)).toEqual(["x", "y"]);
+        expect(childValues(el, "cds-multi-select-item")).toEqual(["0", "1"]);
+        expect(el.value).toBe("0,1");
+        expect(binding.getValue(el)).toEqual(["x", "y,z"]);
     });
 });

@@ -45,3 +45,4 @@ import "./carbonite.scss";
 // Carbon bug fixes
 import "./date-picker.js";
 import "./slider.js";
+import "./number-input.js";

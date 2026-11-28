@@ -1,5 +1,6 @@
 import React from "react";
 import PropTypes from "prop-types";
+import { comboBox } from "../../../srcjs/controllers/choices.js";
 import { useListBox } from "../listbox.js";
 
 const TAG = "cds-combo-box";
@@ -27,11 +28,9 @@ export default function ComboBox({
     const [attributes, items] = useListBox(
         TAG,
         { id, options, value, label, placeholder, helper_text, size, disabled, invalid, invalid_text, className, style, setProps },
-        // Deleting the text and closing the list clears the value without a
-        // select event
         {
-            selectEvent: "cds-combo-box-selected",
-            toggleEvent: "cds-combo-box-toggled",
+            // Including clearing by deleting the text
+            controller: comboBox,
             // Hide the options that don't match the text (Carbon otherwise
             // only highlights the first match)
             properties: { shouldFilterItem: true }
