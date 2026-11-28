@@ -295,6 +295,14 @@ cds-header-name {
     }
 }
 
+// Combo box menus: when the list is short enough to lose its vertical
+// scrollbar (e.g. filtered while typing), the highlighted item comes out a
+// few pixels wider than the menu, and Carbon's menu scrolls sideways for it.
+// Nothing in a menu needs horizontal scrolling.
+cds-combo-box::part(menu-body) {
+    overflow-x: hidden;
+}
+
 // carbon_table_column(action = TRUE): cell content as a link-styled button
 // (see srcjs/table-cell-action.js). Carbon's link colors and focus ring.
 .carbonite-cell-action {

@@ -31,6 +31,23 @@ def order_page():
                     value="any",
                 ),
                 dc.Select(id="quantity", label="Quantity", options=[1, 2, 3, 5, 10]),
+                dc.ComboBox(
+                    id="country",
+                    label="Ship to",
+                    options={"ca": "Canada", "fr": "France", "de": "Germany", "jp": "Japan", "gb": "United Kingdom", "us": "United States"},
+                    helper_text="Type to filter",
+                ),
+                dc.Dropdown(
+                    id="delivery",
+                    label="Delivery",
+                    options=[
+                        {"label": "Standard (5–7 days)", "value": "standard"},
+                        {"label": "Express (2 days)", "value": "express"},
+                        {"label": "Overnight (unavailable)", "value": "overnight", "disabled": True},
+                    ],
+                    value="standard",
+                ),
+                dc.MultiSelect(id="extras", label="Extras", options=["Gift wrap", "Card", "Insurance"]),
                 html.Div(
                     [
                         dc.Button("Place order", id="place"),
@@ -79,11 +96,15 @@ app.layout = dc.Page(
     Input("name", "value"),
     Input("size", "value"),
     Input("quantity", "value"),
+    Input("country", "value"),
+    Input("delivery", "value"),
+    Input("extras", "value"),
     Input("place", "n_clicks"),
     Input("store", "value"),
 )
-def summarize(name, size, quantity, n_clicks, store):
+def summarize(name, size, quantity, country, delivery, extras, n_clicks, store):
     parts = [f"{name or 'Someone'} wants {quantity or '?'} × size {size} from the {store} store."]
+    parts.append(f"Ship {delivery} to {country or '?'}" + (f", with {', '.join(extras).lower()}." if extras else "."))
     if n_clicks:
         parts.append(f"Orders placed: {n_clicks}.")
     return " ".join(parts)
@@ -92,11 +113,13 @@ def summarize(name, size, quantity, n_clicks, store):
 @callback(
     Output("name", "value"),
     Output("quantity", "value"),
+    Output("country", "value"),
+    Output("extras", "value"),
     Input("clear", "n_clicks"),
     prevent_initial_call=True,
 )
 def clear(_):
-    return "", None
+    return "", None, None, []
 
 
 if __name__ == "__main__":

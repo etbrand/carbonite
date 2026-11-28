@@ -5,7 +5,8 @@ IBM's [Carbon Design System](https://carbondesignsystem.com/) for
 components (`@carbon/web-components`) as Dash components.
 
 **Status: early development.** Only `Page`, `SideNav`, `NavItem`, `Button`,
-`TextInput` and `Select` exist so far, and the package isn't on PyPI yet. The R Shiny
+`TextInput`, `Select`, `Dropdown`, `ComboBox` and `MultiSelect` exist so far,
+and the package isn't on PyPI yet. The R Shiny
 version, in [`r-shiny/`](../r-shiny/), is complete.
 
 ```python
@@ -44,16 +45,25 @@ def greet(n_clicks, name, greeting):
 | `Button` | `n_clicks` | `html.Button` |
 | `TextInput` | `value`, as the user types | `dcc.Input` |
 | `Select` | `value` | `dcc.Dropdown`, as a native drop-down |
+| `Dropdown` | `value` | `dcc.Dropdown` |
+| `ComboBox` | `value` | `dcc.Dropdown(searchable=True)`: typing filters the options |
+| `MultiSelect` | `value`, a list | `dcc.Dropdown(multi=True)` |
 
 Like `html.Button` and `dcc.Input`, a prop that isn't set in the layout
 reaches callbacks as `None` until the user changes it (`n_clicks` is `None`
 before the first click, and a `Select` without a `value` shows its
 placeholder).
 
-`Select(options=)` takes options the way `dcc.Dropdown` does: a list of
-strings or numbers, a `{value: label}` dict, or dicts with `label`, `value`
-and `disabled`. A dict with `label` and `options` is a group under a heading.
-Numeric values come back as numbers.
+`Select`, `Dropdown`, `ComboBox` and `MultiSelect` take `options` the way
+`dcc.Dropdown` does: a list of strings or numbers, a `{value: label}` dict, or
+dicts with `label`, `value` and `disabled`. Values can be strings or numbers
+(numbers come back as numbers), commas included. In a `Select`, a dict with
+`label` and `options` is a group under a heading; the others have no headings
+and list a group's options in its place.
+
+`value` is `None` while nothing is chosen (the input shows its `placeholder`),
+or for `MultiSelect`, an empty list. A value from a callback that isn't one of
+the options shows as nothing chosen.
 
 `Page(theme=)` sets Carbon's theme: `"white"` (the default) or `"g10"`
 (light), or `"g90"` or `"g100"` (dark). Viewers whose system is set to dark

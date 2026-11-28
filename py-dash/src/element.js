@@ -25,7 +25,7 @@ export function useProperties(ref, properties) {
 }
 
 // Listen for an event on the element. The handler sees the latest props
-// without re-adding the listener on every render.
+// without re-adding the listener on every render. No `type`, no listener.
 export function useEvent(ref, type, handler) {
     const latest = useRef(handler);
 
@@ -34,6 +34,10 @@ export function useEvent(ref, type, handler) {
     });
 
     useLayoutEffect(() => {
+        if (!type) {
+            return undefined;
+        }
+
         const el = ref.current;
         const listener = event => latest.current(event);
 

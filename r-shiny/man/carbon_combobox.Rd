@@ -22,7 +22,8 @@ carbon_combobox(
 
 \item{choices}{A vector of choices to display. If the vector is named,
 the names are displayed to the user while the values are returned to
-the server.}
+the server. Typing shows only the choices whose names contain the
+text.}
 
 \item{selected}{The value selected by default. If `NULL`, no value is
 initially selected.}
@@ -42,7 +43,9 @@ box element.}
 A Carbon combo box input suitable for use in a Shiny UI.
 }
 \description{
-Create a combo box input using the Carbon Design System.
+Create a combo box input using the Carbon Design System: a dropdown whose
+choices are filtered as the user types. Clearing the text, with its
+\eqn{\times}{x} button or by deleting it, sets the input to \code{""}.
 }
 \examples{
 carbon_combobox(

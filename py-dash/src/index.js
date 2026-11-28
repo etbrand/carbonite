@@ -4,10 +4,13 @@
 import "../../srcjs/core.js";
 import "./page.css";
 import Button from "./components/Button.js";
+import ComboBox from "./components/ComboBox.js";
+import Dropdown from "./components/Dropdown.js";
+import MultiSelect from "./components/MultiSelect.js";
 import NavItem from "./components/NavItem.js";
 import Page from "./components/Page.js";
 import Select from "./components/Select.js";
 import SideNav from "./components/SideNav.js";
 import TextInput from "./components/TextInput.js";
 
-export { Button, NavItem, Page, Select, SideNav, TextInput };
+export { Button, ComboBox, Dropdown, MultiSelect, NavItem, Page, Select, SideNav, TextInput };

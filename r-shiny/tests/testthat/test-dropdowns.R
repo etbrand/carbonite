@@ -50,6 +50,13 @@ test_that("carbon_combobox sets its value to the selected choice", {
   expect_false(has_attr(carbon_combobox("x", choices = c("a", "b")), "value"))
 })
 
+test_that("carbon_combobox filters its choices as the user types", {
+  # Carbon reads the bare attribute as true
+  html <- as.character(carbon_combobox("x", choices = c("a", "b")))
+  expect_match(html, "<cds-combo-box[^>]* should-filter-item[ >]")
+  expect_false(has_attr(carbon_dropdown("x", choices = "a"), "should-filter-item"))
+})
+
 test_that("dropdown-style inputs validate size", {
   expect_error(carbon_dropdown("x", choices = "a", size = "xl"))
   expect_error(carbon_combobox("x", choices = "a", size = "xl"))

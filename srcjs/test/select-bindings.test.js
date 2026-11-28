@@ -67,6 +67,63 @@ describe.each([
     });
 });
 
+describe("carbon.comboBox clearing", () => {
+    const binding = getBinding("carbon.comboBox");
+    const make = () => mount(
+        `<cds-combo-box id="x"><cds-combo-box-item value="a">A</cds-combo-box-item></cds-combo-box>`
+    );
+
+    it("re-reads the value after the list closes, once Carbon has updated", async () => {
+        const el = make();
+        const callback = vi.fn();
+        binding.subscribe(el, callback);
+
+        // The user deleted the text and left: Carbon closes the list, fires
+        // only the toggle event, and clears the value while updating
+        el.value = "a";
+        el.open = false;
+        let finishUpdate;
+        el.updateComplete = new Promise(resolve => {
+            finishUpdate = resolve;
+        });
+        fire(el, "cds-combo-box-toggled");
+        expect(callback).not.toHaveBeenCalled();
+
+        el.value = "";
+        finishUpdate();
+        await el.updateComplete;
+        await Promise.resolve();
+
+        expect(callback).toHaveBeenCalledWith(false);
+        expect(binding.getValue(el)).toBe("");
+    });
+
+    it("ignores the list opening", async () => {
+        const el = make();
+        const callback = vi.fn();
+        binding.subscribe(el, callback);
+
+        el.open = true;
+        fire(el, "cds-combo-box-toggled");
+        await Promise.resolve();
+
+        expect(callback).not.toHaveBeenCalled();
+    });
+
+    it("stops listening when unsubscribed", async () => {
+        const el = make();
+        const callback = vi.fn();
+        binding.subscribe(el, callback);
+        binding.unsubscribe(el);
+
+        el.open = false;
+        fire(el, "cds-combo-box-toggled");
+        await Promise.resolve();
+
+        expect(callback).not.toHaveBeenCalled();
+    });
+});
+
 describe("carbon.multiSelect", () => {
     const binding = getBinding("carbon.multiSelect");
     const make = (attrs = "") => mount(`<cds-multi-select id="m" ${attrs}>

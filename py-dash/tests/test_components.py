@@ -367,3 +367,143 @@ def test_rail_side_nav_shows_icons_and_expands_on_hover(dash_duo):
     until(lambda: content_left() == 48 + 16, timeout=4)
 
     assert dash_duo.get_logs() == []
+
+
+def open_list(dash_duo, selector):
+    """Open a Carbon list box by clicking its field, as a user does."""
+    dash_duo.find_element(selector).shadow_root.find_element(By.CSS_SELECTOR, "#trigger-button").click()
+
+
+def shown_label(dash_duo, selector):
+    """The text Carbon shows in a dropdown's button (the chosen item, or the placeholder)."""
+    return dash_duo.driver.execute_script(
+        "return document.querySelector(arguments[0]).shadowRoot.querySelector('.cds--list-box__label').textContent.trim()",
+        selector,
+    )
+
+
+def test_dropdown_reports_choices_and_follows_callbacks(dash_duo):
+    app = Dash(__name__)
+    app.layout = html.Div(
+        [
+            dc.Dropdown(id="year", label="Year", options=[2024, 2025]),
+            dc.Button("Set 2025", id="set"),
+            dc.Button("Relabel", id="relabel"),
+            html.P(id="out"),
+        ]
+    )
+
+    @app.callback(Output("out", "children"), Input("year", "value"))
+    def show(value):
+        return f"value: {value!r}"
+
+    @app.callback(Output("year", "value"), Input("set", "n_clicks"), prevent_initial_call=True)
+    def set_year(_):
+        return 2025
+
+    # New options, same value: Carbon must show the new label
+    @app.callback(Output("year", "options"), Input("relabel", "n_clicks"), prevent_initial_call=True)
+    def relabel(_):
+        return [{"label": "Last year", "value": 2024}, {"label": "This year", "value": 2025}]
+
+    dash_duo.start_server(app)
+    dash_duo.wait_for_text_to_equal("#out", "value: None")
+    assert shown_label(dash_duo, "#year") == "Choose an option"
+
+    open_list(dash_duo, "#year")
+    dash_duo.find_element("cds-dropdown-item:nth-of-type(1)").click()
+    dash_duo.wait_for_text_to_equal("#out", "value: 2024")
+    assert shown_label(dash_duo, "#year") == "2024"
+
+    dash_duo.find_element("#set").click()
+    dash_duo.wait_for_text_to_equal("#out", "value: 2025")
+    until(lambda: shown_label(dash_duo, "#year") == "2025", timeout=4)
+
+    dash_duo.find_element("#relabel").click()
+    until(lambda: shown_label(dash_duo, "#year") == "This year", timeout=4)
+    assert dash_duo.find_element("#out").text == "value: 2025"
+
+    assert dash_duo.get_logs() == []
+
+
+def test_combo_box_filters_and_clears(dash_duo):
+    from selenium.webdriver.common.keys import Keys
+
+    app = Dash(__name__)
+    app.layout = html.Div(
+        [
+            dc.ComboBox(id="city", label="City", options={"nyc": "New York", "par": "Paris", "rom": "Rome"}),
+            html.P(id="out"),
+        ]
+    )
+
+    @app.callback(Output("out", "children"), Input("city", "value"))
+    def show(value):
+        return f"value: {value!r}"
+
+    dash_duo.start_server(app)
+    dash_duo.wait_for_text_to_equal("#out", "value: None")
+    field = lambda: dash_duo.find_element("#city").shadow_root.find_element(By.CSS_SELECTOR, "input")
+    visible_items = lambda: dash_duo.driver.execute_script(
+        "return [...document.querySelectorAll('cds-combo-box-item')].filter(i => i.style.display !== 'none').map(i => i.textContent.trim())"
+    )
+
+    # Typing filters the options. (Enter also chooses the highlighted one for
+    # a user, but not with Selenium's Enter key, so click the option.)
+    field().send_keys("Pa")
+    until(lambda: visible_items() == ["Paris"], timeout=4)
+    dash_duo.find_element("cds-combo-box-item:nth-of-type(2)").click()
+    dash_duo.wait_for_text_to_equal("#out", "value: 'par'")
+
+    # The × button clears it
+    dash_duo.find_element("#city").shadow_root.find_element(By.CSS_SELECTOR, "#selection-button").click()
+    dash_duo.wait_for_text_to_equal("#out", "value: None")
+
+    # Choose again, then delete the text and leave: Carbon clears the value
+    # without its select event
+    field().send_keys("Ro")
+    until(lambda: visible_items() == ["Rome"], timeout=4)
+    dash_duo.find_element("cds-combo-box-item:nth-of-type(3)").click()
+    dash_duo.wait_for_text_to_equal("#out", "value: 'rom'")
+    field().send_keys(Keys.BACKSPACE * len("Rome"))
+    until(lambda: field().get_attribute("value") == "", timeout=4)
+    field().send_keys(Keys.TAB)
+    dash_duo.wait_for_text_to_equal("#out", "value: None")
+
+    assert dash_duo.get_logs() == []
+
+
+def test_multi_select_reports_a_list(dash_duo):
+    app = Dash(__name__)
+    app.layout = html.Div(
+        [
+            dc.MultiSelect(id="sizes", label="Sizes", options=["S", "M", "L", "XL"], value=["M"]),
+            html.P(id="out"),
+        ]
+    )
+
+    @app.callback(Output("out", "children"), Input("sizes", "value"))
+    def show(value):
+        return f"value: {value!r}"
+
+    dash_duo.start_server(app)
+    dash_duo.wait_for_text_to_equal("#out", "value: ['M']")
+    badge = lambda: dash_duo.driver.execute_script(
+        "const tag = document.getElementById('sizes').shadowRoot.querySelector('.cds--tag'); return tag ? tag.textContent.trim() : null"
+    )
+    # The initial value shows as Carbon's count badge
+    until(lambda: badge() == "1", timeout=4)
+
+    open_list(dash_duo, "#sizes")
+    dash_duo.find_element("cds-multi-select-item:nth-of-type(4)").click()
+    dash_duo.wait_for_text_to_equal("#out", "value: ['M', 'XL']")
+    dash_duo.find_element("cds-multi-select-item:nth-of-type(1)").click()
+    # In the options' order, not the order chosen
+    dash_duo.wait_for_text_to_equal("#out", "value: ['S', 'M', 'XL']")
+    until(lambda: badge() == "3", timeout=4)
+
+    # The badge's × clears them all
+    dash_duo.find_element("#sizes").shadow_root.find_element(By.CSS_SELECTOR, "#selection-button").click()
+    dash_duo.wait_for_text_to_equal("#out", "value: []")
+
+    assert dash_duo.get_logs() == []

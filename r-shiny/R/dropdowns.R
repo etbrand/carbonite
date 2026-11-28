@@ -81,13 +81,16 @@ carbon_dropdown <- function(
 
 #' Carbon Combo Box Input
 #'
-#' Create a combo box input using the Carbon Design System.
+#' Create a combo box input using the Carbon Design System: a dropdown whose
+#' choices are filtered as the user types. Clearing the text, with its
+#' \eqn{\times}{x} button or by deleting it, sets the input to \code{""}.
 #'
 #' @param inputId The input slot that will be used to access the value.
 #' @param label An optional label for the input.
 #' @param choices A vector of choices to display. If the vector is named,
 #'   the names are displayed to the user while the values are returned to
-#'   the server.
+#'   the server. Typing shows only the choices whose names contain the
+#'   text.
 #' @param selected The value selected by default. If `NULL`, no value is
 #'   initially selected.
 #' @param size The size of the input. One of `"md"`, `"xs"`, `"sm"`, or
@@ -138,6 +141,9 @@ carbon_combobox <- function(
         value = selected,
         size = size,
         `helper-text` = helper_text,
+        # Hide the choices that don't match the text (Carbon otherwise only
+        # highlights the first match)
+        `should-filter-item` = NA,
         items
       ),
       list(...)

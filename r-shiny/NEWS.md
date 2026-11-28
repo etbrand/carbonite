@@ -7,6 +7,12 @@
 * `carbon_sidebar()` puts its links in Carbon's nav list
   (`cds-side-nav-items`), so screen readers announce them as a list of
   links. Named arguments are still attributes of the `cds-side-nav`.
+* `carbon_combobox()` filters its choices as the user types, showing only
+  those that match (it used to only highlight the first match).
+* `carbon_combobox()` reports clearing by deleting the text: the input becomes
+  `""` once the list closes. It used to keep the last choice.
+* A combo box list that's short enough to lose its scrollbar no longer shows
+  a stray horizontal scrollbar.
 * The side navigation highlights the `carbon_nav_item()` for the panel being
   shown, as Carbon's UI shell does, following clicks, back/forward and
   links to a `#route`.

@@ -19,12 +19,25 @@ $.extend(carbonComboBoxBinding, {
             callback(false);
         };
 
+        // Deleting the text and closing the list (e.g. by leaving the field)
+        // clears the value without cds-combo-box-selected: Carbon sets it
+        // while updating after the close. Re-read it once that's done; Shiny
+        // only sends a value that changed.
+        el._carbonToggleHandler = () => {
+            if (!el.open) {
+                Promise.resolve(el.updateComplete).then(() => callback(false));
+            }
+        };
+
         el.addEventListener("cds-combo-box-selected", el._carbonInputHandler);
+        el.addEventListener("cds-combo-box-toggled", el._carbonToggleHandler);
     },
 
     unsubscribe(el) {
         el.removeEventListener("cds-combo-box-selected", el._carbonInputHandler);
+        el.removeEventListener("cds-combo-box-toggled", el._carbonToggleHandler);
         delete el._carbonInputHandler;
+        delete el._carbonToggleHandler;
     },
 
     receiveMessage(el, data) {
