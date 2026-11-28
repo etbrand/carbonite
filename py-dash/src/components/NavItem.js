@@ -2,12 +2,10 @@ import React from "react";
 import PropTypes from "prop-types";
 import { useEvent, useProperties } from "../element.js";
 import { renderIcon } from "../icon.js";
-import { internalUrl, isBrowserClick, isCurrent, navigate, useLocation } from "../navigation.js";
+import { afterNavigate, isBrowserClick } from "../../../srcjs/controllers/nav.js";
+import { internalUrl, isCurrent, navigate, useLocation } from "../navigation.js";
 
 const { createElement: h, useRef } = React;
-
-// Carbon's lg breakpoint: below it the side nav is an overlay
-const OVERLAY = "(max-width: 65.98rem)";
 
 /**
  * A link in a `SideNav`. It's highlighted while its page is shown, and moves
@@ -31,12 +29,8 @@ export default function NavItem({ id, children, href, icon, target, className, s
 
         event.preventDefault();
         navigate(url);
-
-        // On small screens the nav covers the page: close it
-        const nav = ref.current.closest("cds-side-nav");
-        if (nav && window.matchMedia(OVERLAY).matches) {
-            nav.expanded = false;
-        }
+        // Scroll to the top; on small screens, close the nav (shared with R)
+        afterNavigate(ref.current);
     });
 
     // href and target as attributes, which Carbon reads into its properties:

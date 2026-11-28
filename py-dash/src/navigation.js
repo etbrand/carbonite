@@ -1,26 +1,16 @@
 // Client-side navigation, the way dcc.Link does it: change the URL without
 // reloading the page, then tell Dash. dcc.Location (and so Dash Pages'
 // page_container) listens for `_dashprivate_pushstate` and back/forward
-// (`popstate`).
+// (`popstate`). The behaviour around it (modified clicks, scrolling, closing
+// the nav on small screens) is shared with the R package:
+// srcjs/controllers/nav.js.
 import React from "react";
+
+export { isBrowserClick } from "../../srcjs/controllers/nav.js";
 
 const { useEffect, useState } = React;
 
 const PUSHSTATE = "_dashprivate_pushstate";
-
-// Whether a click on a link should be left to the browser: another tab or
-// window, a download, or a modified click
-export function isBrowserClick(event, target) {
-    return (
-        event.defaultPrevented ||
-        event.button !== 0 ||
-        event.metaKey ||
-        event.ctrlKey ||
-        event.shiftKey ||
-        event.altKey ||
-        Boolean(target && target !== "_self")
-    );
-}
 
 // The link's URL, resolved against the page; null if it leaves the app's
 // origin (such links load normally)
@@ -38,7 +28,6 @@ export function navigate(url) {
         window.history.pushState({}, "", url.href);
         window.dispatchEvent(new CustomEvent(PUSHSTATE));
     }
-    window.scrollTo(0, 0);
 }
 
 // Whether a link points at the current page. A link with a hash (#section)

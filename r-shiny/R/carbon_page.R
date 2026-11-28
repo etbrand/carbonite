@@ -66,7 +66,12 @@ carbon_header <- function(
 ) {
   htmltools::tagList(
     cds_header(
-      if (menu_button) htmltools::tag("cds-header-menu-button", list()),
+      if (menu_button) {
+        htmltools::tag(
+          "cds-header-menu-button",
+          list(`button-label-active` = "Close menu", `button-label-inactive` = "Open menu")
+        )
+      },
       # The logo and title are separate elements inside the one name link, so
       # carbonite.scss can lay them out (Carbon puts its slot in an inline
       # span, which can't be styled from outside) and drop the title text on
@@ -193,18 +198,22 @@ carbon_page <- function(
     ),
     carbon_dependency(),
     carbon_page_dependency(),
+    # The .carbonite-page classes lay the page out (srcjs/carbonite.scss,
+    # shared with the Dash package); the .carbon-app ones are kept for
+    # carbon-page.css and for apps' own CSS
     htmltools::tags$div(
       id = "carbon-app",
-      class = "carbon-app",
+      class = "carbon-app carbonite-page",
       class = if (is.null(sidebar)) "carbon-app--no-sidebar",
-      class = if (.is_rail(sidebar)) "carbon-app--rail",
+      class = if (!is.null(sidebar)) "carbonite-page--sidebar",
+      class = if (.is_rail(sidebar)) "carbon-app--rail carbonite-page--rail",
       `data-default-route` = default_route,
       # The menu button only toggles the side navigation
       carbon_header(title, menu_button = !is.null(sidebar), content = header_content, logo = logo),
       sidebar,
       htmltools::tags$main(
         id = "carbon-main",
-        class = "carbon-main",
+        class = "carbon-main carbonite-page__main",
         content
       )
     )

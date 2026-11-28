@@ -43,12 +43,16 @@ test_that("Carbon's type classes are available", {
 })
 
 test_that("page content is spaced with Carbon tokens", {
-  css <- css_file("carbon-page.css")
+  # The page layout is in the main stylesheet, shared with the Dash package
+  css <- css_file("carbon", "carbonite.min.css")
 
-  expect_match(css, "padding-top: calc(3rem + var(--cds-spacing-07, 2rem));", fixed = TRUE)
-  expect_match(css, "padding-bottom: var(--cds-spacing-07, 2rem);", fixed = TRUE)
+  expect_match(
+    css,
+    ".carbonite-page__main{padding-block:calc(3rem + var(--cds-spacing-07,2rem)) var(--cds-spacing-07,2rem);padding-inline:var(--cds-spacing-05,1rem)",
+    fixed = TRUE
+  )
   # carbonite doesn't restyle the app's own tables
-  expect_no_match(css, "(^|\\n|\\})\\s*th\\s*\\{")
+  expect_no_match(css_file("carbon-page.css"), "(^|\\n|\\})\\s*th\\s*\\{")
 })
 
 test_that("the page stays hidden until Carbon's elements have rendered, with a fallback", {

@@ -1,4 +1,4 @@
-import { describe, it, expect, vi } from "vitest";
+import { beforeEach, describe, it, expect, vi } from "vitest";
 import { button, number, text, toggle } from "../controllers/simple.js";
 import { checkboxGroup, comboBox, dropdown, multiSelect, radioGroup, select } from "../controllers/choices.js";
 import { decode, encode, indexOfValue, normalizeOptions, setValues, valuesOf } from "../controllers/options.js";
@@ -310,5 +310,58 @@ describe("radioGroup controller", () => {
         const radio = el.querySelector("cds-radio-button");
         expect(radio.getAttribute("name")).toBe("r");
         expect(radio.getAttribute("label-text")).toBe("x");
+    });
+});
+
+describe("nav controller", () => {
+    let nav;
+
+    beforeEach(async () => {
+        nav = await import("../controllers/nav.js");
+        window.scrollTo = vi.fn();
+    });
+
+    it("leaves modified clicks and links with a target to the browser", () => {
+        const plain = { defaultPrevented: false, button: 0 };
+
+        expect(nav.isBrowserClick(plain)).toBe(false);
+        expect(nav.isBrowserClick(plain, "_self")).toBe(false);
+        expect(nav.isBrowserClick(plain, "_blank")).toBe(true);
+        expect(nav.isBrowserClick({ ...plain, ctrlKey: true })).toBe(true);
+        expect(nav.isBrowserClick({ ...plain, metaKey: true })).toBe(true);
+        expect(nav.isBrowserClick({ ...plain, button: 1 })).toBe(true);
+        expect(nav.isBrowserClick({ ...plain, defaultPrevented: true })).toBe(true);
+    });
+
+    it("marks the current links, optionally only some", () => {
+        const scope = mount(`<cds-side-nav><cds-side-nav-items>
+            <cds-side-nav-link data-route="a" data-carbon-nav></cds-side-nav-link>
+            <cds-side-nav-link data-route="b" data-carbon-nav></cds-side-nav-link>
+            <cds-side-nav-link href="https://example.org"></cds-side-nav-link>
+        </cds-side-nav-items></cds-side-nav>`);
+        const [a, b, other] = scope.querySelectorAll("cds-side-nav-link");
+        other.active = true;
+
+        nav.markCurrent(scope, link => link.dataset.route === "b", "[data-carbon-nav]");
+        expect([a.active, b.active, other.active]).toEqual([false, true, true]);
+
+        nav.markCurrent(scope, () => false);
+        expect(other.active).toBe(false);
+    });
+
+    it("scrolls to the top after navigating, and closes the nav on small screens only", () => {
+        const scope = mount(`<cds-side-nav><cds-side-nav-link></cds-side-nav-link></cds-side-nav>`);
+        const link = scope.querySelector("cds-side-nav-link");
+
+        scope.expanded = true;
+        window.matchMedia = vi.fn(() => ({ matches: false }));
+        nav.afterNavigate(link);
+        expect(window.scrollTo).toHaveBeenCalledWith(0, 0);
+        expect(scope.expanded).toBe(true);
+
+        window.matchMedia = vi.fn(() => ({ matches: true }));
+        nav.afterNavigate(link);
+        expect(window.matchMedia).toHaveBeenCalledWith(nav.OVERLAY_QUERY);
+        expect(scope.expanded).toBe(false);
     });
 });

@@ -101,6 +101,28 @@ describe("carbon_page nav highlighting", () => {
         expect(highlighted()).toEqual(["a"]);
     });
 
+    it("closes the nav after a click on small screens, and leaves modified clicks to the browser", () => {
+        mountApp({ defaultRoute: "a", panels: ["a", "b"], nav: ["a", "b"] });
+        window.scrollTo = vi.fn();
+        window.matchMedia = vi.fn(() => ({ matches: true }));
+        page.navigate("a");
+        const nav = document.querySelector("cds-side-nav");
+        const link = document.querySelector('[data-route="b"]');
+
+        // Ctrl+click: a new tab, so this page stays as it is
+        nav.expanded = true;
+        const modified = new MouseEvent("click", { bubbles: true, cancelable: true, ctrlKey: true });
+        link.dispatchEvent(modified);
+        expect(modified.defaultPrevented).toBe(false);
+        expect(highlighted()).toEqual(["a"]);
+        expect(nav.expanded).toBe(true);
+
+        link.click();
+        expect(highlighted()).toEqual(["b"]);
+        expect(nav.expanded).toBe(false);
+        expect(window.scrollTo).toHaveBeenCalledWith(0, 0);
+    });
+
     it("leaves links that aren't carbon_nav_item()s alone", () => {
         mountApp({ defaultRoute: "a", panels: ["a"], nav: ["a"] });
         document.querySelector("cds-side-nav-items").insertAdjacentHTML(

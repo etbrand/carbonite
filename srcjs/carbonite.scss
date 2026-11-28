@@ -241,6 +241,45 @@ cds-accordion-item[disabled]> :not([slot]) {
     }
 }
 
+// The page layout, for carbon_page() (R) and Page() (Dash): the header, an
+// optional side nav, and the content in .carbonite-page__main. Both packages
+// render these classes, so the layout is the same. (R's panels, and its
+// reveal once Carbon has rendered, are in r-shiny/inst/www/carbon-page.css.)
+.carbonite-page {
+    min-block-size: calc(100vh - 3rem);
+}
+
+// Content starts spacing-07 (2rem) below the fixed 3rem header and ends
+// spacing-07 above the bottom, as in Carbon's UI shell. The sides stay at
+// spacing-05: carbon_grid() adds its own margin and gutters on top, and
+// content outside a grid still gets some room. Wide content (a table)
+// scrolls inside it rather than widening the page.
+.carbonite-page__main {
+    padding-block: calc(3rem + var(--cds-spacing-07, 2rem)) var(--cds-spacing-07, 2rem);
+    padding-inline: var(--cds-spacing-05, 1rem);
+    min-inline-size: 0;
+    overflow: auto;
+}
+
+// With a side nav: Carbon draws it fixed below the header (inside its shadow
+// root). From Carbon's lg breakpoint it's always shown, 16rem wide, so the
+// content starts after it; below, the header's menu button opens it over the
+// content.
+@media (min-width: 66rem) {
+    .carbonite-page--sidebar .carbonite-page__main {
+        margin-inline-start: 16rem;
+    }
+}
+
+// A rail (carbon_sidebar(rail = TRUE), SideNav(rail=True)): a 3rem strip of
+// icons at every screen size. Expanded on hover or focus, it overlays the
+// content rather than pushing it aside. (Dash's Page can't see its sidebar's
+// props, hence :has.)
+.carbonite-page--rail .carbonite-page__main,
+.carbonite-page--sidebar:has(cds-side-nav[collapse-mode="rail"]) .carbonite-page__main {
+    margin-inline-start: 3rem;
+}
+
 // carbon_header(): the name link holds an optional logo and the title. The
 // title stays on one line; when the header is too narrow the name shrinks
 // and clips rather than wrapping out of the 3rem header.

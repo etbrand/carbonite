@@ -1,0 +1,14 @@
+{
+  "name": "carbonite-e2e",
+  "private": true,
+  "description": "Browser tests shared by the carbonite packages: the same scenarios against the R Shiny and Dash apps",
+  "type": "module",
+  "scripts": {
+    "test": "playwright test",
+    "test:r": "playwright test --project=r-shiny",
+    "test:dash": "playwright test --project=py-dash"
+  },
+  "devDependencies": {
+    "@playwright/test": "1.65.1"
+  }
+}

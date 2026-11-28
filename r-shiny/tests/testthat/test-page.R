@@ -16,7 +16,7 @@ test_that("carbon_page() with no content renders an empty page", {
 
   expect_s3_class(page, "shiny.tag")
   expect_null(htmltools::tagGetAttribute(app, "data-default-route"))
-  expect_match(render(page), '<main id="carbon-main" class="carbon-main"></main>', fixed = TRUE)
+  expect_match(render(page), '<main id="carbon-main" class="carbon-main carbonite-page__main"></main>', fixed = TRUE)
 })
 
 test_that("carbon_page() sets a viewport for phones, in the document head", {
@@ -67,25 +67,39 @@ test_that("carbon_page() shows non-panel content as is", {
   expect_false(grepl("data-default-route", html, fixed = TRUE))
 })
 
-test_that("without a sidebar: single-column layout and no menu button", {
-  html <- render(carbon_page())
+# The layout classes: .carbonite-page* (shared with the Dash package's Page,
+# styled in srcjs/carbonite.scss), with the older .carbon-app* kept
+page_classes <- function(page) {
+  strsplit(htmltools::tagGetAttribute(app_div(page), "class"), " ", fixed = TRUE)[[1]]
+}
 
-  expect_match(html, 'class="carbon-app carbon-app--no-sidebar"', fixed = TRUE)
-  expect_false(grepl("cds-header-menu-button", html, fixed = TRUE))
+test_that("without a sidebar: full-width content and no menu button", {
+  page <- carbon_page()
+
+  expect_setequal(page_classes(page), c("carbon-app", "carbonite-page", "carbon-app--no-sidebar"))
+  expect_false(grepl("cds-header-menu-button", render(page), fixed = TRUE))
+  expect_match(render(page), '<main id="carbon-main" class="carbon-main carbonite-page__main">', fixed = TRUE)
 })
 
-test_that("with a sidebar: two-column layout and a menu button", {
-  html <- render(carbon_page(sidebar = carbon_sidebar(carbon_nav_item("a", "A"))))
+test_that("with a sidebar: sidebar layout and a labelled menu button", {
+  page <- carbon_page(sidebar = carbon_sidebar(carbon_nav_item("a", "A")))
 
-  expect_match(html, 'class="carbon-app"', fixed = TRUE)
-  expect_match(html, "<cds-header-menu-button>", fixed = TRUE)
+  expect_setequal(page_classes(page), c("carbon-app", "carbonite-page", "carbonite-page--sidebar"))
+  expect_match(
+    render(page),
+    '<cds-header-menu-button button-label-active="Close menu" button-label-inactive="Open menu">',
+    fixed = TRUE
+  )
 })
 
 test_that("with a rail sidebar: rail layout class and collapse-mode", {
   page <- carbon_page(sidebar = carbon_sidebar(carbon_nav_item("a", "A", icon = "home"), rail = TRUE))
   html <- render(page)
 
-  expect_match(html, 'class="carbon-app carbon-app--rail"', fixed = TRUE)
+  expect_setequal(
+    page_classes(page),
+    c("carbon-app", "carbonite-page", "carbonite-page--sidebar", "carbon-app--rail", "carbonite-page--rail")
+  )
   expect_match(html, '<cds-side-nav id="carbon-sidebar" collapse-mode="rail">', fixed = TRUE)
 })
 

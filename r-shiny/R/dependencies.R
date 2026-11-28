@@ -21,7 +21,7 @@ carbon_page_dependency <- function() {
     name = "carbon-page",
     # Part of the URL: bump when carbon-page.css changes, so browsers don't
     # keep a cached copy
-    version = "0.0.2",
+    version = "0.0.3",
     src = system.file(
       "www",
       package = "carbonite"

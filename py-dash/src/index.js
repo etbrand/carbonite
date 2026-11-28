@@ -2,7 +2,6 @@
 // React wrappers Dash renders. Dash finds each component as
 // window.dash_carbonite.<Name> (the IIFE's global, set in vite.config.mjs).
 import "../../srcjs/core.js";
-import "./page.css";
 import Button from "./components/Button.js";
 import CheckboxGroup from "./components/CheckboxGroup.js";
 import ComboBox from "./components/ComboBox.js";

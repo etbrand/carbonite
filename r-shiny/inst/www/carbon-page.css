@@ -1,6 +1,7 @@
-/* Page layout for carbon_page(). Spacing uses Carbon's spacing tokens
-   (--cds-spacing-*, defined by carbonite.min.css), with their values as
-   fallbacks. Eventually move to compiled CSS. */
+/* What only carbon_page() needs: its panels, and its reveal once Carbon has
+   rendered. The page layout (header, side nav, content), shared with the
+   Dash package, is in the main stylesheet (srcjs/carbonite.scss,
+   .carbonite-page). */
 
 .carbon-panel {
     display: none;
@@ -8,11 +9,6 @@
 
 .carbon-panel.active {
     display: block;
-}
-
-.carbon-app {
-    display: grid;
-    min-height: calc(100vh - 3rem);
 }
 
 /* Hidden until Carbon's elements have rendered, so the page doesn't flash
@@ -47,60 +43,4 @@ html:not(.carbon-ready) .carbon-app {
     .carbon-ready .carbon-app {
         animation: none;
     }
-}
-
-/* Content starts spacing-07 (2rem) below the fixed 3rem header and ends
-   spacing-07 above the bottom, as in Carbon's UI shell. The sides stay at
-   spacing-05: carbon_grid() adds its own margin and gutters on top, and
-   content outside a grid still gets some room. */
-.carbon-main {
-    padding-top: calc(3rem + var(--cds-spacing-07, 2rem));
-    padding-bottom: var(--cds-spacing-07, 2rem);
-    padding-left: var(--cds-spacing-05, 1rem);
-    padding-right: var(--cds-spacing-05, 1rem);
-    min-width: 0;
-    overflow: auto;
-}
-
-@media (min-width: 1056px) {
-    .carbon-app {
-        grid-template-columns: 16rem 1fr;
-    }
-
-    cds-side-nav {
-        position: static;
-        width: 16rem;
-    }
-}
-
-@media (max-width: 1055px) {
-    .carbon-app {
-        grid-template-columns: 1fr;
-    }
-
-    cds-side-nav {
-        position: fixed;
-        top: 3rem;
-        left: 0;
-        width: 16rem;
-        z-index: 1000;
-    }
-}
-
-/* No sidebar: main content gets the full width at every screen size */
-.carbon-app.carbon-app--no-sidebar {
-    grid-template-columns: 1fr;
-}
-
-/* Rail sidebar (carbon_sidebar(rail = TRUE)): a 3rem icon strip at every
-   screen size. Carbon's nav inside the shadow root is position: fixed, so
-   when it expands on hover/focus it overlays the content instead of
-   pushing it aside. */
-.carbon-app.carbon-app--rail {
-    grid-template-columns: 3rem 1fr;
-}
-
-.carbon-app--rail cds-side-nav {
-    position: static;
-    width: 3rem;
 }

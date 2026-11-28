@@ -34,6 +34,8 @@ pak::pak("etbrand/carbonite/r-shiny")
 - `r-shiny/` — the R package.
 - `py-dash/` — the Dash package: React wrappers around the Carbon
   components, and the Python package `dash_carbonite`.
+- `e2e/` — browser tests shared by the packages: the same scenarios run
+  against an R Shiny app and a Dash app ([`e2e/README.md`](e2e/README.md)).
 - `srcjs/` — the JavaScript and Sass shared by the packages. `core.js` loads
   Carbon's components, styles and fixes for every package; `carbonite.js`
   adds the Shiny input bindings. `cd srcjs && npm install && npm run build`

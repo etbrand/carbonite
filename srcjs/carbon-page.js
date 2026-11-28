@@ -3,6 +3,12 @@
 // This file is part of the bundle every component loads, so it must do
 // nothing on pages that aren't a carbon_page() (no #carbon-app), and cope
 // with a carbon_page() that has no panels (no default route).
+//
+// The side nav's behaviour around the routing (which clicks to leave to the
+// browser, marking the current link, scrolling to the top and closing the
+// nav on small screens) is shared with the Dash package:
+// srcjs/controllers/nav.js.
+import { afterNavigate, isBrowserClick, markCurrent } from "./controllers/nav.js";
 
 function app() {
     return document.getElementById("carbon-app");
@@ -29,11 +35,7 @@ export function showPanel(id) {
 // `active` property styles it (and is read before the element upgrades, if
 // it hasn't yet)
 export function highlightNav(route) {
-    document
-        .querySelectorAll("cds-side-nav-link[data-carbon-nav]")
-        .forEach(link => {
-            link.active = link.dataset.route === route;
-        });
+    markCurrent(document, link => link.dataset.route === route, "cds-side-nav-link[data-carbon-nav]");
 }
 
 function reportRoute(route) {
@@ -114,10 +116,11 @@ window.addEventListener("hashchange", () => {
 });
 
 // Nav clicks: pushState updates the URL without the anchor jump (assigning
-// location.hash would scroll) and doesn't fire hashchange, so navigate here
+// location.hash would scroll) and doesn't fire hashchange, so navigate here.
+// A modified click (a new tab) is left to the browser.
 document.addEventListener("click", e => {
     const nav = e.target.closest?.("[data-carbon-nav]");
-    if (!nav || !app()) return;
+    if (!nav || !app() || isBrowserClick(e, nav.getAttribute("target"))) return;
     e.preventDefault();
 
     const route = nav.dataset.route;
@@ -125,5 +128,5 @@ document.addEventListener("click", e => {
         history.pushState(null, "", `#${route}`);
     }
     navigate(route);
-    scrollToTop();
+    afterNavigate(nav);
 });

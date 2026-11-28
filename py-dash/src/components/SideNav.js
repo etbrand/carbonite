@@ -18,7 +18,8 @@ export default function SideNav({ id, children, rail = false, className, style }
             class: className,
             style,
             "aria-label": "Side navigation",
-            // An attribute, so page.css can lay the page out for a rail
+            // An attribute, so the shared page CSS (srcjs/carbonite.scss) can lay
+            // the page out for a rail
             "collapse-mode": rail ? "rail" : undefined
         },
         h("cds-side-nav-items", null, children)

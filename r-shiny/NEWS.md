@@ -25,6 +25,15 @@
   start, so after "4.5" and a backspace, further backspaces did nothing.
 * A combo box list that's short enough to lose its scrollbar no longer shows
   a stray horizontal scrollbar.
+* On small screens, choosing a page in the side navigation closes it (it
+  opens over the content). A Ctrl/Cmd-click on a `carbon_nav_item()` opens
+  the page in a new tab, leaving this one as it is.
+* The header's menu button has labels for screen readers ("Open menu",
+  "Close menu").
+* `carbon_page()`'s layout CSS is now in the main stylesheet, shared with the
+  Dash package: the page also has the classes `carbonite-page`,
+  `carbonite-page--sidebar`, `carbonite-page--rail` and
+  `carbonite-page__main` (the `carbon-app` ones are kept).
 * The side navigation highlights the `carbon_nav_item()` for the panel being
   shown, as Carbon's UI shell does, following clicks, back/forward and
   links to a `#route`.
