@@ -1,0 +1,53 @@
+# Build and test the Dash package (py-dash/)
+on:
+  push:
+    branches: [main, master]
+    paths: ["py-dash/**", "srcjs/**", ".github/workflows/py-dash.yaml"]
+  pull_request:
+    paths: ["py-dash/**", "srcjs/**", ".github/workflows/py-dash.yaml"]
+
+name: py-dash.yaml
+
+permissions: read-all
+
+jobs:
+  py-dash:
+    runs-on: ubuntu-latest
+
+    defaults:
+      run:
+        working-directory: py-dash
+
+    steps:
+      - uses: actions/checkout@v6
+
+      - uses: actions/setup-node@v6
+        with:
+          node-version: lts/*
+
+      - uses: astral-sh/setup-uv@v7
+
+      # The shared Carbon code (srcjs/core.js) resolves its packages from
+      # srcjs/node_modules
+      - name: Install the shared JavaScript packages
+        run: npm ci
+        working-directory: srcjs
+
+      - name: Install the Dash package's JavaScript packages
+        run: npm ci
+
+      - name: Install Python and the Dash dev tools
+        run: uv sync
+
+      - name: Build the bundle and the Python components
+        run: npm run build
+
+      - name: JavaScript tests
+        run: npm test
+
+      # ubuntu-latest has Chrome and chromedriver
+      - name: Browser tests
+        run: uv run pytest
+
+      - name: Build the sdist and wheel
+        run: uv build

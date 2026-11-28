@@ -1,0 +1,24 @@
+{
+  "name": "dash-carbonite",
+  "version": "0.1.0",
+  "description": "IBM's Carbon Design System for Dash",
+  "private": true,
+  "license": "MIT",
+  "scripts": {
+    "build:js": "vite build",
+    "build:backends": "uv run dash-generate-components src/components dash_carbonite -p package-info.json",
+    "build": "npm run build:js && npm run build:backends",
+    "test": "node ../srcjs/scripts/vitest.mjs run",
+    "test:watch": "node ../srcjs/scripts/vitest.mjs"
+  },
+  "devDependencies": {
+    "happy-dom": "^21.0.4",
+    "prop-types": "^15.8.1",
+    "react": "^18.3.1",
+    "react-docgen": "^5.4.3",
+    "react-dom": "^18.3.1",
+    "sass": "^1.108.2",
+    "vite": "^8.4.0",
+    "vitest": "^5.1.2"
+  }
+}

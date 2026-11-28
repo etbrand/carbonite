@@ -1,0 +1,11 @@
+# Built by `npm run build`: the bundle, and the Python component classes and
+# metadata that dash-generate-components writes from src/components/
+dash_carbonite/dist/
+dash_carbonite/*.py
+!dash_carbonite/__init__.py
+dash_carbonite/*.json
+
+.venv/
+__pycache__/
+.pytest_cache/
+/dist/

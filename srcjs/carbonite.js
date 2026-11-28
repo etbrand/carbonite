@@ -1,42 +1,7 @@
-import "@carbon/web-components/es/components/ui-shell/index.js";
-import "@carbon/web-components/es/components/accordion/index.js";
-// No Carbon grid components: carbon_grid() and carbon_column() use the CSS
-// grid classes from carbonite.scss.
-import "@carbon/web-components/es/components/button/index.js";
-import "@carbon/web-components/es/components/select/index.js";
-import "@carbon/web-components/es/components/text-input/index.js";
-import "@carbon/web-components/es/components/checkbox/index.js";
-import "@carbon/web-components/es/components/radio-button/index.js";
-import "@carbon/web-components/es/components/slider/index.js";
-import "@carbon/web-components/es/components/number-input/index.js";
-import "@carbon/web-components/es/components/dropdown/index.js";
-import "@carbon/web-components/es/components/multi-select/index.js";
-import "@carbon/web-components/es/components/combo-box/index.js";
-import "@carbon/web-components/es/components/textarea/index.js";
-import "@carbon/web-components/es/components/file-uploader/index.js";
-import "@carbon/web-components/es/components/menu/index.js";
-import "@carbon/web-components/es/components/menu-button/index.js";
-import "@carbon/web-components/es/components/modal/index.js";
-import "@carbon/web-components/es/components/overflow-menu/index.js";
-import "@carbon/web-components/es/components/content-switcher/index.js";
-import "@carbon/web-components/es/components/data-table/index.js";
-import "@carbon/web-components/es/components/date-picker/index.js";
-// Only the notifications carbonite uses: the barrel (notification/index.js)
-// also brings actionable and callout notifications, ~130 KB of styles.
-import "@carbon/web-components/es/components/notification/inline-notification.js";
-import "@carbon/web-components/es/components/notification/toast-notification.js";
-import "@carbon/web-components/es/components/pagination/index.js";
-import "@carbon/web-components/es/components/structured-list/index.js";
-import "@carbon/web-components/es/components/password-input/index.js";
-import "@carbon/web-components/es/components/popover/index.js";
-import "@carbon/web-components/es/components/progress-bar/index.js";
-import "@carbon/web-components/es/components/progress-indicator/index.js";
-import "@carbon/web-components/es/components/tabs/index.js";
-import "@carbon/web-components/es/components/tag/index.js";
-import "@carbon/web-components/es/components/tile/index.js";
-import "@carbon/web-components/es/components/time-picker/index.js";
-import "@carbon/web-components/es/components/toggle/index.js";
-import "./carbonite.scss";
+// The Shiny bundle (r-shiny/inst/www/carbon/): the Carbon components and
+// fixes from core.js, plus the Shiny input bindings and the page, table,
+// modal and notification behaviour behind the R functions.
+import "./core.js";
 import "./carbon-page.js";
 import "./carbon-table.js";
 import "./table-expand.js";
@@ -46,8 +11,6 @@ import "./table-sort.js";
 import "./table-pagination.js";
 import "./expandable-tile.js";
 import "./accordion.js";
-import "./date-picker.js";
-import "./slider.js";
 import "./carbon-modal.js";
 import "./notifications.js";
 import "./file-uploader.js";

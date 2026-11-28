@@ -19,7 +19,7 @@ built with carbonite ([source](https://github.com/etbrand/worlddata)).*
 | Package | Directory | Status |
 |---|---|---|
 | carbonite for R Shiny | [`r-shiny/`](r-shiny/) | Available: see the [R package's README](r-shiny/README.md) |
-| carbonite for Dash | `py-dash/` | Planned |
+| carbonite for Dash | [`py-dash/`](py-dash/) | In development: `Button` and `TextInput` (see its [README](py-dash/README.md)) |
 | carbonite for Shiny for Python | `py-shiny/` | Planned |
 
 Install the R package with:
@@ -32,10 +32,12 @@ pak::pak("etbrand/carbonite/r-shiny")
 ## Repository layout
 
 - `r-shiny/` — the R package.
-- `srcjs/` — the JavaScript and Sass shared by the packages: Carbon's
-  components and styles, fixes to them, and the Shiny input bindings.
-  `cd srcjs && npm install && npm run build` rebuilds the R package's
-  `r-shiny/inst/www/carbon/` bundle.
+- `py-dash/` — the Dash package: React wrappers around the Carbon
+  components, and the Python package `dash_carbonite`.
+- `srcjs/` — the JavaScript and Sass shared by the packages. `core.js` loads
+  Carbon's components, styles and fixes for every package; `carbonite.js`
+  adds the Shiny input bindings. `cd srcjs && npm install && npm run build`
+  rebuilds the R package's `r-shiny/inst/www/carbon/` bundle.
 
 ## License
 

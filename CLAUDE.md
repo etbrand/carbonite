@@ -1,8 +1,9 @@
 # CLAUDE.md
 
 ## Project Overview
-Shiny input, output, and layout bindings for IBM's Carbon Design System (`@carbon/web-components` and `@carbon/styles`). A monorepo: the R package is in `r-shiny/`, the shared JavaScript and Sass in `srcjs/`; Python packages (Dash, then Shiny for Python) are planned, in `py-dash/` and `py-shiny/`.
+Shiny input, output, and layout bindings for IBM's Carbon Design System (`@carbon/web-components` and `@carbon/styles`). A monorepo: the R package is in `r-shiny/`, the Dash package (early development) in `py-dash/`, the shared JavaScript and Sass in `srcjs/`; Shiny for Python is planned, in `py-shiny/`.
 - **R Stack:** R, `shiny`, `htmltools`, `roxygen2`, `devtools`, `testthat`, `cli`
+- **Python Stack (Dash):** Python, `dash` 4, `uv`, hatchling, `pytest` with Dash's `dash_duo` browser fixture; React wrappers built with Vite
 - **Frontend Stack:** Node.js, `@carbon/web-components`, `@carbon/styles`, Sass, custom `Shiny.InputBinding` / `Shiny.OutputBinding` JavaScript
 
 ## Common Commands
@@ -24,6 +25,14 @@ Run all R commands from `r-shiny/` (the package root; its `.Rprofile` activates 
 - **Run R CMD check:** `Rscript -e "devtools::check()"`
 - **Install package locally:** `Rscript -e "devtools::install()"`
 
+### Dash Package
+Run from `py-dash/`. It has its own `package.json` (React wrappers, Vite, Vitest, `react-docgen`) and uses `uv` for Python; `srcjs/` must have its `npm install` done too, since `srcjs/core.js` resolves Carbon from `srcjs/node_modules`.
+- **Install:** `npm install` and `uv sync`
+- **Build:** `npm run build` (Vite bundle into `dash_carbonite/dist/`, then `dash-generate-components` writes the Python classes from `src/components/`)
+- **JS tests:** `npm test` (uses `srcjs/scripts/vitest.mjs`)
+- **Browser tests:** `uv run pytest` (after a build; headless Chrome)
+- **Example app:** `uv run python usage.py`
+
 ## Architecture & Directory Structure
 - `r-shiny/` — the R package:
   - `r-shiny/R/` — R wrapper functions for Carbon components, `htmltools::htmlDependency()` definitions, and `update*()` server functions
@@ -31,7 +40,12 @@ Run all R commands from `r-shiny/` (the package root; its `.Rprofile` activates 
   - `r-shiny/man/` — Auto-generated `.Rd` documentation files (generated via `devtools::document()`)
   - `r-shiny/tests/testthat/` — Unit tests for R tag generation, attribute mapping, dependency attachment, and the messages sent by `update_carbon_*()` (`helper-inputs.R` provides a `fake_session()` that records them)
   - `r-shiny/data-raw/` — Demo Shiny apps showcasing Carbon components and bindings, and `icons.R`, which builds `R/sysdata.rda` (excluded from the package build)
-- `srcjs/` — Source JavaScript and Sass; entry point `srcjs/carbonite.js`, input bindings in `srcjs/bindings/`. Keep this directory's name: the published R package's `inst/COPYRIGHTS` links to it on GitHub.
+- `py-dash/` — the Dash package:
+  - `py-dash/src/components/` — one React wrapper per Carbon component (`React.createElement`, no JSX). Their `propTypes` and doc comments become the generated Python classes. Files starting with `_` are skipped by the generator; shared helpers go in `src/` (`src/element.js` has the `useProperties`/`useEvent` hooks).
+  - `py-dash/src/index.js` — the bundle entry: imports `srcjs/core.js` and exports the components on the `dash_carbonite` global.
+  - `py-dash/dash_carbonite/` — the Python package. Only `__init__.py` is in git; `dist/`, the component `.py` files, `_imports_.py` and the JSON metadata are build output.
+  - `py-dash/test/` — Vitest tests for the wrappers (Carbon not loaded); `py-dash/tests/` — pytest browser tests.
+- `srcjs/` — Source JavaScript and Sass. `srcjs/core.js` is the framework-neutral part (Carbon components, `carbonite.scss`, Carbon bug fixes) shared by every package; `srcjs/carbonite.js` is the Shiny entry point, adding the input bindings in `srcjs/bindings/` and the modules that talk to Shiny or rely on R's markup. `srcjs/vite-plugins.js` holds the font-copying plugin both builds use. Keep this directory's name: the published R package's `inst/COPYRIGHTS` links to it on GitHub.
 - `srcjs/test/` — Vitest unit tests for the bindings. `test/setup.js` stubs the global `Shiny` object (use `getBinding("carbon.xxx")` to fetch a registered binding) and provides real jQuery. Carbon components are not loaded, so `cds-*` elements are plain elements whose properties tests set directly.
 
 ## Code Style & Conventions
@@ -49,6 +63,13 @@ Run all R commands from `r-shiny/` (the package root; its `.Rprofile` activates 
 - **Reactivity Propagation:** Ensure `subscribe(el, callback)` invokes `callback()` on the exact Carbon custom event so downstream Shiny `reactive()` expressions invalidate properly (not just `observeEvent()`).
 - **Update Messages:** Handle `receiveMessage(el, data)` in custom input bindings to support R `update*()` functions, updating element properties/attributes cleanly without triggering infinite event loops.
 
+### Dash Wrapper Conventions
+- **React 18 and custom elements:** Dash serves React 18 by default, which passes props to custom elements as string attributes and can't listen to their events. Set Carbon properties with `useProperties(ref, {...})` and listen with `useEvent(ref, type, handler)` from `src/element.js`; pass `class: className`, not `className`, to the `cds-*` element.
+- **Same events as the Shiny bindings:** listen to the event the matching `srcjs/bindings/` binding uses, and report values with `setProps`.
+- **Prop names:** follow Dash conventions (`n_clicks`, `value`, `className`, `style`) and use the R argument names, in snake_case, for the rest (`helper_text`, `invalid_text`); map them to Carbon's property names (`helperText`) in `useProperties`.
+- **Defaults:** give defaults in the destructured props (react-docgen reads them), not `defaultProps`. Dash doesn't send React defaults to callbacks: an unset prop arrives as `None`.
+- **Shared code:** anything framework-neutral (a Carbon fix, a style) goes in `srcjs/core.js` or what it imports, so both packages get it.
+
 ## Workflow & Verification Rules
 1. Whenever modifying files in `srcjs/`, run `npm test`, then `npm run build` so `r-shiny/inst/www/` reflects the latest bundle before running R tests.
 2. Whenever adding or modifying exported R functions or parameters, run `devtools::document()`.
@@ -56,3 +77,5 @@ Run all R commands from `r-shiny/` (the package root; its `.Rprofile` activates 
 4. Add `testthat` tests for every new component wrapper, verifying rendered HTML attributes, CSS classes, and dependency attachment.
 5. Add Vitest tests in `srcjs/test/` for every new or changed input binding, covering `find`, `getValue`, `subscribe`/`unsubscribe` (the exact event), and `receiveMessage`.
 6. Keep the R `update_carbon_*()` message keys and the JS `receiveMessage()` in sync: test the keys on the R side (`test-update-inputs.R`) and their handling on the JS side.
+7. Changes to `srcjs/core.js` or anything it imports affect both packages: rebuild and test both (`srcjs/` and `py-dash/`).
+8. For every new or changed Dash component, add Vitest tests in `py-dash/test/` (properties set, events reported through `setProps`, values from callbacks not reported back) and a `dash_duo` test in `py-dash/tests/`, then run `npm run build` so the generated Python classes are current.
