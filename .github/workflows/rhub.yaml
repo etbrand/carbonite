@@ -53,6 +53,10 @@ jobs:
         config: ${{ fromJson(needs.setup.outputs.containers) }}
     container:
       image: ${{ matrix.config.container }}
+    # carbonite edit: the package's .Rprofile activates renv; R-hub installs
+    # the dependencies itself
+    env:
+      RENV_CONFIG_AUTOLOADER_ENABLED: "false"
 
     steps:
       - uses: r-hub/actions/checkout@v1
@@ -85,6 +89,10 @@ jobs:
       fail-fast: false
       matrix:
         config: ${{ fromJson(needs.setup.outputs.platforms) }}
+    # carbonite edit: the package's .Rprofile activates renv; R-hub installs
+    # the dependencies itself
+    env:
+      RENV_CONFIG_AUTOLOADER_ENABLED: "false"
 
     steps:
       - uses: r-hub/actions/checkout@v1

@@ -30,6 +30,10 @@ jobs:
     env:
       GITHUB_PAT: ${{ secrets.GITHUB_TOKEN }}
       R_KEEP_PKG_SOURCE: yes
+      # R packages come from setup-r-dependencies, not renv: don't let
+      # r-shiny/.Rprofile switch R to the (empty) renv project library, which
+      # hides pak and everything the action installs
+      RENV_CONFIG_AUTOLOADER_ENABLED: "false"
 
     steps:
       - uses: actions/checkout@v6
