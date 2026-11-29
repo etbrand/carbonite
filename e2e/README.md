@@ -46,7 +46,19 @@ Both inputs apps have the same inputs, ids and behaviour, which the scenarios
   ("Time", empty), and a content switcher `switcher` (Chart `"chart"`,
   Table `"table"`, and Map `"map"`, disabled; each panel a `<p>` reading
   "<Name> panel"), a date picker `date` ("Date") and a date range picker
-  `dates` (both empty). The select, dropdown, combo box and multi-select
+  `dates` (both empty), a menu button `menu` ("Actions": Edit `"edit"`,
+  Locked `"locked"`, disabled, and a submenu "Export as" with CSV `"csv"`) and
+  an overflow menu `overflow` (Rename `"rename"`, Delete `"delete"`), and a
+  file uploader `upload` ("Upload", one file, accepting `.csv`). Then a
+  progress bar `progress` ("Progress", at 30 of 100), a clickable progress
+  indicator `steps` (Account, Details, Review), a popover `popover` whose
+  trigger is a button "Help" and whose content is "Popover body", and
+  buttons `open_modal` and `notify`. `open_modal` opens a modal "Confirm"
+  ("Modal body", with buttons Cancel, which closes it, and OK, `modal_ok`,
+  which the app answers by closing it); `notify` shows a success toast
+  "Saved" ("Toast body") that stays until closed. Last, a structured list
+  `people` with single selection (rows Ann, Bob and Cy, keyed by name,
+  none selected). The select, dropdown, combo box and multi-select
   have the placeholder "Choose".
 - Choices, for every choice input: Alpha (`"a"`), Beta (`"b"`) and
   "Gamma, Delta" (`"c,d"`: a comma in both label and value).
@@ -59,12 +71,20 @@ Both inputs apps have the same inputs, ids and behaviour, which the scenarios
   `acc_item` are booleans (expanded; open); `slider` is a number and
   `range` `[start, end]`; `time` is a 24-hour `"HH:MM"` string or `null`;
   `switcher` is the selected option's value; `date` is a `"YYYY-MM-DD"` or
-  `null`, and `dates` `[start, end]`, each a `"YYYY-MM-DD"` or `null`.
+  `null`, and `dates` `[start, end]`, each a `"YYYY-MM-DD"` or `null`; `menu`
+  and `overflow` are the item chosen last (`null` before any), and
+  `menu_count` and `overflow_count` the number of choices; `upload` is the
+  uploaded file's name and `upload_text` its text, without a final newline
+  (both `null` before an upload); `steps` is the current step's number,
+  from 1 (Dash counts from 0, so its app adds 1); `popover` is whether the
+  popover is open; `modal_ok` counts clicks on the modal's OK; `people` is
+  the selected row's name, or `null`.
 - Clicking `update` sets: text "Set", number 6, toggle on, select `"c,d"`,
   dropdown `"b"`, combo `"b"`, multi `["a", "c,d"]` with a fourth choice,
   Epsilon (`"e"`), checks `["b"]`, radio `"e"` with Epsilon added, tabs
   `"data"`, `sel_tag` selected, the tile expanded, the accordion item
-  open, slider 8, range `[10, 30]`, time `"14:05"`, switcher `"table"`, date `"2026-06-15"` and dates
+  open, the progress bar at 80, the progress indicator at step 3, `people` `"Cy"`, slider 8,
+  range `[10, 30]`, time `"14:05"`, switcher `"table"`, date `"2026-06-15"` and dates
   `["2026-07-01", "2026-07-10"]`.
 
 ## The pages apps' contract

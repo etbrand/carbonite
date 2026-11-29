@@ -61,7 +61,9 @@ describe("carbon.progressIndicator", () => {
         expect(binding.getValue(el)).toBe(4);
 
         binding.receiveMessage(el, { current: 4 });
-        expect(callback).toHaveBeenCalledTimes(2);
+        expect(binding.getValue(el)).toBe(4);
+        // It always tells Shiny, which sends only changed values
+        expect(callback).toHaveBeenCalledTimes(3);
     });
 });
 

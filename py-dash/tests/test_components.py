@@ -853,3 +853,243 @@ def test_date_pickers_report_dates_and_follow_callbacks(dash_duo):
     assert dash_duo.driver.execute_script("return document.getElementById('due').value") == "2026-06-15"
 
     assert dash_duo.get_logs() == []
+
+
+def test_menus_report_each_choice(dash_duo):
+    from dash import State
+
+    app = Dash(__name__)
+    app.layout = html.Div(
+        [
+            dc.MenuButton(id="actions", label="Actions", items=["Edit", {"label": "Copy", "value": 2}]),
+            dc.OverflowMenu(id="more", items=[{"label": "Delete", "value": "delete", "danger": True}]),
+            html.P(id="out"),
+        ]
+    )
+
+    @app.callback(
+        Output("out", "children"),
+        Input("actions", "n_clicks"),
+        Input("more", "n_clicks"),
+        State("actions", "value"),
+        State("more", "value"),
+    )
+    def show(n_actions, n_more, action, more):
+        return f"actions: {action!r} x{n_actions}, more: {more!r} x{n_more}"
+
+    def choose(menu, label):
+        dash_duo.find_element(f"#{menu}").click()
+        item = dash_duo.find_element(f"#{menu} cds-menu-item[label='{label}']")
+        until(item.is_displayed, timeout=4)
+        item.click()
+
+    dash_duo.start_server(app)
+    dash_duo.wait_for_text_to_equal("#out", "actions: None xNone, more: None xNone")
+
+    choose("actions", "Copy")
+    dash_duo.wait_for_text_to_equal("#out", "actions: 2 x1, more: None xNone")
+    choose("actions", "Copy")
+    dash_duo.wait_for_text_to_equal("#out", "actions: 2 x2, more: None xNone")
+    choose("more", "Delete")
+    dash_duo.wait_for_text_to_equal("#out", "actions: 2 x2, more: 'delete' x1")
+
+    assert dash_duo.get_logs() == []
+
+
+def test_file_uploader_reports_like_dcc_upload(dash_duo, tmp_path):
+    import base64
+
+    small = tmp_path / "small.csv"
+    small.write_bytes(b"a,b\n1,2\n")
+    big = tmp_path / "big.csv"
+    big.write_text("x" * 2048)
+
+    app = Dash(__name__)
+    app.layout = html.Div(
+        [
+            dc.FileUploader(id="files", label="Data", multiple=True, accept=[".csv"], max_size=1024),
+            dc.Button("Clear", id="clear"),
+            html.P(id="out"),
+        ]
+    )
+
+    @app.callback(Output("out", "children"), Input("files", "contents"), Input("files", "filename"))
+    def show(contents, filenames):
+        if not contents:
+            return "none"
+        texts = [base64.b64decode(c.split(",", 1)[1]).decode() for c in contents]
+        return f"{filenames}: {texts!r}"
+
+    @app.callback(Output("files", "contents"), Input("clear", "n_clicks"), prevent_initial_call=True)
+    def clear(_):
+        return None
+
+    dash_duo.start_server(app)
+    dash_duo.wait_for_text_to_equal("#out", "none")
+
+    chooser = shadow(dash_duo, "#files cds-file-uploader-button", "input[type=file]")
+    chooser.send_keys(f"{small}\n{big}")
+    dash_duo.wait_for_text_to_equal("#out", "['small.csv']: ['a,b\\n1,2\\n']")
+
+    states = "return [...document.querySelectorAll('#files cds-file-uploader-item')].map(i => [i.textContent, i.state, i.invalid])"
+    until(lambda: dash_duo.driver.execute_script(states) == [["small.csv", "complete", False], ["big.csv", "edit", True]], timeout=4)
+
+    dash_duo.find_element("#clear").click()
+    dash_duo.wait_for_text_to_equal("#out", "none")
+    until(lambda: dash_duo.driver.execute_script(states) == [], timeout=4)
+
+    assert dash_duo.get_logs() == []
+
+
+def test_modal_opens_and_reports_closing(dash_duo):
+    from dash import ctx
+
+    app = Dash(__name__)
+    app.layout = html.Div(
+        [
+            dc.Button("Delete", id="delete"),
+            dc.Modal(
+                id="confirm",
+                title="Delete file?",
+                children=html.P("This can't be undone.", id="body"),
+                footer=[dc.Button("Cancel", kind="secondary", close_modal=True, id="cancel"), dc.Button("Delete", id="yes", kind="danger")],
+            ),
+            html.P(id="out"),
+        ]
+    )
+
+    @app.callback(Output("confirm", "open"), Input("delete", "n_clicks"), Input("yes", "n_clicks"), prevent_initial_call=True)
+    def toggle(_, __):
+        return ctx.triggered_id == "delete"
+
+    @app.callback(Output("out", "children"), Input("confirm", "open"))
+    def show(is_open):
+        return f"open: {is_open!r}"
+
+    dash_duo.start_server(app)
+    # Not set in the layout: None, as Dash sends unset props
+    dash_duo.wait_for_text_to_equal("#out", "open: None")
+    assert not dash_duo.find_element("#body").is_displayed()
+
+    dash_duo.find_element("#delete").click()
+    dash_duo.wait_for_text_to_equal("#out", "open: True")
+    until(lambda: dash_duo.find_element("#body").is_displayed(), timeout=4)
+
+    # Cancel closes it without a callback, and Dash hears of it
+    dash_duo.find_element("#cancel").click()
+    dash_duo.wait_for_text_to_equal("#out", "open: False")
+    until(lambda: not dash_duo.find_element("#body").is_displayed(), timeout=4)
+
+    dash_duo.find_element("#delete").click()
+    dash_duo.wait_for_text_to_equal("#out", "open: True")
+    until(lambda: dash_duo.find_element("#yes").is_displayed(), timeout=4)
+    dash_duo.find_element("#yes").click()
+    dash_duo.wait_for_text_to_equal("#out", "open: False")
+
+    assert dash_duo.get_logs() == []
+
+
+def test_notifications_and_inline_notification(dash_duo):
+    app = Dash(__name__)
+    app.layout = html.Div(
+        [
+            dc.Button("Save", id="save"),
+            dc.InlineNotification(id="banner", title="Heads up", subtitle="Maintenance tonight"),
+            dc.Notifications(id="toasts"),
+            html.P(id="out"),
+        ]
+    )
+
+    @app.callback(Output("toasts", "toast"), Input("save", "n_clicks"), prevent_initial_call=True)
+    def saved(n):
+        return dc.toast(f"Saved {n}", kind="success", duration=None)
+
+    @app.callback(Output("out", "children"), Input("banner", "open"))
+    def show(is_open):
+        return f"banner: {is_open!r}"
+
+    dash_duo.start_server(app)
+    dash_duo.wait_for_text_to_equal("#out", "banner: None")
+    shadow(dash_duo, "#banner", ".cds--inline-notification__close-button").click()
+    dash_duo.wait_for_text_to_equal("#out", "banner: False")
+
+    dash_duo.find_element("#save").click()
+    dash_duo.find_element("#save").click()
+    titles = "return [...document.querySelectorAll('#toasts cds-toast-notification')].map(t => t.textContent.trim())"
+    until(lambda: dash_duo.driver.execute_script(titles) == ["Saved 1", "Saved 2"], timeout=4)
+
+    first = dash_duo.find_element("#toasts cds-toast-notification")
+    first.shadow_root.find_element(By.CSS_SELECTOR, ".cds--toast-notification__close-button").click()
+    until(lambda: dash_duo.driver.execute_script(titles) == ["Saved 2"], timeout=4)
+
+
+    assert dash_duo.get_logs() == []
+
+
+def test_progress_indicator_and_popover(dash_duo):
+    app = Dash(__name__)
+    app.layout = html.Div(
+        [
+            dc.ProgressIndicator(id="steps", steps=["Account", "Details", "Review"], clickable=True),
+            dc.ProgressBar(id="bar", label="Loading", value=None),
+            dc.Popover(id="help", trigger=dc.Button("Help", id="trigger", kind="ghost"), children="Some help"),
+            html.P(id="out"),
+        ]
+    )
+
+    @app.callback(Output("out", "children"), Input("steps", "current"), Input("help", "open"))
+    def show(current, is_open):
+        return f"step: {current!r}, help: {is_open!r}"
+
+    dash_duo.start_server(app)
+    dash_duo.wait_for_text_to_equal("#out", "step: None, help: None")
+    # Indeterminate: no value
+    assert dash_duo.driver.execute_script("return document.getElementById('bar').hasAttribute('value')") is False
+
+    dash_duo.find_element("#steps cds-progress-step[label='Review']").click()
+    dash_duo.wait_for_text_to_equal("#out", "step: 2, help: None")
+
+    dash_duo.find_element("#trigger").click()
+    dash_duo.wait_for_text_to_equal("#out", "step: 2, help: True")
+
+    assert dash_duo.get_logs() == []
+
+
+def test_structured_list_selects_rows(dash_duo):
+    app = Dash(__name__)
+    app.layout = html.Div(
+        [
+            dc.StructuredList(
+                id="people",
+                data=[{"name": "Ann", "id": 1}, {"name": "Bob", "id": 2}],
+                columns=[{"id": "name", "name": "Name"}],
+                selection="single",
+                row_key="id",
+            ),
+            dc.Button("Pick Ann", id="ann"),
+            html.P(id="out"),
+        ]
+    )
+
+    @app.callback(Output("out", "children"), Input("people", "selected"))
+    def show(selected):
+        return f"selected: {selected!r}"
+
+    @app.callback(Output("people", "selected"), Input("ann", "n_clicks"), prevent_initial_call=True)
+    def pick(_):
+        return 1
+
+    dash_duo.start_server(app)
+    dash_duo.wait_for_text_to_equal("#out", "selected: None")
+    headings = "return [...document.querySelectorAll('#people cds-structured-list-header-cell')].map(c => c.textContent)"
+    assert dash_duo.driver.execute_script(headings) == ["Name"]
+
+    dash_duo.find_element("#people cds-structured-list-row:nth-child(2)").click()
+    dash_duo.wait_for_text_to_equal("#out", "selected: 2")
+
+    dash_duo.find_element("#ann").click()
+    dash_duo.wait_for_text_to_equal("#out", "selected: 1")
+    chosen = "return [...document.querySelectorAll('#people cds-structured-list-row')].map(r => r.selected)"
+    until(lambda: dash_duo.driver.execute_script(chosen) == [True, False], timeout=4)
+
+    assert dash_duo.get_logs() == []

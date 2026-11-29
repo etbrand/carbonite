@@ -15,7 +15,6 @@ import "./carbon-modal.js";
 import "./notifications.js";
 import "./file-uploader.js";
 import "./progress-bar.js";
-import "./popover.js";
 import "./bindings/carbon-button.js";
 import "./bindings/carbon-text-input.js";
 import "./bindings/carbon-number-input.js";

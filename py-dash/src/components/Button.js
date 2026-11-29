@@ -13,6 +13,7 @@ export default function Button({
     id,
     children,
     icon,
+    close_modal = false,
     kind = "primary",
     size = "md",
     disabled = false,
@@ -42,7 +43,8 @@ export default function Button({
     // attributes under their own names
     return React.createElement(
         "cds-button",
-        { id, ref, class: className, style },
+        // Carbon closes the Modal a `data-modal-close` element is in
+        { id, ref, class: className, style, "data-modal-close": close_modal ? "" : undefined },
         children,
         // Carbon shows an icon after the label
         renderIcon(icon, { slot: "icon", key: "icon" })
@@ -68,6 +70,12 @@ Button.propTypes = {
         svg: PropTypes.string,
         size: PropTypes.number
     }),
+
+    /**
+     * Whether clicking it closes the `Modal` it's in (e.g. a "Cancel"
+     * button), without a callback.
+     */
+    close_modal: PropTypes.bool,
 
     /**
      * Carbon's button style.

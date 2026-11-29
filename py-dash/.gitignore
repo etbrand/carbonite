@@ -6,6 +6,7 @@ dash_carbonite/*.py
 !dash_carbonite/__init__.py
 !dash_carbonite/_pages.py
 !dash_carbonite/_icons.py
+!dash_carbonite/_toasts.py
 dash_carbonite/*.json
 dash_carbonite/icons.json.gz
 

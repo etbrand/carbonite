@@ -401,3 +401,16 @@ cds-combo-box::part(menu-body) {
         fill: currentColor;
     }
 }
+// Carbon draws the overflow menu's button as a primary button (white text)
+// with a transparent background, and colours only its own built-in icon
+// grey, from inside its shadow root. An icon in its `icon` slot (as
+// carbon_overflow_menu() and the Dash OverflowMenu always give it) inherits
+// the white, so it's invisible on a light page. Colour it as Carbon does
+// its own.
+cds-overflow-menu > [slot="icon"] {
+    fill: var(--cds-icon-primary, #161616);
+}
+
+cds-overflow-menu[disabled] > [slot="icon"] {
+    fill: var(--cds-icon-disabled, rgba(22, 22, 22, 0.25));
+}

@@ -84,3 +84,16 @@ test("an accordion item opens from its title", async ({ page }) => {
     await expect.poll(isOpen).toBe(false);
     await expectValues(page, { acc_item: false });
 });
+
+test("a structured list selects a row by click or arrow key, and reports it", async ({ page }) => {
+    const row = name => page.locator("#people cds-structured-list-row", { hasText: name });
+    await expectValues(page, { people: null });
+
+    await row("Bob").click();
+    await expectValues(page, { people: "Bob" });
+    expect(await row("Bob").evaluate(el => el.selected)).toBe(true);
+
+    await page.keyboard.press("ArrowDown");
+    await expectValues(page, { people: "Cy" });
+    expect(await row("Bob").evaluate(el => el.selected)).toBe(false);
+});

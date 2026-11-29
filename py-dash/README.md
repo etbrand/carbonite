@@ -65,6 +65,15 @@ def greet(n_clicks, name, greeting):
 | `SelectableTag` | `selected` | |
 | `DismissibleTag` | `dismissed` | |
 | `OperationalTag` | `n_clicks` | `html.Button` |
+| `FileUploader` | `contents`, `filename`, `last_modified` | `dcc.Upload` |
+| `MenuButton`, `OverflowMenu` | `value` (the item chosen last) and `n_clicks` | |
+| `Modal` | `open` | `dbc.Modal` |
+| `Popover` | `open` | `dbc.Popover` |
+| `InlineNotification` | `open` | `dbc.Alert` |
+| `Notifications` (with `dc.toast()`) | — | toasts |
+| `ProgressIndicator` | `current`, the step index from 0 | |
+| `ProgressBar` | — | `dbc.Progress` |
+| `StructuredList` | `selected`, with `selection="single"` | a light `dash_table.DataTable` |
 | `Tile`, `Tag`, `Icon`, `Grid`, `Column` | — | display only |
 
 Like `html.Button` and `dcc.Input`, a prop that isn't set in the layout
@@ -114,6 +123,53 @@ datetime's ISO string is cut to its date). A range is reported once both
 ends are picked, or it's cleared. `date_format` is how the boxes show
 dates, in Flatpickr's format (`"m/d/Y"`, the default; `"d/m/Y"`;
 `"Y-m-d"`).
+
+`MenuButton` and `OverflowMenu` take `items`: strings, dicts with `label`,
+`value` (any type), and optionally `icon`, `shortcut`, `disabled` and
+`danger`; `{"divider": True}`; or dicts with `label` and `items`, a
+submenu. Choosing an item sets `value` and adds one to `n_clicks`: use
+`Input(id, "n_clicks")` with `State(id, "value")` so choosing the same item
+twice runs the callback twice.
+
+`FileUploader` works like `dcc.Upload`: the browser reads the chosen files
+and reports `contents` as base64 data URLs, with `filename` and
+`last_modified` (lists with `multiple`). Decode them in a callback:
+
+```python
+content_type, data = contents.split(",", 1)
+df = pd.read_csv(io.BytesIO(base64.b64decode(data)))
+```
+
+The whole file passes through the callback, so it suits files up to a few
+tens of MB. `max_size` (bytes) lists bigger files with an error instead of
+reporting them, and setting `contents` to `None` from a callback clears the
+list.
+
+`Modal`, `Popover` and `InlineNotification` have an `open` prop: set it
+from a callback to show or hide them, and it becomes `False` when the user
+closes them. A `Modal`'s `footer` holds its `Button`s; `Button(close_modal=True)`
+closes the modal without a callback (e.g. "Cancel").
+
+Toasts go to a `Notifications` area, placed once in the layout (they
+appear in the window's top-right corner wherever it is). A callback shows
+one by setting its `toast` prop:
+
+```python
+@app.callback(Output("toasts", "toast", allow_duplicate=True), Input("save", "n_clicks"), prevent_initial_call=True)
+def saved(_):
+    return dc.toast("Saved", subtitle="3 rows updated", kind="success")
+```
+
+Toasts stack, and close after `duration` seconds (5 by default; `None` to
+stay until closed). `dc.remove_toast(id)` removes one, and a toast with the
+id of one showing replaces it. `set_props("toasts", {"toast": dc.toast(...)})`
+sends one from any callback without declaring an output.
+
+`StructuredList(data=df.to_dict("records"))` shows rows under column
+headings. `columns` relabels them (`{"key": "Heading"}`) or picks and orders
+them (`[{"id": "key", "name": "Heading"}]`, as for `DataTable`). With
+`selection="single"`, `selected` is the selected row's value in the
+`row_key` column, or its index from 0 without one.
 
 ## Side navigation
 

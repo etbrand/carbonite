@@ -47,5 +47,9 @@ import "./date-picker.js";
 import "./slider.js";
 import "./number-input.js";
 import "./accordion-disabled.js";
+// Matches file types and extensions in `accept` as a native file input does
+import "./file-uploader-accept.js";
+// Opens a popover (cds-popover.carbonite-popover) when its trigger is clicked
+import "./popover.js";
 // Re-measures expandable tiles whose content changes size
 import "./expandable-tile.js";

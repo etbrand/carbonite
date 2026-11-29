@@ -50,6 +50,37 @@ ui <- carbon_page(
         carbon_switch("table", "Table", htmltools::p("Table panel")),
         carbon_switch("map", "Map", htmltools::p("Map panel"), disabled = TRUE)
       ),
+      htmltools::div(
+        style = "display: flex; gap: 1rem; align-items: center;",
+        carbon_menu_button(
+          "menu",
+          "Actions",
+          carbon_menu_item("edit", "Edit"),
+          carbon_menu_item("locked", "Locked", disabled = TRUE),
+          carbon_submenu("Export as", carbon_menu_item("csv", "CSV")),
+          kind = "tertiary"
+        ),
+        carbon_overflow_menu(
+          "overflow",
+          carbon_menu_item("rename", "Rename"),
+          carbon_menu_item("delete", "Delete", danger = TRUE)
+        )
+      ),
+      carbon_file_uploader("upload", "Upload", accept = ".csv"),
+      carbon_progress_bar("progress", "Progress", value = 30),
+      carbon_progress_indicator("steps", "Account", "Details", "Review", clickable = TRUE),
+      carbon_popover(carbon_button("help", "Help", kind = "ghost"), htmltools::p("Popover body"), id = "popover"),
+      htmltools::div(
+        style = "display: flex; gap: 1rem;",
+        carbon_button("open_modal", "Open modal", kind = "secondary"),
+        carbon_button("notify", "Notify", kind = "secondary")
+      ),
+      carbon_structured_list(
+        data.frame(name = c("Ann", "Bob", "Cy"), role = c("Admin", "Editor", "Viewer")),
+        id = "people",
+        selection = "single",
+        row_key = "name"
+      ),
       carbon_button("update", "Update")
     ),
     shiny::textOutput("values", container = htmltools::tags$pre)
@@ -57,6 +88,12 @@ ui <- carbon_page(
 )
 
 server <- function(input, output, session) {
+  # The menus' inputs are events: count the choices
+  menu_count <- shiny::reactiveVal(0)
+  shiny::observeEvent(input$menu, menu_count(menu_count() + 1))
+  overflow_count <- shiny::reactiveVal(0)
+  shiny::observeEvent(input$overflow, overflow_count(overflow_count() + 1))
+
   # "Nothing chosen" as the contract has it: null for one value, [] for
   # several, "" for text (each package's own tests check its exact values)
   one <- function(x) if (is.null(x) || identical(x, "")) NULL else x
@@ -87,10 +124,33 @@ server <- function(input, output, session) {
       time = input$time,
       date = day(input$date),
       dates = days(input$dates),
+      menu = input$menu,
+      menu_count = menu_count(),
+      overflow = input$overflow,
+      overflow_count = overflow_count(),
+      steps = input$steps,
+      people = input$people,
+      popover = isTRUE(input$popover),
+      modal_ok = if (is.null(input$modal_ok)) 0 else as.integer(input$modal_ok),
+      upload = input$upload$name,
+      upload_text = if (!is.null(input$upload)) paste(readLines(input$upload$datapath, warn = FALSE), collapse = "\n"),
       switcher = one(input$switcher),
       clicks = if (is.null(input$update)) 0 else as.integer(input$update)
     )
     jsonlite::toJSON(values, auto_unbox = TRUE, null = "null")
+  })
+
+  # The modal and the toast
+  shiny::observeEvent(input$open_modal, {
+    show_carbon_modal(carbon_modal(
+      htmltools::p("Modal body"),
+      title = "Confirm",
+      footer = htmltools::tagList(carbon_modal_close_button(), carbon_button("modal_ok", "OK"))
+    ))
+  })
+  shiny::observeEvent(input$modal_ok, remove_carbon_modal())
+  shiny::observeEvent(input$notify, {
+    show_carbon_notification("Saved", subtitle = "Toast body", kind = "success", duration = NULL)
   })
 
   # The contract's "update": new values everywhere, and a new choice for the
@@ -115,6 +175,9 @@ server <- function(input, output, session) {
     update_carbon_date_picker("date", value = "2026-06-15")
     update_carbon_date_picker("dates", value = c("2026-07-01", "2026-07-10"))
     update_carbon_content_switcher("switcher", selected = "table")
+    update_carbon_progress_bar("progress", value = 80)
+    update_carbon_progress_indicator("steps", current = 3)
+    update_carbon_structured_list("people", selected = "Cy")
   })
 }
 

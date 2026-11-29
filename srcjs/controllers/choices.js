@@ -185,3 +185,41 @@ export const radioGroup = {
     }
 };
 
+
+// cds-structured-list with single selection: the selected row's value, or
+// null. Each row's `selection-value` is its key (R markup; a number with
+// `data-row-key-type="index"`) or its index into the element's values (Dash).
+//
+// Carbon fires no event when the selection changes: each row selects itself
+// in its own click/keydown listener (arrow keys move the selection through
+// Carbon's radio group manager). So listen for those events on the list,
+// which run after the row's, and read the rows' `selected` state.
+
+const listRows = el => [...el.querySelectorAll(":scope > cds-structured-list-body > cds-structured-list-row")];
+const rowSelected = row => (typeof row.selected === "boolean" ? row.selected : row.hasAttribute("selected"));
+
+export const structuredList = {
+    read(el) {
+        const row = listRows(el).find(rowSelected);
+        const value = decode(el, row?.getAttribute("selection-value"));
+        return value !== null && el.dataset.rowKeyType === "index" ? Number(value) : value;
+    },
+    write(el, value) {
+        const wanted = encode(el, toArray(value)[0]);
+        let found = false;
+
+        listRows(el).forEach(row => {
+            const on = !found && wanted !== "" && row.getAttribute("selection-value") === wanted;
+            if (on) found = true;
+            row.selected = on;
+            row.toggleAttribute("selected", on);
+            // Keep Carbon's roving focus on the selected row
+            row.tabIndex = on ? 0 : -1;
+        });
+    },
+    subscribe(el, onChange) {
+        const changed = () => Promise.resolve().then(() => onChange());
+        const stops = ["click", "keydown"].map(type => listen(el, type, changed));
+        return () => stops.forEach(stop => stop());
+    }
+};

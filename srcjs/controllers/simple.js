@@ -63,3 +63,31 @@ export const button = {
             }
         })
 };
+
+// cds-menu-button and cds-overflow-menu (with a cds-menu): subscribe() calls
+// onChoose(key) with the chosen item's `data-value` each time one is chosen,
+// even the same one twice (an action, like a button).
+//
+// Carbon menu items fire a plain `click` when chosen, by mouse or keyboard
+// (Enter/Space call `click()`). Carbon ignores clicks on disabled items, but
+// the event still bubbles, so check `disabled` here too. Items that open a
+// submenu aren't actions.
+export function chosenItem(event) {
+    const item = event.target?.closest?.("cds-menu-item");
+    if (!item || item.dataset.value === undefined) return null;
+
+    const disabled = typeof item.disabled === "boolean" ? item.disabled : item.hasAttribute("disabled");
+    if (disabled || item.querySelector(":scope > [slot=submenu]")) return null;
+
+    return item;
+}
+
+export const menu = {
+    subscribe: (el, onChoose) =>
+        listen(el, "click", event => {
+            const item = chosenItem(event);
+            if (item) {
+                onChoose(item.dataset.value);
+            }
+        })
+};

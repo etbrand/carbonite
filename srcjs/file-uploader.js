@@ -13,8 +13,9 @@
 // * its progress bar (the hidden `#<id>_progress .progress-bar`), which gets
 //   the `progress-bar-danger` class and the error message if it fails.
 
+import { CHOOSE_EVENTS, chosenFiles } from "./controllers/files.js";
+
 const WRAPPER = ".carbonite-file-uploader";
-const CHANGE_EVENTS = ["cds-file-uploader-button-changed", "cds-file-uploader-drop-container-changed"];
 
 function partsOf(wrapper) {
     return {
@@ -68,16 +69,12 @@ export function uploadFiles(wrapper, files) {
     $(input).trigger("change");
 }
 
-CHANGE_EVENTS.forEach(type => {
+// Which files were chosen: srcjs/controllers/files.js, shared with the Dash
+// package
+CHOOSE_EVENTS.forEach(type => {
     document.addEventListener(type, event => {
         const wrapper = event.target.closest?.(WRAPPER);
-        if (!wrapper) return;
-
-        let files = Array.from(event.detail?.addedFiles ?? []);
-        // A drop can hold several files even when only one is wanted
-        if (!wrapper.hasAttribute("data-multiple")) files = files.slice(0, 1);
-
-        uploadFiles(wrapper, files);
+        if (wrapper) uploadFiles(wrapper, chosenFiles(event));
     });
 });
 

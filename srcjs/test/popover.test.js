@@ -68,6 +68,40 @@ describe("popover", () => {
     });
 });
 
+describe("popover Escape", () => {
+    const key = (el, name) => {
+        const event = new KeyboardEvent("keydown", { key: name, bubbles: true, composed: true, cancelable: true });
+        el.dispatchEvent(event);
+        return event;
+    };
+
+    it("closes an open popover on Escape from its trigger, once", () => {
+        const el = make();
+        const toggled = vi.fn();
+        el.addEventListener(TOGGLED_EVENT, toggled);
+        click(document.getElementById("trigger"));
+
+        expect(key(document.getElementById("trigger"), "Enter").defaultPrevented).toBe(false);
+        expect(el.open).toBe(true);
+
+        const escape = key(document.getElementById("trigger"), "Escape");
+        expect(el.open).toBe(false);
+        expect(escape.defaultPrevented).toBe(true);
+        expect(toggled).toHaveBeenCalledTimes(2);
+
+        // Closed already: nothing to do
+        expect(key(document.getElementById("trigger"), "Escape").defaultPrevented).toBe(false);
+    });
+
+    it("leaves Escape in the content to Carbon", () => {
+        const el = make();
+        click(document.getElementById("trigger"));
+
+        key(document.getElementById("inside"), "Escape");
+        expect(el.open).toBe(true);
+    });
+});
+
 describe("carbon.popover", () => {
     it("finds carbon_popover()s with an id", () => {
         document.body.innerHTML = `<cds-popover id="a" class="carbonite-popover"></cds-popover><cds-popover id="b"></cds-popover><cds-popover class="carbonite-popover"></cds-popover>`;
@@ -116,6 +150,7 @@ describe("carbon.popover", () => {
         binding.receiveMessage(el, { open: false });
 
         expect(binding.getValue(el)).toBe(false);
-        expect(callback).toHaveBeenCalledTimes(2);
+        // It always tells Shiny, which sends only changed values
+        expect(callback).toHaveBeenCalledTimes(3);
     });
 });

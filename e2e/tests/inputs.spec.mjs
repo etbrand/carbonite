@@ -30,6 +30,16 @@ test("starts with nothing chosen", async ({ page }) => {
         switcher: "chart",
         date: null,
         dates: [null, null],
+        menu: null,
+        menu_count: 0,
+        overflow: null,
+        overflow_count: 0,
+        upload: null,
+        upload_text: null,
+        steps: 1,
+        people: null,
+        popover: false,
+        modal_ok: 0,
         clicks: 0
     });
     await expect(shownLabel(page, "dropdown")).toHaveText("Choose");
@@ -170,6 +180,8 @@ test("the server can set every input, and new choices", async ({ page }) => {
         range: [10, 30],
         time: "14:05",
         switcher: "table",
+        steps: 3,
+        people: "Cy",
         date: "2026-06-15",
         dates: ["2026-07-01", "2026-07-10"],
         clicks: 1
@@ -203,6 +215,7 @@ test("the server can set every input, and new choices", async ({ page }) => {
     await expect(page.locator("#range cds-slider-input#upper input")).toHaveValue("30");
     await expect(page.locator("#time input")).toHaveValue("2:05");
     await expect(page.locator("#time cds-time-picker-select select")).toHaveValue("PM");
+    await expect.poll(() => page.locator("#progress").evaluate(bar => bar.value)).toBe(80);
     await expect(page.locator("#date cds-date-picker-input input")).toHaveValue("06/15/2026");
     expect(await page.locator("#dates cds-date-picker-input input").evaluateAll(inputs => inputs.map(input => input.value))).toEqual(["07/01/2026", "07/10/2026"]);
 

@@ -659,3 +659,238 @@ describe("datePicker controller", () => {
         expect(onChange).toHaveBeenCalledTimes(2);
     });
 });
+
+describe("menu controller", () => {
+    it("reports the chosen item's data-value, each time, but not disabled items or submenu openers", async () => {
+        const { menu } = await import("../controllers/simple.js");
+        const el = mount(`<cds-menu-button id="m"><cds-menu>
+            <cds-menu-item label="Edit" data-value="0"><svg slot="render-icon"></svg></cds-menu-item>
+            <cds-menu-item label="Locked" data-value="1" disabled></cds-menu-item>
+            <cds-menu-item label="Export"><cds-menu-item-group slot="submenu">
+                <cds-menu-item label="CSV" data-value="2.0"></cds-menu-item>
+            </cds-menu-item-group></cds-menu-item>
+        </cds-menu></cds-menu-button>`);
+        const onChoose = vi.fn();
+        const stop = menu.subscribe(el, onChoose);
+        const click = node => node.dispatchEvent(new MouseEvent("click", { bubbles: true, composed: true }));
+
+        click(el.querySelector("svg"));
+        click(el.querySelector('[data-value="0"]'));
+        click(el.querySelector('[data-value="1"]'));
+        click(el.querySelector('[label="Export"]'));
+        click(el.querySelector('[data-value="2.0"]'));
+        expect(onChoose.mock.calls).toEqual([["0"], ["0"], ["2.0"]]);
+
+        stop();
+        click(el.querySelector('[data-value="0"]'));
+        expect(onChoose).toHaveBeenCalledTimes(3);
+    });
+});
+
+describe("fileUploader controller", () => {
+    const file = name => new File(["x"], name);
+    const choose = (el, type, files) => fire(el, type, { addedFiles: files });
+
+    it("reports the chosen or dropped files, the first only unless the chooser takes several", async () => {
+        const { fileUploader } = await import("../controllers/files.js");
+        const el = mount(`<cds-file-uploader><cds-file-uploader-drop-container></cds-file-uploader-drop-container></cds-file-uploader>`);
+        const chooser = el.querySelector("cds-file-uploader-drop-container");
+        const onFiles = vi.fn();
+        const stop = fileUploader.subscribe(el, onFiles);
+
+        choose(chooser, "cds-file-uploader-drop-container-changed", [file("a.csv"), file("b.csv")]);
+        expect(onFiles.mock.calls[0][0].map(f => f.name)).toEqual(["a.csv"]);
+
+        chooser.setAttribute("multiple", "");
+        choose(chooser, "cds-file-uploader-drop-container-changed", [file("a.csv"), file("b.csv")]);
+        expect(onFiles.mock.calls[1][0].map(f => f.name)).toEqual(["a.csv", "b.csv"]);
+
+        // Nothing left after Carbon's accept filter: nothing to report
+        choose(chooser, "cds-file-uploader-drop-container-changed", []);
+        expect(onFiles).toHaveBeenCalledTimes(2);
+
+        stop();
+        choose(chooser, "cds-file-uploader-drop-container-changed", [file("a.csv")]);
+        expect(onFiles).toHaveBeenCalledTimes(2);
+    });
+
+    it("reports closed files in the list", async () => {
+        const { fileUploader } = await import("../controllers/files.js");
+        const el = mount(`<cds-file-uploader><cds-file-uploader-item>a.csv</cds-file-uploader-item></cds-file-uploader>`);
+        const onRemove = vi.fn();
+        fileUploader.onRemove(el, onRemove);
+
+        fire(el.querySelector("cds-file-uploader-item"), "cds-file-uploader-item-deleted");
+        expect(onRemove).toHaveBeenCalledWith(el.querySelector("cds-file-uploader-item"));
+    });
+});
+
+describe("file uploader accept patch", () => {
+    it.each([
+        ["image/*", { name: "photo.png", type: "image/png" }, true],
+        ["image/*", { name: "notes.txt", type: "text/plain" }, false],
+        [".jpg", { name: "photo.JPG", type: "image/jpeg" }, true],
+        [".csv,.tsv", { name: "data.TSV", type: "" }, true],
+        ["text/csv", { name: "data.txt", type: "TEXT/CSV" }, true],
+        [".csv", { name: "data.csv.zip", type: "application/zip" }, false],
+        ["", { name: "anything", type: "" }, true]
+    ])("accept %j: %j is %s", async (accept, file, expected) => {
+        const { accepts } = await import("../file-uploader-accept.js");
+        expect(accepts(accept, file)).toBe(expected);
+    });
+
+    it("filters Carbon's chosen files itself, leaving `accept` as it was", async () => {
+        const { patchAccept } = await import("../file-uploader-accept.js");
+        class FakeChooser {}
+        // Like Carbon's: filters by exact match unless `accept` is empty
+        FakeChooser.prototype._getFiles = function (event) {
+            return event.files.filter(f => !this.accept || this.accept.split(",").includes(f.type));
+        };
+        patchAccept(FakeChooser);
+        patchAccept(FakeChooser); // idempotent
+
+        const chooser = Object.assign(new FakeChooser(), { accept: "image/*" });
+        const files = [{ name: "a.png", type: "image/png" }, { name: "b.txt", type: "text/plain" }];
+
+        expect(chooser._getFiles({ type: "change", files }).map(f => f.name)).toEqual(["a.png"]);
+        expect(chooser.accept).toBe("image/*");
+        // Other events: Carbon's own handling
+        expect(chooser._getFiles({ type: "other", files })).toEqual([]);
+    });
+});
+
+describe("feedback controllers", () => {
+    it.each([
+        ["modal", "cds-modal", "cds-modal-closed"],
+        ["notification", "cds-inline-notification", "cds-notification-closed"]
+    ])("%s reads and writes `open`, and reports the user closing it", async (name, tag, event) => {
+        const controllers = await import("../controllers/feedback.js");
+        const controller = controllers[name];
+        const el = mount(`<${tag} open><span>Nested <${tag}></${tag}></span></${tag}>`);
+        expect(controller.read(el)).toBe(true);
+
+        controller.write(el, false);
+        expect(el.open).toBe(false);
+
+        const onChange = vi.fn();
+        const stop = controller.subscribe(el, onChange);
+        fire(el.querySelector(`span > ${tag}`), event);
+        expect(onChange).not.toHaveBeenCalled();
+        fire(el, event);
+        expect(onChange).toHaveBeenCalledTimes(1);
+
+        stop();
+        fire(el, event);
+        expect(onChange).toHaveBeenCalledTimes(1);
+    });
+
+    it("popover writes `open` (and its options) without an event, and reports toggles and Carbon closing it", async () => {
+        const { popover } = await import("../controllers/feedback.js");
+        const { TOGGLED_EVENT } = await import("../popover.js");
+        const el = mount(`<cds-popover class="carbonite-popover" data-caret="false"><button>?</button></cds-popover>`);
+        const onChange = vi.fn();
+        popover.subscribe(el, onChange);
+
+        expect(popover.read(el)).toBe(false);
+        popover.write(el, true);
+        expect([el.open, el.hasAttribute("open"), el.caret]).toEqual([true, true, false]);
+        expect(onChange).not.toHaveBeenCalled();
+
+        fire(el, TOGGLED_EVENT);
+        fire(el, "cds-popover-closed");
+        expect(onChange).toHaveBeenCalledTimes(2);
+    });
+
+    it("progressIndicator reads and writes the step index within the steps, and makes steps clickable", async () => {
+        const { progressIndicator } = await import("../controllers/feedback.js");
+        const steps = `<cds-progress-step></cds-progress-step>`.repeat(3);
+        const el = mount(`<cds-progress-indicator current-index="1" data-clickable>${steps}</cds-progress-indicator>`);
+        expect(progressIndicator.read(el)).toBe(1);
+
+        progressIndicator.write(el, 9);
+        expect(progressIndicator.read(el)).toBe(2);
+
+        const onChange = vi.fn();
+        const stop = progressIndicator.subscribe(el, onChange);
+        el.onChange({ detail: { index: 0 } });
+        expect(progressIndicator.read(el)).toBe(0);
+        expect(onChange).toHaveBeenCalledTimes(1);
+
+        stop();
+        expect(el.onChange).toBeUndefined();
+
+        // Not clickable: Carbon's onChange is left unset
+        const plain = mount(`<cds-progress-indicator>${steps}</cds-progress-indicator>`);
+        progressIndicator.subscribe(plain, onChange);
+        expect(plain.onChange).toBeUndefined();
+    });
+
+    it("setProgress sets the given properties, and a null value makes the bar indeterminate", async () => {
+        const { setProgress } = await import("../controllers/feedback.js");
+        const bar = mount(`<cds-progress-bar value="10"></cds-progress-bar>`);
+
+        setProgress(bar, { value: 40, label: "Loading", helperText: "40%" });
+        expect([bar.value, bar.label, bar.helperText]).toEqual([40, "Loading", "40%"]);
+
+        setProgress(bar, { value: null });
+        expect([bar.value, bar.hasAttribute("value")]).toEqual([null, false]);
+    });
+});
+
+describe("structuredList controller", () => {
+    const list = (attributes, values) =>
+        mount(
+            `<cds-structured-list id="l" ${attributes}><cds-structured-list-body>` +
+                values.map(v => `<cds-structured-list-row selection-value="${v}"></cds-structured-list-row>`).join("") +
+                `</cds-structured-list-body></cds-structured-list>`
+        );
+
+    it("reads the selected row's key (R markup), as a number for row numbers", async () => {
+        const { structuredList } = await import("../controllers/choices.js");
+        const keyed = list("", ["ann", "bob"]);
+        expect(structuredList.read(keyed)).toBeNull();
+
+        structuredList.write(keyed, "bob");
+        expect(structuredList.read(keyed)).toBe("bob");
+        const [ann, bob] = keyed.querySelectorAll("cds-structured-list-row");
+        expect([ann.selected, bob.selected, bob.hasAttribute("selected"), ann.tabIndex, bob.tabIndex]).toEqual([false, true, true, -1, 0]);
+
+        structuredList.write(keyed, null);
+        expect(structuredList.read(keyed)).toBeNull();
+
+        const numbered = list('data-row-key-type="index"', [1, 2]);
+        structuredList.write(numbered, 2);
+        expect(structuredList.read(numbered)).toBe(2);
+    });
+
+    it("maps rows to the element's values (Dash), so keys of any type survive", async () => {
+        const { structuredList } = await import("../controllers/choices.js");
+        const { setValues } = await import("../controllers/options.js");
+        const el = list("", [0, 1, 2]);
+        setValues(el, [10, "b,c", 30]);
+
+        structuredList.write(el, ["b,c"]);
+        expect(el.querySelectorAll("cds-structured-list-row")[1].selected).toBe(true);
+        expect(structuredList.read(el)).toBe("b,c");
+
+        structuredList.write(el, 99);
+        expect(structuredList.read(el)).toBeNull();
+    });
+
+    it("reports clicks and keys after Carbon's row has handled them", async () => {
+        const { structuredList } = await import("../controllers/choices.js");
+        const el = list("", ["a"]);
+        const onChange = vi.fn();
+        const stop = structuredList.subscribe(el, onChange);
+
+        fire(el.querySelector("cds-structured-list-row"), "click");
+        expect(onChange).not.toHaveBeenCalled();
+        await Promise.resolve();
+        expect(onChange).toHaveBeenCalledTimes(1);
+
+        stop();
+        fire(el, "keydown");
+        await Promise.resolve();
+        expect(onChange).toHaveBeenCalledTimes(1);
+    });
+});

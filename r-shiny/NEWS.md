@@ -34,6 +34,16 @@
   the window opens its calendar above the date box when it doesn't fit below.
   Carbon always opened it below, running off the page, so its last rows
   couldn't be reached.
+* `carbon_file_uploader(accept = )` matches file types as a browser does.
+  Carbon compared them exactly, so a wildcard such as `"image/*"` (as in the
+  function's own example) rejected every file, and an extension matched only
+  in the same case (`".jpg"` rejected `photo.JPG`); the files were silently
+  ignored.
+* `carbon_overflow_menu()` shows its icon. Carbon drew the button's icon in
+  white on a transparent background, so on a light page the menu was an
+  invisible (though clickable) square.
+* Pressing Escape closes a `carbon_popover()` straight after its trigger was
+  clicked. Carbon only closed it on Escape when focus was in its content.
 * `carbon_number_input()`: deleting a number one character at a time works
   again. Carbon rewrote the text as the user typed, moving the cursor to the
   start, so after "4.5" and a backspace, further backspaces did nothing.

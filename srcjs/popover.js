@@ -1,6 +1,7 @@
-// carbon_popover(): Carbon's popover closes itself (outside click, Escape,
-// tabbing away) but leaves opening it to the app, so a click on the
-// trigger (the popover's first child) toggles it here.
+// carbon_popover() and the Dash Popover: Carbon's popover closes itself
+// (outside click, Escape in its content, tabbing away) but leaves opening it
+// to the app, so a click on the trigger (the popover's first child) toggles
+// it here, and Escape on the trigger closes it.
 //
 // `caret` and `dropShadow` default to true and boolean attributes can't
 // turn them off, so carbon_popover() marks them with `data-caret="false"` /
@@ -44,6 +45,25 @@ document.addEventListener("click", event => {
     const trigger = triggerOf(popover);
     if (trigger && path.includes(trigger)) setOpen(popover, !isOpen(popover));
 });
+
+// Carbon closes a popover on Escape only when the key is pressed in its
+// content; after a click on the trigger, focus is on the trigger, and Escape
+// did nothing. Close it from the trigger too.
+export function handleEscape(event) {
+    if (event.key !== "Escape" || event.defaultPrevented) return;
+
+    const path = event.composedPath();
+    const popover = path.find(node => node instanceof Element && node.matches(POPOVER));
+    if (!popover || !isOpen(popover)) return;
+
+    const trigger = triggerOf(popover);
+    if (trigger && path.includes(trigger) && setOpen(popover, false)) {
+        // Like Carbon: one Escape closes one popover
+        event.preventDefault();
+    }
+}
+
+document.addEventListener("keydown", handleEscape);
 
 // Popovers that start open
 function applyAll() {
