@@ -1,0 +1,12 @@
+[
+  {
+    "type": "input",
+    "id": "d",
+    "message": {
+      "titleText": "L",
+      "value": "b",
+      "helperText": "H",
+      "label": "P"
+    }
+  }
+]

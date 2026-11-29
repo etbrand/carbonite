@@ -90,3 +90,68 @@ def test_page_checks_its_panels():
         sc.carbon_page(sc.carbon_panel("a"), sc.carbon_panel("a"))
     with pytest.raises(ValueError, match="`default_route`"):
         sc.carbon_page(sc.carbon_panel("a"), default_route="b")
+
+
+class FakeUISession(FakeSession):
+    """Also records insert_ui() and remove_ui(), and sends custom messages."""
+
+    def __init__(self):
+        super().__init__()
+        self.ui = []
+
+    def _process_ui(self, ui):
+        return {"html": TagList(ui).render()["html"], "deps": []}
+
+    def _send_insert_ui(self, selector, multiple, where, content):
+        self.ui.append(("insert", selector, where, content["html"]))
+
+    def _send_remove_ui(self, selector, multiple):
+        self.ui.append(("remove", selector, multiple))
+
+    def on_flushed(self, callback, once=False):
+        callback()
+
+    def _send_message_sync(self, message):
+        self.messages.append(("custom", message))
+
+
+def test_show_carbon_modal_replaces_any_modal_showing():
+    session = FakeUISession()
+    with session_context(session):
+        sc.show_carbon_modal(sc.carbon_modal("Body", title="Confirm"))
+        sc.remove_carbon_modal()
+        with pytest.raises(TypeError, match="carbon_modal"):
+            sc.show_carbon_modal(sc.carbon_tile("Not a modal"))
+
+    assert session.ui[0] == ("remove", ".carbon-modal-wrapper", True)
+    kind, selector, where, html_ = session.ui[1]
+    assert (kind, selector, where) == ("insert", "body", "beforeEnd")
+    assert html_.startswith('<div class="carbon-modal-wrapper">') and "<cds-modal open" in html_
+    assert session.ui[2] == ("remove", ".carbon-modal-wrapper", True)
+
+
+def test_show_carbon_notification_inserts_a_toast_and_returns_its_id():
+    session = FakeUISession()
+    with session_context(session):
+        id = sc.show_carbon_notification("Saved", subtitle="3 rows", kind="success", duration=2.5, caption="Now")
+        sc.show_carbon_notification("Again", id="saved")
+        sc.remove_carbon_notification("saved")
+        with pytest.raises(ValueError, match="duration"):
+            sc.show_carbon_notification("Bad", duration=0)
+
+    assert id.startswith("carbonite-notification-")
+    toast = session.ui[0][3]
+    assert f'id="{id}"' in toast and 'class="carbonite-toast"' in toast and 'timeout="2500"' in toast
+    assert 'slot="caption"' in toast and 'kind="success"' in toast
+    # A toast with an id replaces the one showing
+    assert session.ui[1] == ("remove", "#saved", False)
+    assert session.ui[3] == ("remove", "#saved", False)
+
+
+def test_update_carbon_progress_bar_makes_a_bar_indeterminate_with_nan():
+    import math
+
+    session = FakeUISession()
+    with session_context(session):
+        sc.update_carbon_progress_bar("bar", value=math.nan)
+    assert session.messages == [("custom", {"custom": {"carbonite-progress-bar": {"id": "bar", "value": None}}})]

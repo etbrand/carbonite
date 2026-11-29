@@ -1,7 +1,7 @@
 # CLAUDE.md
 
 ## Project Overview
-Shiny input, output, and layout bindings for IBM's Carbon Design System (`@carbon/web-components` and `@carbon/styles`). A monorepo: the R package is in `r-shiny/`, the Dash package in `py-dash/`, the Shiny for Python package (early development: the page shell, text input and button) in `py-shiny/`, the shared JavaScript and Sass in `srcjs/`.
+Shiny input, output, and layout bindings for IBM's Carbon Design System (`@carbon/web-components` and `@carbon/styles`). A monorepo: the R package is in `r-shiny/`, the Dash package in `py-dash/`, the Shiny for Python package (all of the R package's components except the data table so far) in `py-shiny/`, the shared JavaScript and Sass in `srcjs/`.
 - **R Stack:** R, `shiny`, `htmltools`, `roxygen2`, `devtools`, `testthat`, `cli`
 - **Python Stack (Dash):** Python, `dash` 4, `uv`, hatchling, `pytest` with Dash's `dash_duo` browser fixture; React wrappers built with Vite
 - **Python Stack (Shiny for Python):** Python, `shiny`, `htmltools`, `uv`, hatchling, `pytest`
@@ -38,8 +38,8 @@ Run from `py-dash/`. It has its own `package.json` (React wrappers, Vite, Vitest
 ### Shiny for Python Package
 Run from `py-shiny/`, after `npm run build` in `srcjs/` (which puts the shared bundle and icon data in the package).
 - **Install:** `uv sync`
-- **Tests:** `uv run pytest`: markup and update messages (`tests/test_components.py`), and parity with the R package's markup (`tests/test_parity.py`, against `tests/golden/`)
-- **Golden files:** after changing R's markup for a ported function, or adding a case to `tests/golden/cases.json`, run `Rscript ../py-shiny/tests/golden/make.R` from `r-shiny/` and commit the `.html` files
+- **Tests:** `uv run pytest`: parity with the R package (`tests/test_parity.py`: each case in `tests/golden/cases.json` renders R's markup, or for an update function sends R's messages, compared with the golden `.html`/`.json` files), and what parity can't cover (`tests/test_components.py`: modules, argument checks, `show_*`/`remove_*` through `insert_ui()`)
+- **Golden files:** after changing R's markup or update messages for a ported function, or adding a case to `tests/golden/cases.json`, run `Rscript ../py-shiny/tests/golden/make.R` from `r-shiny/` and commit the golden files. `make.R` documents the stand-ins cases use for R values (named vectors, data frames, tags, calls; `"..."` for positional arguments)
 - **Package:** `uv build` (the sdist is an explicit `include` list)
 - **Example app:** `uv run shiny run app.py`
 
@@ -47,7 +47,7 @@ Run from `py-shiny/`, after `npm run build` in `srcjs/` (which puts the shared b
 Run from `e2e/` (Playwright, with the installed Chrome): `npm install`, then `npm test` (every package), `npm run test:r`, `npm run test:dash` or `npm run test:py-shiny`. Playwright starts the apps itself (R from `r-shiny/`, Dash from `py-dash/`, Shiny for Python from `py-shiny/`, which must be built), and reuses one already running on its port, so stop stale ones after changing a package.
 
 ## Architecture & Directory Structure
-- `py-shiny/` — the Shiny for Python package, `shiny_carbonite`. Shiny for Python runs the same browser-side Shiny as R, so it uses the R package's bundle and bindings unchanged: the package is Python functions with R's names (`carbon_text_input(id, ...)`, `update_carbon_text_input(id, ...)`) that render R's markup (checked by `tests/test_parity.py`) and send R's update messages. Ids go through `shiny.module.resolve_id()`; updates through `require_active_session(session).send_input_message()`. `www/` and `icons.json.gz` are build output, copied in by the `srcjs/` build; the rest is hand-written. Don't send Shiny inputs before the session's `init` (e.g. on `shiny:connected`): Python's server ends the session; report them on `shiny:sessioninitialized`.
+- `py-shiny/` — the Shiny for Python package, `shiny_carbonite`. Shiny for Python runs the same browser-side Shiny as R, so it uses the R package's bundle and bindings unchanged: the package is Python functions with R's names (`carbon_text_input(id, ...)`, `update_carbon_text_input(id, ...)`) that render R's markup (checked by `tests/test_parity.py`) and send R's update messages. Ids go through `shiny.module.resolve_id()`; updates through `require_active_session(session).send_input_message()`. Python takes `choices` in Shiny for Python's form (a list, or `{value: label}`; nested dicts are select groups) and `data` as a pandas or polars data frame, records or a dict of columns; otherwise arguments are R's (`inputId` is `id`), and numbering is R's (progress steps and unkeyed rows from 1). `update_carbon_progress_bar()` sends with `session._send_message_sync()`, as Shiny's own sync senders do (`send_custom_message()` is async). `www/` and `icons.json.gz` are build output, copied in by the `srcjs/` build; the rest is hand-written. Don't send Shiny inputs before the session's `init` (e.g. on `shiny:connected`): Python's server ends the session; report them on `shiny:sessioninitialized`.
 - `r-shiny/` — the R package:
   - `r-shiny/R/` — R wrapper functions for Carbon components, `htmltools::htmlDependency()` definitions, and `update*()` server functions
   - `r-shiny/inst/www/` — Compiled JavaScript bundles, Carbon CSS, and custom Shiny input/output bindings (generated by Node build; do not edit compiled files manually)

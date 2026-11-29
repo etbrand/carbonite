@@ -1,0 +1,11 @@
+[
+  {
+    "type": "input",
+    "id": "t",
+    "message": {
+      "value": "09:05",
+      "labelText": "L",
+      "disabled": false
+    }
+  }
+]

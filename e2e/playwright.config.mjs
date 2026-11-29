@@ -7,7 +7,7 @@ import { join } from "node:path";
 // Each package has an inputs app (apps/*/app.*), a pages app
 // (apps/*/pages.*), which also runs with its side nav as a rail, and a table
 // app (apps/*/table.*)
-const PORTS = { r: 8901, dash: 8902, rPages: 8903, dashPages: 8904, rRail: 8905, dashRail: 8906, rTable: 8907, dashTable: 8908, pyPages: 8909, pyRail: 8910 };
+const PORTS = { r: 8901, dash: 8902, rPages: 8903, dashPages: 8904, rRail: 8905, dashRail: 8906, rTable: 8907, dashTable: 8908, pyPages: 8909, pyRail: 8910, py: 8911 };
 
 // Rscript: $RSCRIPT, else on Windows the newest R under Program Files (R
 // doesn't put itself on the PATH there), else the PATH's
@@ -114,10 +114,8 @@ export default defineConfig({
         },
         {
             name: "py-shiny",
-            // Only the pages app so far: the inputs and table apps come as the
-            // components are ported
-            testMatch: ["pages.spec.mjs", "rail.spec.mjs"],
             use: {
+                baseURL: `http://127.0.0.1:${PORTS.py}`,
                 pagesURL: `http://127.0.0.1:${PORTS.pyPages}`,
                 railURL: `http://127.0.0.1:${PORTS.pyRail}`,
                 // carbon_page() routes between panels by the URL's #hash, as in R
@@ -134,6 +132,7 @@ export default defineConfig({
         rApp("pages.R", PORTS.rRail, { CARBONITE_RAIL: "1" }),
         rApp("table.R", PORTS.rTable),
         dashApp("table.py", PORTS.dashTable),
+        pyShinyApp("app.py", PORTS.py),
         pyShinyApp("pages.py", PORTS.pyPages),
         pyShinyApp("pages.py", PORTS.pyRail, { CARBONITE_RAIL: "1" }),
         dashApp("pages.py", PORTS.dashRail, { CARBONITE_RAIL: "1" })

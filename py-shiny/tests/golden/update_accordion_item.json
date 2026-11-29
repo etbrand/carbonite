@@ -1,0 +1,9 @@
+[
+  {
+    "type": "input",
+    "id": "item",
+    "message": {
+      "open": false
+    }
+  }
+]

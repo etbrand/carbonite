@@ -1,0 +1,9 @@
+[
+  {
+    "type": "input",
+    "id": "people",
+    "message": {
+      "selected": "Cy"
+    }
+  }
+]

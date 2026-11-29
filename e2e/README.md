@@ -1,9 +1,10 @@
 # Shared browser tests
 
-The same scenarios, run in Chrome against each package's apps: an inputs app
-(`apps/r/app.R`, `apps/dash/app.py`) and a pages app with side navigation
-(`apps/r/pages.R`, `apps/dash/pages.py`), run twice: with a full side nav
-and with a rail. Each scenario
+The same scenarios, run in Chrome against each package's apps (R Shiny in
+`apps/r/`, Dash in `apps/dash/`, Shiny for Python in `apps/py-shiny/`): an
+inputs app (`app.*`), a table app (`table.*`; not yet for Shiny for Python,
+whose table scenarios are skipped) and a pages app with side navigation
+(`pages.*`), run twice: with a full side nav and with a rail. Each scenario
 uses an input as a user would (clicks, typing, real keys) and checks the
 value the app reports and what Carbon shows. A bug in shared code
 (`srcjs/`), or in one package's adapter, shows up as that package's run
@@ -12,9 +13,10 @@ failing.
 ```sh
 cd e2e
 npm install
-npm test             # both apps (Playwright starts them)
-npm run test:r       # just the R app
-npm run test:dash    # just the Dash app
+npm test               # every package's apps (Playwright starts them)
+npm run test:r         # just the R apps
+npm run test:dash      # just the Dash apps
+npm run test:py-shiny  # just the Shiny for Python apps
 ```
 
 Playwright uses the installed Chrome. It starts each app itself, so first:
@@ -24,6 +26,8 @@ Playwright uses the installed Chrome. It starts each app itself, so first:
   under `C:\Program Files\R`, else the PATH.
 - Dash: `cd ../py-dash && npm install && uv sync && npm run build`, and
   `cd ../srcjs && npm install`.
+- Shiny for Python: `cd ../srcjs && npm install && npm run build` (which puts
+  the bundle in the package), then `cd ../py-shiny && uv sync`.
 
 An app that's already running on its port is reused (except in CI), so
 stop old ones after changing a package.
@@ -135,5 +139,5 @@ One table (`tests/table.spec.mjs`):
   property changes, so Carbon's own event handling is tested.
 - Check the reported values with `expectValues()` and what Carbon shows with
   locators (`helpers.mjs`).
-- A new input in both packages: add it to both apps (and the contract above),
+- A new input in several packages: add it to each package's app (and the contract above),
   then a scenario.

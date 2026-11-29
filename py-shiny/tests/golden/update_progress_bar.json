@@ -1,0 +1,14 @@
+[
+  {
+    "type": "custom",
+    "name": "carbonite-progress-bar",
+    "message": {
+      "id": "bar",
+      "value": 70,
+      "max": 100,
+      "label": "L",
+      "helperText": "7 of 10",
+      "status": "finished"
+    }
+  }
+]

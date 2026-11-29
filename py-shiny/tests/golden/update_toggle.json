@@ -1,0 +1,12 @@
+[
+  {
+    "type": "input",
+    "id": "t",
+    "message": {
+      "toggled": true,
+      "labelText": "L",
+      "labelA": "Y",
+      "labelB": "N"
+    }
+  }
+]

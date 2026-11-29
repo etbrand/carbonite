@@ -1,15 +1,1606 @@
 [
-  {"name": "text_input", "r": "carbon_text_input", "py": "carbon_text_input",
-   "args": {"inputId": "name", "label": "Name", "value": "Ada", "size": "sm", "placeholder": "First name", "helper_text": "As written"}},
-  {"name": "text_input_minimal", "r": "carbon_text_input", "py": "carbon_text_input", "args": {"inputId": "name"}},
-  {"name": "button", "r": "carbon_button", "py": "carbon_button",
-   "args": {"inputId": "go", "label": "Go", "icon": "add", "kind": "secondary", "size": "lg"}},
-  {"name": "button_icon_tag", "r": "carbon_button", "py": "carbon_button",
-   "args": {"inputId": "go", "label": "Go", "icon": {"carbon_icon": "add"}}},
-  {"name": "nav_item", "r": "carbon_nav_item", "py": "carbon_nav_item", "args": {"route": "home", "label": "Home", "icon": "home"}},
-  {"name": "nav_item_plain", "r": "carbon_nav_item", "py": "carbon_nav_item", "args": {"route": "about", "label": "About"}},
-  {"name": "panel", "r": "carbon_panel", "py": "carbon_panel", "args": {"id": "home"}},
-  {"name": "header", "r": "carbon_header", "py": "carbon_header", "args": {"title": "App", "logo": "earth--filled"}},
-  {"name": "header_plain", "r": "carbon_header", "py": "carbon_header", "args": {"title": "App", "menu_button": false}},
-  {"name": "icon", "r": "carbon_icon", "py": "carbon_icon", "args": {"name": "chart--bar", "size": 24, "title": "Chart"}}
+ {
+  "name": "text_input",
+  "r": "carbon_text_input",
+  "py": "carbon_text_input",
+  "args": {
+   "inputId": "name",
+   "label": "Name",
+   "value": "Ada",
+   "size": "sm",
+   "placeholder": "First name",
+   "helper_text": "As written"
+  }
+ },
+ {
+  "name": "text_input_minimal",
+  "r": "carbon_text_input",
+  "py": "carbon_text_input",
+  "args": {
+   "inputId": "name"
+  }
+ },
+ {
+  "name": "button",
+  "r": "carbon_button",
+  "py": "carbon_button",
+  "args": {
+   "inputId": "go",
+   "label": "Go",
+   "icon": "add",
+   "kind": "secondary",
+   "size": "lg"
+  }
+ },
+ {
+  "name": "button_icon_tag",
+  "r": "carbon_button",
+  "py": "carbon_button",
+  "args": {
+   "inputId": "go",
+   "label": "Go",
+   "icon": {
+    "carbon_icon": "add"
+   }
+  }
+ },
+ {
+  "name": "nav_item",
+  "r": "carbon_nav_item",
+  "py": "carbon_nav_item",
+  "args": {
+   "route": "home",
+   "label": "Home",
+   "icon": "home"
+  }
+ },
+ {
+  "name": "nav_item_plain",
+  "r": "carbon_nav_item",
+  "py": "carbon_nav_item",
+  "args": {
+   "route": "about",
+   "label": "About"
+  }
+ },
+ {
+  "name": "panel",
+  "r": "carbon_panel",
+  "py": "carbon_panel",
+  "args": {
+   "id": "home"
+  }
+ },
+ {
+  "name": "header",
+  "r": "carbon_header",
+  "py": "carbon_header",
+  "args": {
+   "title": "App",
+   "logo": "earth--filled"
+  }
+ },
+ {
+  "name": "header_plain",
+  "r": "carbon_header",
+  "py": "carbon_header",
+  "args": {
+   "title": "App",
+   "menu_button": false
+  }
+ },
+ {
+  "name": "icon",
+  "r": "carbon_icon",
+  "py": "carbon_icon",
+  "args": {
+   "name": "chart--bar",
+   "size": 24,
+   "title": "Chart"
+  }
+ },
+ {
+  "name": "select",
+  "r": "carbon_select",
+  "args": {
+   "inputId": "s",
+   "label": "Pick",
+   "choices": {
+    "named": {
+     "Alpha": "a",
+     "Beta": "b",
+     "Gamma, Delta": "c,d"
+    }
+   },
+   "selected": "b",
+   "size": "sm",
+   "helper_text": "One"
+  }
+ },
+ {
+  "name": "select_default",
+  "r": "carbon_select",
+  "args": {
+   "inputId": "s",
+   "choices": [
+    "x",
+    "y"
+   ]
+  }
+ },
+ {
+  "name": "select_placeholder",
+  "r": "carbon_select",
+  "args": {
+   "inputId": "s",
+   "choices": {
+    "named": {
+     "Alpha": "a",
+     "Beta": "b",
+     "Gamma, Delta": "c,d"
+    }
+   },
+   "placeholder": "Choose"
+  }
+ },
+ {
+  "name": "select_groups",
+  "r": "carbon_select",
+  "args": {
+   "inputId": "s",
+   "choices": {
+    "list": {
+     "Fruit": {
+      "named": {
+       "Apple": "apple",
+       "Pear": "pear"
+      }
+     },
+     "Veg": {
+      "named": {
+       "Leek": "leek",
+       "Kale": "kale"
+      }
+     }
+    }
+   },
+   "selected": "pear"
+  }
+ },
+ {
+  "name": "checkbox_group",
+  "r": "carbon_checkbox_group",
+  "args": {
+   "inputId": "c",
+   "label": "Some",
+   "choices": {
+    "named": {
+     "Alpha": "a",
+     "Beta": "b",
+     "Gamma, Delta": "c,d"
+    }
+   },
+   "selected": [
+    "a",
+    "c,d"
+   ],
+   "helper_text": "Any"
+  }
+ },
+ {
+  "name": "radio_group",
+  "r": "carbon_radio_group",
+  "args": {
+   "inputId": "r",
+   "label": "One",
+   "choices": {
+    "named": {
+     "Alpha": "a",
+     "Beta": "b",
+     "Gamma, Delta": "c,d"
+    }
+   },
+   "selected": "c,d"
+  }
+ },
+ {
+  "name": "dropdown",
+  "r": "carbon_dropdown",
+  "args": {
+   "inputId": "d",
+   "label": "Pick",
+   "choices": {
+    "named": {
+     "Alpha": "a",
+     "Beta": "b",
+     "Gamma, Delta": "c,d"
+    }
+   },
+   "selected": "b",
+   "placeholder": "Choose",
+   "size": "lg"
+  }
+ },
+ {
+  "name": "combobox",
+  "r": "carbon_combobox",
+  "args": {
+   "inputId": "cb",
+   "label": "Pick",
+   "choices": {
+    "named": {
+     "Alpha": "a",
+     "Beta": "b",
+     "Gamma, Delta": "c,d"
+    }
+   },
+   "selected": "c,d",
+   "placeholder": "Type"
+  }
+ },
+ {
+  "name": "multiselect",
+  "r": "carbon_multiselect",
+  "args": {
+   "inputId": "m",
+   "label": "Pick",
+   "choices": {
+    "named": {
+     "Alpha": "a",
+     "Beta": "b",
+     "Gamma, Delta": "c,d"
+    }
+   },
+   "selected": [
+    "a",
+    "c,d"
+   ],
+   "placeholder": "Choose"
+  }
+ },
+ {
+  "name": "multiselect_sorted",
+  "r": "carbon_multiselect",
+  "args": {
+   "inputId": "m",
+   "choices": [
+    "x",
+    "y"
+   ],
+   "sort_choices": true
+  }
+ },
+ {
+  "name": "number_input",
+  "r": "carbon_number_input",
+  "args": {
+   "inputId": "n",
+   "label": "N",
+   "value": 4,
+   "min": 0,
+   "max": 10,
+   "step": 0.5,
+   "size": "sm",
+   "helper_text": "Even"
+  }
+ },
+ {
+  "name": "number_input_minimal",
+  "r": "carbon_number_input",
+  "args": {
+   "inputId": "n"
+  }
+ },
+ {
+  "name": "toggle",
+  "r": "carbon_toggle",
+  "args": {
+   "inputId": "t",
+   "label": "Alerts",
+   "value": true,
+   "on_label": "Yes",
+   "off_label": "No",
+   "size": "sm"
+  }
+ },
+ {
+  "name": "toggle_off",
+  "r": "carbon_toggle",
+  "args": {
+   "inputId": "t"
+  }
+ },
+ {
+  "name": "textarea",
+  "r": "carbon_textarea",
+  "args": {
+   "inputId": "ta",
+   "label": "Notes",
+   "value": "Hi",
+   "rows": 6,
+   "placeholder": "Write",
+   "max_count": 100,
+   "count_by": "word"
+  }
+ },
+ {
+  "name": "textarea_minimal",
+  "r": "carbon_textarea",
+  "args": {
+   "inputId": "ta"
+  }
+ },
+ {
+  "name": "password_input",
+  "r": "carbon_password_input",
+  "args": {
+   "inputId": "p",
+   "label": "Password",
+   "placeholder": "Secret",
+   "autocomplete": "new-password"
+  }
+ },
+ {
+  "name": "update_select",
+  "r": "update_carbon_select",
+  "update": true,
+  "args": {
+   "inputId": "s",
+   "label": "New",
+   "selected": "c,d",
+   "choices": {
+    "named": {
+     "Alpha": "a",
+     "Beta": "b",
+     "Gamma, Delta": "c,d"
+    }
+   },
+   "helper_text": "H"
+  }
+ },
+ {
+  "name": "update_select_groups",
+  "r": "update_carbon_select",
+  "update": true,
+  "args": {
+   "inputId": "s",
+   "choices": {
+    "list": {
+     "Fruit": {
+      "named": {
+       "Apple": "apple",
+       "Pear": "pear"
+      }
+     }
+    }
+   }
+  }
+ },
+ {
+  "name": "update_checkbox_group",
+  "r": "update_carbon_checkbox_group",
+  "update": true,
+  "args": {
+   "inputId": "c",
+   "label": "L",
+   "selected": [
+    "a",
+    "b"
+   ],
+   "choices": {
+    "named": {
+     "Alpha": "a",
+     "Beta": "b",
+     "Gamma, Delta": "c,d"
+    }
+   }
+  }
+ },
+ {
+  "name": "update_radio_group",
+  "r": "update_carbon_radio_group",
+  "update": true,
+  "args": {
+   "inputId": "r",
+   "selected": "b",
+   "choices": [
+    "x",
+    "b"
+   ]
+  }
+ },
+ {
+  "name": "update_dropdown",
+  "r": "update_carbon_dropdown",
+  "update": true,
+  "args": {
+   "inputId": "d",
+   "label": "L",
+   "selected": "b",
+   "placeholder": "P",
+   "helper_text": "H"
+  }
+ },
+ {
+  "name": "update_combobox",
+  "r": "update_carbon_combobox",
+  "update": true,
+  "args": {
+   "inputId": "cb",
+   "selected": "a",
+   "choices": {
+    "named": {
+     "Alpha": "a",
+     "Beta": "b",
+     "Gamma, Delta": "c,d"
+    }
+   }
+  }
+ },
+ {
+  "name": "update_multiselect",
+  "r": "update_carbon_multiselect",
+  "update": true,
+  "args": {
+   "inputId": "m",
+   "selected": [
+    "a",
+    "c,d"
+   ],
+   "choices": {
+    "named": {
+     "Alpha": "a",
+     "Beta": "b",
+     "Gamma, Delta": "c,d"
+    }
+   }
+  }
+ },
+ {
+  "name": "update_multiselect_one",
+  "r": "update_carbon_multiselect",
+  "update": true,
+  "args": {
+   "inputId": "m",
+   "selected": "a"
+  }
+ },
+ {
+  "name": "update_number_input",
+  "r": "update_carbon_number_input",
+  "update": true,
+  "args": {
+   "inputId": "n",
+   "value": 6,
+   "min": 0,
+   "max": 20,
+   "step": 2,
+   "label": "N",
+   "helper_text": "H"
+  }
+ },
+ {
+  "name": "update_toggle",
+  "r": "update_carbon_toggle",
+  "update": true,
+  "args": {
+   "inputId": "t",
+   "value": true,
+   "label": "L",
+   "on_label": "Y",
+   "off_label": "N"
+  }
+ },
+ {
+  "name": "update_textarea",
+  "r": "update_carbon_textarea",
+  "update": true,
+  "args": {
+   "inputId": "ta",
+   "value": "Text",
+   "placeholder": "P"
+  }
+ },
+ {
+  "name": "update_password_input",
+  "r": "update_carbon_password_input",
+  "update": true,
+  "args": {
+   "inputId": "p",
+   "value": "",
+   "helper_text": "H"
+  }
+ },
+ {
+  "name": "update_text_input",
+  "r": "update_carbon_text_input",
+  "update": true,
+  "args": {
+   "inputId": "x",
+   "value": "Set",
+   "placeholder": "P",
+   "helper_text": "H"
+  }
+ },
+ {
+  "name": "update_button",
+  "r": "update_carbon_button",
+  "update": true,
+  "args": {
+   "inputId": "b",
+   "label": "Stop",
+   "kind": "danger",
+   "icon": "add"
+  }
+ },
+ {
+  "name": "update_button_no_icon",
+  "r": "update_carbon_button",
+  "update": true,
+  "args": {
+   "inputId": "b",
+   "icon": false
+  }
+ },
+ {
+  "name": "tabs",
+  "r": "carbon_tabs",
+  "args": {
+   "...": [
+    "t",
+    {
+     "call": "carbon_tab",
+     "args": {
+      "...": [
+       "overview",
+       "Overview",
+       {
+        "tag": "p",
+        "text": "A"
+       }
+      ]
+     }
+    },
+    {
+     "call": "carbon_tab",
+     "args": {
+      "...": [
+       "data",
+       "Data",
+       {
+        "tag": "p",
+        "text": "B"
+       }
+      ]
+     }
+    },
+    {
+     "call": "carbon_tab",
+     "args": {
+      "...": [
+       "admin",
+       "Admin",
+       {
+        "tag": "p",
+        "text": "C"
+       }
+      ],
+      "disabled": true
+     }
+    }
+   ],
+   "selected": "data"
+  }
+ },
+ {
+  "name": "tabs_default",
+  "r": "carbon_tabs",
+  "args": {
+   "...": [
+    "t",
+    {
+     "call": "carbon_tab",
+     "args": {
+      "...": [
+       "a",
+       "A"
+      ],
+      "disabled": true
+     }
+    },
+    {
+     "call": "carbon_tab",
+     "args": {
+      "...": [
+       "b",
+       "B"
+      ]
+     }
+    }
+   ]
+  }
+ },
+ {
+  "name": "tag",
+  "r": "carbon_tag",
+  "args": {
+   "label": "New",
+   "type": "green",
+   "size": "lg",
+   "icon": "add",
+   "id": "badge"
+  }
+ },
+ {
+  "name": "tag_plain",
+  "r": "carbon_tag",
+  "args": {
+   "label": "Draft"
+  }
+ },
+ {
+  "name": "tag_dismissible",
+  "r": "carbon_tag",
+  "args": {
+   "label": "Filter",
+   "id": "f",
+   "dismissible": true
+  }
+ },
+ {
+  "name": "dismissible_tag",
+  "r": "carbon_dismissible_tag",
+  "args": {
+   "inputId": "f",
+   "label": "Filter",
+   "type": "blue",
+   "disabled": true
+  }
+ },
+ {
+  "name": "selectable_tag",
+  "r": "carbon_selectable_tag",
+  "args": {
+   "inputId": "s",
+   "label": "Pinned",
+   "selected": true,
+   "icon": "pin"
+  }
+ },
+ {
+  "name": "operational_tag",
+  "r": "carbon_operational_tag",
+  "args": {
+   "inputId": "o",
+   "label": "Open",
+   "type": "purple",
+   "size": "sm"
+  }
+ },
+ {
+  "name": "tile",
+  "r": "carbon_tile",
+  "args": {
+   "...": [
+    {
+     "tag": "p",
+     "text": "Revenue"
+    }
+   ],
+   "id": "kpi"
+  }
+ },
+ {
+  "name": "tile_link",
+  "r": "carbon_tile",
+  "args": {
+   "...": [
+    {
+     "tag": "p",
+     "text": "Docs"
+    }
+   ],
+   "href": "https://example.org"
+  }
+ },
+ {
+  "name": "expandable_tile",
+  "r": "carbon_expandable_tile",
+  "args": {
+   "...": [
+    {
+     "tag": "p",
+     "text": "Summary"
+    },
+    {
+     "tag": "p",
+     "text": "Details"
+    }
+   ],
+   "expanded": true,
+   "interactive": true,
+   "id": "tile"
+  }
+ },
+ {
+  "name": "accordion",
+  "r": "carbon_accordion",
+  "args": {
+   "...": [
+    {
+     "call": "carbon_accordion_item",
+     "args": {
+      "...": [
+       "Details",
+       {
+        "tag": "p",
+        "text": "Body"
+       }
+      ],
+      "open": true,
+      "id": "item"
+     }
+    },
+    {
+     "call": "carbon_accordion_item",
+     "args": {
+      "...": [
+       "More"
+      ],
+      "disabled": true
+     }
+    }
+   ],
+   "size": "lg",
+   "align": "start",
+   "flush": true
+  }
+ },
+ {
+  "name": "update_tabs",
+  "r": "update_carbon_tabs",
+  "update": true,
+  "args": {
+   "input_id": "t",
+   "selected": "data"
+  }
+ },
+ {
+  "name": "update_tag",
+  "r": "update_carbon_tag",
+  "update": true,
+  "args": {
+   "inputId": "s",
+   "label": "New",
+   "type": "red",
+   "selected": true,
+   "disabled": false
+  }
+ },
+ {
+  "name": "update_expandable_tile",
+  "r": "update_carbon_expandable_tile",
+  "update": true,
+  "args": {
+   "id": "tile",
+   "expanded": true
+  }
+ },
+ {
+  "name": "update_accordion_item",
+  "r": "update_carbon_accordion_item",
+  "update": true,
+  "args": {
+   "id": "item",
+   "open": false
+  }
+ },
+ {
+  "name": "slider",
+  "r": "carbon_slider",
+  "args": {
+   "inputId": "s",
+   "label": "Bins",
+   "min": 0,
+   "max": 10,
+   "value": 5,
+   "step": 0.5,
+   "min_label": "few",
+   "max_label": "many"
+  }
+ },
+ {
+  "name": "slider_range",
+  "r": "carbon_slider",
+  "args": {
+   "inputId": "r",
+   "label": "Price",
+   "min": 0,
+   "max": 1000,
+   "value": [
+    200,
+    800
+   ],
+   "hide_text_input": true,
+   "disabled": true
+  }
+ },
+ {
+  "name": "time_picker",
+  "r": "carbon_time_picker",
+  "args": {
+   "inputId": "t",
+   "label": "Start",
+   "value": "14:05",
+   "size": "sm"
+  }
+ },
+ {
+  "name": "time_picker_24",
+  "r": "carbon_time_picker",
+  "args": {
+   "inputId": "t",
+   "value": "09:30",
+   "clock": "24",
+   "disabled": true,
+   "invalid_text": "Bad"
+  }
+ },
+ {
+  "name": "time_picker_empty",
+  "r": "carbon_time_picker",
+  "args": {
+   "inputId": "t"
+  }
+ },
+ {
+  "name": "date_picker",
+  "r": "carbon_date_picker",
+  "args": {
+   "inputId": "d",
+   "label": "Due",
+   "value": "2026-12-01",
+   "min": "2026-01-01",
+   "max": "2026-12-31",
+   "date_format": "d/m/Y",
+   "placeholder": "dd/mm/yyyy",
+   "size": "lg"
+  }
+ },
+ {
+  "name": "date_picker_empty",
+  "r": "carbon_date_picker",
+  "args": {
+   "inputId": "d",
+   "label": "Due"
+  }
+ },
+ {
+  "name": "date_range_picker",
+  "r": "carbon_date_range_picker",
+  "args": {
+   "inputId": "dr",
+   "label_end": "Until",
+   "start": "2026-01-01",
+   "end": "2026-01-31",
+   "disabled": true
+  }
+ },
+ {
+  "name": "date_range_picker_start",
+  "r": "carbon_date_range_picker",
+  "args": {
+   "inputId": "dr",
+   "start": "2026-01-01"
+  }
+ },
+ {
+  "name": "content_switcher",
+  "r": "carbon_content_switcher",
+  "args": {
+   "...": [
+    "view",
+    {
+     "call": "carbon_switch",
+     "args": {
+      "...": [
+       "chart",
+       "Chart",
+       {
+        "tag": "p",
+        "text": "Chart panel"
+       }
+      ]
+     }
+    },
+    {
+     "call": "carbon_switch",
+     "args": {
+      "...": [
+       "table",
+       "Table",
+       {
+        "tag": "p",
+        "text": "Table panel"
+       }
+      ]
+     }
+    },
+    {
+     "call": "carbon_switch",
+     "args": {
+      "...": [
+       "map",
+       "Map",
+       {
+        "tag": "p",
+        "text": "Map panel"
+       }
+      ],
+      "disabled": true
+     }
+    }
+   ],
+   "selected": "table",
+   "size": "sm",
+   "low_contrast": true
+  }
+ },
+ {
+  "name": "content_switcher_plain",
+  "r": "carbon_content_switcher",
+  "args": {
+   "...": [
+    "view",
+    {
+     "call": "carbon_switch",
+     "args": {
+      "...": [
+       "a"
+      ],
+      "disabled": true
+     }
+    },
+    {
+     "call": "carbon_switch",
+     "args": {
+      "...": [
+       "b",
+       "Bee"
+      ]
+     }
+    }
+   ]
+  }
+ },
+ {
+  "name": "content_switcher_icons",
+  "r": "carbon_content_switcher",
+  "args": {
+   "...": [
+    "view",
+    {
+     "call": "carbon_switch",
+     "args": {
+      "...": [
+       "grid",
+       "Grid"
+      ],
+      "icon": "grid"
+     }
+    },
+    {
+     "call": "carbon_switch",
+     "args": {
+      "...": [
+       "list",
+       "List"
+      ],
+      "icon": "list"
+     }
+    }
+   ]
+  }
+ },
+ {
+  "name": "menu_button",
+  "r": "carbon_menu_button",
+  "args": {
+   "...": [
+    "menu",
+    "Actions",
+    {
+     "call": "carbon_menu_item",
+     "args": {
+      "...": [
+       "edit",
+       "Edit"
+      ],
+      "icon": "edit",
+      "shortcut": "E"
+     }
+    },
+    {
+     "call": "carbon_menu_item",
+     "args": {
+      "...": [
+       "locked",
+       "Locked"
+      ],
+      "disabled": true
+     }
+    },
+    {
+     "call": "carbon_menu_divider",
+     "args": {}
+    },
+    {
+     "call": "carbon_submenu",
+     "args": {
+      "...": [
+       "Export as",
+       {
+        "call": "carbon_menu_item",
+        "args": {
+         "...": [
+          "csv",
+          "CSV"
+         ]
+        }
+       }
+      ]
+     }
+    },
+    {
+     "call": "carbon_menu_item",
+     "args": {
+      "...": [
+       "delete"
+      ],
+      "danger": true
+     }
+    }
+   ],
+   "kind": "tertiary",
+   "size": "md",
+   "menu_alignment": "top"
+  }
+ },
+ {
+  "name": "overflow_menu",
+  "r": "carbon_overflow_menu",
+  "args": {
+   "...": [
+    "more",
+    {
+     "call": "carbon_menu_item",
+     "args": {
+      "...": [
+       "rename",
+       "Rename"
+      ]
+     }
+    }
+   ],
+   "label": "More",
+   "size": "sm",
+   "disabled": true
+  }
+ },
+ {
+  "name": "file_uploader",
+  "r": "carbon_file_uploader",
+  "args": {
+   "inputId": "up",
+   "label": "Upload",
+   "description": "CSV only",
+   "accept": [
+    ".csv",
+    "text/csv"
+   ],
+   "button_kind": "secondary",
+   "size": "sm"
+  }
+ },
+ {
+  "name": "file_uploader_drop",
+  "r": "carbon_file_uploader",
+  "args": {
+   "inputId": "up",
+   "multiple": true,
+   "drop_zone": true,
+   "disabled": true
+  }
+ },
+ {
+  "name": "file_uploader_multiple",
+  "r": "carbon_file_uploader",
+  "args": {
+   "inputId": "up",
+   "multiple": true
+  }
+ },
+ {
+  "name": "update_slider",
+  "r": "update_carbon_slider",
+  "update": true,
+  "args": {
+   "inputId": "s",
+   "value": 8,
+   "min": 0,
+   "max": 20,
+   "step": 2,
+   "label": "L",
+   "disabled": true
+  }
+ },
+ {
+  "name": "update_slider_range",
+  "r": "update_carbon_slider",
+  "update": true,
+  "args": {
+   "inputId": "r",
+   "value": [
+    10,
+    10
+   ]
+  }
+ },
+ {
+  "name": "update_time_picker",
+  "r": "update_carbon_time_picker",
+  "update": true,
+  "args": {
+   "inputId": "t",
+   "value": "9:05",
+   "label": "L",
+   "disabled": false
+  }
+ },
+ {
+  "name": "update_time_picker_clear",
+  "r": "update_carbon_time_picker",
+  "update": true,
+  "args": {
+   "inputId": "t",
+   "value": ""
+  }
+ },
+ {
+  "name": "update_date_picker",
+  "r": "update_carbon_date_picker",
+  "update": true,
+  "args": {
+   "inputId": "d",
+   "value": "2026-06-15",
+   "min": "2026-01-01",
+   "max": "2026-12-31"
+  }
+ },
+ {
+  "name": "update_date_picker_range",
+  "r": "update_carbon_date_picker",
+  "update": true,
+  "args": {
+   "inputId": "dr",
+   "value": [
+    "2026-07-01",
+    "2026-07-10"
+   ]
+  }
+ },
+ {
+  "name": "update_content_switcher",
+  "r": "update_carbon_content_switcher",
+  "update": true,
+  "args": {
+   "inputId": "view",
+   "selected": "table"
+  }
+ },
+ {
+  "name": "update_menu",
+  "r": "update_carbon_menu",
+  "update": true,
+  "args": {
+   "inputId": "menu",
+   "label": "More",
+   "disabled": true
+  }
+ },
+ {
+  "name": "progress_indicator",
+  "r": "carbon_progress_indicator",
+  "args": {
+   "...": [
+    "steps",
+    "Account",
+    {
+     "call": "carbon_progress_step",
+     "args": {
+      "label": "Details",
+      "secondary_label": "Optional",
+      "invalid": true
+     }
+    },
+    "Review"
+   ],
+   "current": 2,
+   "vertical": true,
+   "space_equally": true,
+   "clickable": true
+  }
+ },
+ {
+  "name": "progress_indicator_plain",
+  "r": "carbon_progress_indicator",
+  "args": {
+   "...": [
+    null,
+    "One",
+    "Two"
+   ]
+  },
+  "py_args": {
+   "...": [
+    null,
+    "One",
+    "Two"
+   ]
+  }
+ },
+ {
+  "name": "progress_bar",
+  "r": "carbon_progress_bar",
+  "args": {
+   "id": "bar",
+   "label": "Loading",
+   "value": 30,
+   "max": 200,
+   "helper_text": "3 of 20",
+   "status": "error",
+   "type": "inline",
+   "size": "small",
+   "hide_label": true
+  }
+ },
+ {
+  "name": "progress_bar_indeterminate",
+  "r": "carbon_progress_bar",
+  "args": {
+   "id": "bar",
+   "label": "Loading"
+  }
+ },
+ {
+  "name": "popover",
+  "r": "carbon_popover",
+  "args": {
+   "...": [
+    {
+     "call": "carbon_button",
+     "args": {
+      "inputId": "help",
+      "label": "Help"
+     }
+    },
+    {
+     "tag": "p",
+     "text": "Body"
+    }
+   ],
+   "id": "pop",
+   "open": true,
+   "align": "right",
+   "autoalign": true,
+   "caret": false,
+   "high_contrast": true,
+   "drop_shadow": false,
+   "padded": false
+  }
+ },
+ {
+  "name": "popover_text_trigger",
+  "r": "carbon_popover",
+  "args": {
+   "...": [
+    "Help",
+    {
+     "tag": "p",
+     "text": "Body"
+    }
+   ]
+  }
+ },
+ {
+  "name": "modal",
+  "r": "carbon_modal",
+  "args": {
+   "...": [
+    {
+     "tag": "p",
+     "text": "Body"
+    }
+   ],
+   "title": "Confirm",
+   "label": "Task",
+   "footer": {
+    "call": "carbon_modal_close_button",
+    "args": {
+     "label": "Close",
+     "kind": "ghost"
+    }
+   },
+   "size": "sm",
+   "easy_close": false
+  }
+ },
+ {
+  "name": "modal_default",
+  "r": "carbon_modal",
+  "args": {
+   "...": [
+    {
+     "tag": "p",
+     "text": "Body"
+    }
+   ]
+  }
+ },
+ {
+  "name": "modal_no_footer",
+  "r": "carbon_modal",
+  "args": {
+   "...": [
+    {
+     "tag": "p",
+     "text": "Body"
+    }
+   ],
+   "footer": null
+  },
+  "py_args": {
+   "...": [
+    {
+     "tag": "p",
+     "text": "Body"
+    }
+   ],
+   "footer": false
+  }
+ },
+ {
+  "name": "inline_notification",
+  "r": "carbon_inline_notification",
+  "args": {
+   "title": "Saved",
+   "subtitle": "3 rows",
+   "kind": "success",
+   "close_button": false,
+   "low_contrast": true,
+   "id": "n"
+  }
+ },
+ {
+  "name": "structured_list",
+  "r": "carbon_structured_list",
+  "args": {
+   "data": {
+    "data_frame": {
+     "name": [
+      "Ann",
+      "Bob"
+     ],
+     "age": [
+      34,
+      9.5
+     ],
+     "role": [
+      "Admin",
+      null
+     ]
+    }
+   },
+   "columns": {
+    "named": {
+     "name": "Name"
+    }
+   },
+   "condensed": true,
+   "flush": true
+  },
+  "py_args": {
+   "data": {
+    "data_frame": {
+     "name": [
+      "Ann",
+      "Bob"
+     ],
+     "age": [
+      34,
+      9.5
+     ],
+     "role": [
+      "Admin",
+      null
+     ]
+    }
+   },
+   "columns": {
+    "name": "Name"
+   },
+   "condensed": true,
+   "flush": true
+  }
+ },
+ {
+  "name": "structured_list_select",
+  "r": "carbon_structured_list",
+  "args": {
+   "data": {
+    "data_frame": {
+     "name": [
+      "Ann",
+      "Bob"
+     ],
+     "age": [
+      34,
+      9.5
+     ],
+     "role": [
+      "Admin",
+      null
+     ]
+    }
+   },
+   "id": "people",
+   "selection": "single",
+   "selected": "Bob",
+   "row_key": "name"
+  }
+ },
+ {
+  "name": "structured_list_index",
+  "r": "carbon_structured_list",
+  "args": {
+   "data": {
+    "data_frame": {
+     "name": [
+      "Ann",
+      "Bob"
+     ],
+     "age": [
+      34,
+      9.5
+     ],
+     "role": [
+      "Admin",
+      null
+     ]
+    }
+   },
+   "id": "people",
+   "selection": "single",
+   "selected": 2
+  }
+ },
+ {
+  "name": "grid",
+  "r": "carbon_grid",
+  "args": {
+   "...": [
+    {
+     "call": "carbon_column",
+     "args": {
+      "...": [
+       {
+        "tag": "p",
+        "text": "A"
+       }
+      ],
+      "width": 4
+     }
+    },
+    {
+     "call": "carbon_column",
+     "args": {
+      "...": [
+       {
+        "tag": "p",
+        "text": "B"
+       }
+      ],
+      "width": {
+       "named": {
+        "md": 8,
+        "lg": 4
+       }
+      }
+     }
+    }
+   ],
+   "row_gap": 7
+  },
+  "py_args": {
+   "...": [
+    {
+     "call": "carbon_column",
+     "args": {
+      "...": [
+       {
+        "tag": "p",
+        "text": "A"
+       }
+      ],
+      "width": 4
+     }
+    },
+    {
+     "call": "carbon_column",
+     "args": {
+      "...": [
+       {
+        "tag": "p",
+        "text": "B"
+       }
+      ],
+      "width": {
+       "md": 8,
+       "lg": 4
+      }
+     }
+    }
+   ],
+   "row_gap": 7
+  }
+ },
+ {
+  "name": "update_progress_indicator",
+  "r": "update_carbon_progress_indicator",
+  "update": true,
+  "args": {
+   "inputId": "steps",
+   "current": 3
+  }
+ },
+ {
+  "name": "update_progress_bar",
+  "r": "update_carbon_progress_bar",
+  "update": true,
+  "args": {
+   "id": "bar",
+   "value": 70,
+   "max": 100,
+   "label": "L",
+   "helper_text": "7 of 10",
+   "status": "finished"
+  }
+ },
+ {
+  "name": "update_popover",
+  "r": "update_carbon_popover",
+  "update": true,
+  "args": {
+   "id": "pop",
+   "open": true
+  }
+ },
+ {
+  "name": "update_structured_list",
+  "r": "update_carbon_structured_list",
+  "update": true,
+  "args": {
+   "inputId": "people",
+   "selected": "Cy"
+  }
+ },
+ {
+  "name": "update_structured_list_clear",
+  "r": "update_carbon_structured_list",
+  "update": true,
+  "args": {
+   "inputId": "people",
+   "selected": null
+  }
+ }
 ]

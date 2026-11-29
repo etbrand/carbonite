@@ -1,0 +1,9 @@
+[
+  {
+    "type": "input",
+    "id": "tile",
+    "message": {
+      "expanded": true
+    }
+  }
+]

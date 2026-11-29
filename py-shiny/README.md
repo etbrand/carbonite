@@ -9,10 +9,15 @@ It is the Python counterpart of the R package
 under the same names, and the same browser side: R's docs and examples carry
 over by changing `inputId` to `id`.
 
-> Early development: so far the page shell (`carbon_page()`, `carbon_header()`,
-> `carbon_sidebar()`, `carbon_nav_item()`, `carbon_panel()`), `carbon_button()`,
-> `carbon_text_input()` with their `update_carbon_*()` functions, and
-> `carbon_icon()`. The rest of the R package's components are being ported.
+> Early development: every component of the R package except the data table
+> (`carbon_table()`) so far.
+
+Python takes `choices` the way Shiny for Python does (a list of values, or a
+dict of `{value: label}`; for `carbon_select()`, a nested dict is a group),
+and a structured list's `data` as a pandas or polars data frame, a list of
+dicts or a dict of columns. Otherwise the arguments, inputs and update
+functions are R's, including R's numbering: progress steps, and rows without
+a `row_key`, count from 1.
 
 ```python
 from shiny import App, reactive, render, ui
@@ -62,7 +67,9 @@ uv run shiny run app.py
 ```
 
 `tests/test_parity.py` checks that each function renders the same markup as
-the R package's (in `tests/golden/`, made by `tests/golden/make.R`).
+the R package's, and each update function sends the same messages (the
+golden files in `tests/golden/`, made by `tests/golden/make.R`). The shared
+browser tests in `e2e/` use the components in a real app.
 
 ## License
 
