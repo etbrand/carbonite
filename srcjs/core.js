@@ -51,5 +51,7 @@ import "./accordion-disabled.js";
 import "./file-uploader-accept.js";
 // Opens a popover (cds-popover.carbonite-popover) when its trigger is clicked
 import "./popover.js";
+// Expandable table rows: no expand button on rows without details
+import "./table-expand.js";
 // Re-measures expandable tiles whose content changes size
 import "./expandable-tile.js";

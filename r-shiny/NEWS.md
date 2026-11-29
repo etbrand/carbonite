@@ -44,6 +44,10 @@
   invisible (though clickable) square.
 * Pressing Escape closes a `carbon_popover()` straight after its trigger was
   clicked. Carbon only closed it on Escape when focus was in its content.
+* The batch actions bar's Cancel clears a `carbon_table()`'s whole selection.
+  Carbon cleared it by clicking the header checkbox, so in a paginated table
+  with the selected rows on another page, Cancel left them selected (and
+  could select the current page instead).
 * `carbon_number_input()`: deleting a number one character at a time works
   again. Carbon rewrote the text as the user typed, moving the cursor to the
   start, so after "4.5" and a backspace, further backspaces did nothing.

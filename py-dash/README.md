@@ -73,6 +73,7 @@ def greet(n_clicks, name, greeting):
 | `Notifications` (with `dc.toast()`) | — | toasts |
 | `ProgressIndicator` | `current`, the step index from 0 | |
 | `ProgressBar` | — | `dbc.Progress` |
+| `DataTable` | `selected`, `sort_by`, `page_current`, `page_size`, `expanded_rows`, `cell_clicked` / `n_cell_clicks`, `derived_*` | `dash_table.DataTable` |
 | `StructuredList` | `selected`, with `selection="single"` | a light `dash_table.DataTable` |
 | `Tile`, `Tag`, `Icon`, `Grid`, `Column` | — | display only |
 
@@ -170,6 +171,59 @@ headings. `columns` relabels them (`{"key": "Heading"}`) or picks and orders
 them (`[{"id": "key", "name": "Heading"}]`, as for `DataTable`). With
 `selection="single"`, `selected` is the selected row's value in the
 `row_key` column, or its index from 0 without one.
+
+### DataTable
+
+`DataTable(data=df.to_dict("records"), columns=[...])` is Carbon's data
+table. It sorts, searches and pages the rows in the browser:
+
+```python
+dc.DataTable(
+    id="people",
+    data=df.to_dict("records"),
+    columns=[
+        {"id": "name", "name": "Name"},
+        {"id": "age", "name": "Age"},  # numbers sort by value
+        {"id": "team", "name": "Team", "action": True},  # buttons: cell_clicked
+    ],
+    sortable=True,
+    search=True,
+    selection="multiple",
+    row_key="name",
+    batch_actions=dc.Button("Delete", id="delete"),
+    page_size=10,
+    row_details={"Ann": "Joined in 2021"},
+)
+```
+
+- `selected` lists the selected rows' `row_key` values (or indices from 0
+  without a `row_key`). It survives sorting, paging and new `data`, and a
+  callback can set it. The batch bar's Cancel clears it.
+- `row_details` is a dict of {row key: content}, text or any components.
+  Only rows with an entry can expand. `expanded_rows` follows the user, so
+  a callback can fill in details as rows are opened. The search box
+  matches details given as text.
+- Columns with `"action": True` render their cells as buttons. A click sets
+  `cell_clicked` (`{"row", "row_index", "column"}`) and adds one to
+  `n_cell_clicks`.
+- While a callback updating `data` runs, the rows show as Carbon skeleton
+  text.
+
+Coming from `dash_table.DataTable`:
+
+| `DataTable` | `dc.DataTable` |
+|---|---|
+| `data`, `columns` | the same (plus `action`, `action_label` and `sortable` per column) |
+| `sort_action="native"`, `sort_by` | `sortable=True`, `sort_by` (one column) |
+| `filter_action="native"`, `filter_query` | `search=True`: one box searching every column |
+| `page_size`, `page_current` | the same |
+| `row_selectable`, `selected_rows`, `selected_row_ids` | `selection`, `selected` (keys from `row_key`, any column) |
+| `active_cell` | `cell_clicked` and `n_cell_clicks`, for action columns |
+| `derived_virtual_data`, `derived_viewport_data` | the same |
+| `style_*`, `editable`, `export_format` | not available |
+
+Sorting and paging happen in the browser, so all of `data` is sent to it:
+comfortable into the tens of thousands of rows.
 
 ## Side navigation
 

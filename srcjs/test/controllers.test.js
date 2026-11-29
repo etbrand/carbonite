@@ -894,3 +894,81 @@ describe("structuredList controller", () => {
         expect(onChange).toHaveBeenCalledTimes(1);
     });
 });
+
+describe("table controller", () => {
+    it("sortRows orders numbers by value and text by collation, missing last, ties in data order", async () => {
+        const { sortRows } = await import("../controllers/table.js");
+        const names = rows => rows.map(r => r.name);
+        const ages = [
+            { index: 1, key: 34, name: "Ann" },
+            { index: 2, key: 9, name: "Bob" },
+            { index: 3, key: null, name: "Cy" },
+            { index: 4, key: 110, name: "Dee" },
+            { index: 5, key: 9, name: "Eve" }
+        ];
+
+        expect(names(sortRows(ages, "ascending", { numeric: true }))).toEqual(["Bob", "Eve", "Ann", "Dee", "Cy"]);
+        expect(names(sortRows(ages, "descending", { numeric: true }))).toEqual(["Dee", "Ann", "Bob", "Eve", "Cy"]);
+        expect(names(sortRows(ages, "none", { numeric: true }))).toEqual(["Ann", "Bob", "Cy", "Dee", "Eve"]);
+
+        const text = [
+            { index: 1, key: "beta" },
+            { index: 2, key: "" },
+            { index: 3, key: "Alpha" }
+        ];
+        expect(sortRows(text, "ascending").map(r => r.key)).toEqual(["Alpha", "beta", ""]);
+        // The input isn't changed
+        expect(text.map(r => r.index)).toEqual([1, 2, 3]);
+    });
+
+    it("rowMatches is Carbon's search: the row's text, else its details', ignoring case", async () => {
+        const { rowMatches } = await import("../controllers/table.js");
+
+        expect(rowMatches("Ann 34 Red", "red")).toBe(true);
+        expect(rowMatches("Ann 34 Red", "blue")).toBe(false);
+        expect(rowMatches("Ann 34 Red", "NOTES", "Ann's notes")).toBe(true);
+        expect(rowMatches("anything", "")).toBe(true);
+    });
+
+    it("pageWindow clamps the page and gives its rows' range", async () => {
+        const { pageWindow } = await import("../controllers/table.js");
+
+        expect(pageWindow(12, 1, 5)).toEqual({ page: 1, pages: 3, start: 0, end: 5 });
+        expect(pageWindow(12, 3, 5)).toEqual({ page: 3, pages: 3, start: 10, end: 12 });
+        expect(pageWindow(12, 9, 5)).toEqual({ page: 3, pages: 3, start: 10, end: 12 });
+        expect(pageWindow(0, 2, 5)).toEqual({ page: 1, pages: 1, start: 0, end: 0 });
+        expect(pageWindow(30, 0, 0)).toEqual({ page: 1, pages: 3, start: 0, end: 10 });
+    });
+
+    it("syncCarbonSelection takes the selected count from outside, for a table showing one page", async () => {
+        const { syncCarbonSelection } = await import("../controllers/table.js");
+        const table = mount(`<cds-table><cds-table-toolbar><cds-table-batch-actions></cds-table-batch-actions>
+            <cds-table-toolbar-content></cds-table-toolbar-content></cds-table-toolbar>
+            <cds-table-body><cds-table-row selected></cds-table-row><cds-table-row></cds-table-row></cds-table-body></cds-table>`);
+        const batch = table.querySelector("cds-table-batch-actions");
+
+        syncCarbonSelection(table);
+        expect([batch.selectedRowsCount, batch.active]).toEqual([1, true]);
+
+        syncCarbonSelection(table, { selectedCount: 7 });
+        expect(batch.selectedRowsCount).toBe(7);
+
+        syncCarbonSelection(table, { selectedCount: 0 });
+        expect([batch.active, table.querySelector("cds-table-toolbar-content").hasBatchActions]).toEqual([false, false]);
+    });
+});
+
+describe("clearRowSelection", () => {
+    it("deselects every row and hides the batch actions", async () => {
+        const { clearRowSelection } = await import("../controllers/table.js");
+        const table = mount(`<cds-table><cds-table-toolbar><cds-table-batch-actions></cds-table-batch-actions></cds-table-toolbar>
+            <cds-table-body><cds-table-row selected></cds-table-row><cds-table-row selected data-page-hidden></cds-table-row></cds-table-body></cds-table>`);
+
+        clearRowSelection(table);
+        expect([...table.querySelectorAll("cds-table-row")].map(row => [row.selected, row.hasAttribute("selected")])).toEqual([
+            [false, false],
+            [false, false]
+        ]);
+        expect(table.querySelector("cds-table-batch-actions").active).toBe(false);
+    });
+});

@@ -106,6 +106,27 @@ screen size, with the content after it, expanding over the content on hover
 or keyboard focus. The packages mark a rail differently (R with a class,
 Dash matched by `:has()`), so both are checked.
 
+## The table apps' contract
+
+One table (`tests/table.spec.mjs`):
+
+- Rows: twelve people, `name` (the row key: Ann, Bob, Cy, Dee, Eve, Fay, Gus,
+  Hal, Ivy, Jon, Kim, Lou), `age` (numbers: 34, 9, 110, 27, 45, 10, 62, 19,
+  88, 23, 51, 70, so sorting them as text would be visibly wrong) and
+  `team` (Red, Blue, Red, Green, Blue, Green, Red, Blue, Green, Red, Blue,
+  Green). Headings Name, Age and Team; every column sortable.
+- Details: Ann's ("Ann's notes") and Cy's ("Cy's notes") rows expand to
+  show them; the others have none, and no expand button.
+- Team is a clickable column: each cell is a button
+  (`button.carbonite-cell-action`).
+- Multiple selection by row key, a toolbar with a search box, and a batch
+  action button `delete` ("Delete").
+- Five rows a page, with page sizes 5 and 10.
+- A button `select_two` that makes the server select Ann and Cy.
+- `#values` shows: `selected` (the selected rows' names, `[]` for none),
+  `page_size`, `cell` (`{key, column}` of the cell clicked last, or
+  `null`), `cell_count` (cell clicks) and `deletes` (clicks on Delete).
+
 ## Writing scenarios
 
 - Playwright's CSS locators reach into open shadow roots: `#combo input` is

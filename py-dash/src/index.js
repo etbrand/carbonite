@@ -7,6 +7,7 @@ import AccordionItem from "./components/AccordionItem.js";
 import Button from "./components/Button.js";
 import CheckboxGroup from "./components/CheckboxGroup.js";
 import Column from "./components/Column.js";
+import DataTable from "./components/DataTable.js";
 import ComboBox from "./components/ComboBox.js";
 import ContentSwitcher from "./components/ContentSwitcher.js";
 import DatePicker from "./components/DatePicker.js";
@@ -51,6 +52,7 @@ export {
     Button,
     CheckboxGroup,
     Column,
+    DataTable,
     ComboBox,
     ContentSwitcher,
     DatePicker,

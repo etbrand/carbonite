@@ -10,6 +10,7 @@
 // document, so it runs afterwards (same event, bubbling) and puts the rows
 // in the right order.
 
+import { sortRows } from "./controllers/table.js";
 import { expandedRowsByIndex } from "./table-expand.js";
 
 function cellsOf(row) {
@@ -50,34 +51,19 @@ export function sortTableRows(table, columnIndex, direction) {
         return false;
     }
 
-    const factor = { ascending: 1, descending: -1 }[direction];
     const header = table.querySelectorAll(
         ":scope > cds-table-head > cds-table-header-row > cds-table-header-cell"
     )[columnIndex];
     const numeric = header?.dataset.sortType === "numeric";
     const collator = table.collator ?? new Intl.Collator(table.locale);
 
-    const keyed = rows.map(row => ({
-        row,
-        index: rowIndex(row),
-        key: factor ? sortKey(row, columnIndex, numeric) : null
-    }));
-
-    keyed.sort((a, b) => {
-        if (factor) {
-            const aMissing = a.key === null || a.key === "";
-            const bMissing = b.key === null || b.key === "";
-
-            // Missing values go last in either direction.
-            if (aMissing !== bMissing) return aMissing ? 1 : -1;
-
-            if (!aMissing) {
-                const cmp = numeric ? a.key - b.key : collator.compare(a.key, b.key);
-                if (cmp !== 0) return factor * cmp;
-            }
-        }
-        return a.index - b.index;
-    });
+    // The order (missing values last, ties in data order): the shared
+    // sortRows() in srcjs/controllers/table.js
+    const keyed = sortRows(
+        rows.map(row => ({ row, index: rowIndex(row), key: sortKey(row, columnIndex, numeric) })),
+        direction,
+        { numeric, collator }
+    );
 
     // Each row's expanded row (carbon_table(row_details = )) goes right
     // after it. They're matched by index: Carbon's own sort pairs them by

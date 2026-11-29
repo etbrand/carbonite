@@ -4,9 +4,10 @@ import { defineConfig } from "@playwright/test";
 import { existsSync, readdirSync } from "node:fs";
 import { join } from "node:path";
 
-// Each package has an inputs app (apps/*/app.*) and a pages app
-// (apps/*/pages.*), which also runs with its side nav as a rail
-const PORTS = { r: 8901, dash: 8902, rPages: 8903, dashPages: 8904, rRail: 8905, dashRail: 8906 };
+// Each package has an inputs app (apps/*/app.*), a pages app
+// (apps/*/pages.*), which also runs with its side nav as a rail, and a table
+// app (apps/*/table.*)
+const PORTS = { r: 8901, dash: 8902, rPages: 8903, dashPages: 8904, rRail: 8905, dashRail: 8906, rTable: 8907, dashTable: 8908 };
 
 // Rscript: $RSCRIPT, else on Windows the newest R under Program Files (R
 // doesn't put itself on the PATH there), else the PATH's
@@ -82,6 +83,7 @@ export default defineConfig({
                 baseURL: `http://127.0.0.1:${PORTS.r}`,
                 pagesURL: `http://127.0.0.1:${PORTS.rPages}`,
                 railURL: `http://127.0.0.1:${PORTS.rRail}`,
+                tableURL: `http://127.0.0.1:${PORTS.rTable}`,
                 // carbon_page() routes between panels by the URL's #hash
                 routes: { Home: "/#home", Reports: "/#reports", Settings: "/#settings" }
             }
@@ -92,6 +94,7 @@ export default defineConfig({
                 baseURL: `http://127.0.0.1:${PORTS.dash}`,
                 pagesURL: `http://127.0.0.1:${PORTS.dashPages}`,
                 railURL: `http://127.0.0.1:${PORTS.dashRail}`,
+                tableURL: `http://127.0.0.1:${PORTS.dashTable}`,
                 // Dash Pages routes by the URL's path
                 routes: { Home: "/", Reports: "/reports", Settings: "/settings" }
             }
@@ -104,6 +107,8 @@ export default defineConfig({
         dashApp("app.py", PORTS.dash),
         dashApp("pages.py", PORTS.dashPages),
         rApp("pages.R", PORTS.rRail, { CARBONITE_RAIL: "1" }),
+        rApp("table.R", PORTS.rTable),
+        dashApp("table.py", PORTS.dashTable),
         dashApp("pages.py", PORTS.dashRail, { CARBONITE_RAIL: "1" })
     ]
 });

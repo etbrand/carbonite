@@ -1093,3 +1093,68 @@ def test_structured_list_selects_rows(dash_duo):
     until(lambda: dash_duo.driver.execute_script(chosen) == [True, False], timeout=4)
 
     assert dash_duo.get_logs() == []
+
+
+def test_data_table_details_from_a_callback_and_derived_data(dash_duo):
+    import time
+
+    from dash import State
+
+    people = [{"name": "Ann", "age": 34}, {"name": "Bob", "age": 9}, {"name": "Cy", "age": 110}]
+    app = Dash(__name__)
+    app.layout = html.Div(
+        [
+            dc.DataTable(
+                id="people",
+                data=people,
+                row_key="name",
+                sortable=True,
+                # Every row can expand; a callback fills the details in when opened
+                row_details={"Ann": "Loading…", "Bob": "Loading…", "Cy": "Loading…"},
+                page_size=2,
+                page_sizes=[2, 10],
+            ),
+            dc.Button("Sort by age", id="sort"),
+            dc.Button("Reload", id="reload"),
+            html.P(id="out"),
+        ]
+    )
+
+    @app.callback(Output("people", "row_details"), Input("people", "expanded_rows"), State("people", "row_details"), prevent_initial_call=True)
+    def details(expanded, current):
+        current = dict(current)
+        for name in expanded or []:
+            current[name] = html.Div([html.B(name), " is here"], id=f"details-{name}")
+        return current
+
+    @app.callback(Output("people", "sort_by"), Input("sort", "n_clicks"), prevent_initial_call=True)
+    def sort(_):
+        return [{"column_id": "age", "direction": "asc"}]
+
+    @app.callback(Output("people", "data"), Input("reload", "n_clicks"), prevent_initial_call=True)
+    def reload(_):
+        time.sleep(1.5)
+        return people
+
+    @app.callback(Output("out", "children"), Input("people", "derived_viewport_data"))
+    def show(viewport):
+        return "shown: " + ", ".join(row["name"] for row in viewport or [])
+
+    dash_duo.start_server(app)
+    dash_duo.wait_for_text_to_equal("#out", "shown: Ann, Bob")
+
+    dash_duo.find_element("#sort").click()
+    dash_duo.wait_for_text_to_equal("#out", "shown: Bob, Ann")
+
+    # Components as details, from a callback on the expanded rows
+    first_row = dash_duo.find_element("cds-table-body > cds-table-row")
+    first_row.shadow_root.find_element(By.CSS_SELECTOR, ".cds--table-expand__button").click()
+    dash_duo.wait_for_text_to_equal("#details-Bob", "Bob is here")
+
+    # The skeleton while new data loads
+    dash_duo.find_element("#reload").click()
+    until(lambda: dash_duo.driver.execute_script("return document.querySelectorAll('cds-table-body .cds--skeleton__text').length > 0"), timeout=4)
+    until(lambda: dash_duo.driver.execute_script("return document.querySelectorAll('cds-table-body .cds--skeleton__text').length === 0"), timeout=6)
+    dash_duo.wait_for_text_to_equal("#out", "shown: Bob, Ann")
+
+    assert dash_duo.get_logs() == []
