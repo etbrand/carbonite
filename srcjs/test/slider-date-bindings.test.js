@@ -63,7 +63,9 @@ describe("carbon.slider", () => {
 
         binding.receiveMessage(el, { step: 5 });
         binding.receiveMessage(el, { value: 70 });
-        expect(callback).toHaveBeenCalledTimes(1);
+        // It always tells Shiny, which sends only changed values
+        expect(callback).toHaveBeenCalledTimes(3);
+        expect(binding.getValue(el)).toBe(70);
     });
 
     it("updates both ends of a range", () => {
@@ -153,11 +155,13 @@ describe("carbon.datePicker", () => {
         expect(callback).toHaveBeenCalledTimes(1);
 
         binding.receiveMessage(el, { maxDate: "2026-12-31" });
-        expect(callback).toHaveBeenCalledTimes(1);
+        // It always tells Shiny, which sends only changed values
+        expect(el.maxDate).toBe("2026-12-31");
+        expect(callback).toHaveBeenCalledTimes(2);
 
         binding.receiveMessage(el, { value: "" });
         expect(binding.getValue(el)).toEqual([null, null]);
-        expect(callback).toHaveBeenCalledTimes(2);
+        expect(callback).toHaveBeenCalledTimes(3);
     });
 });
 
@@ -400,5 +404,79 @@ describe("number boxes in narrow columns", () => {
         appHid._width = 600;
         fitNumberBoxes(appHid);
         expect(appHid.hideTextInput).toBe(true);
+    });
+});
+
+describe("slider drag past its edge", () => {
+    const pointer = type => new PointerEvent(type, { bubbles: true });
+
+    async function dragging() {
+        const { keepDragOnLeave } = await import("../slider.js");
+        const slider = { _dragging: true, _endDrag: vi.fn() };
+        const endDrag = slider._endDrag;
+        keepDragOnLeave(slider);
+        keepDragOnLeave(slider); // idempotent
+        return { slider, endDrag };
+    }
+
+    it("keeps dragging when the pointer leaves, ending on the next pointerup anywhere", async () => {
+        const { slider, endDrag } = await dragging();
+
+        slider._endDrag(pointer("pointerleave"));
+        expect(endDrag).not.toHaveBeenCalled();
+
+        document.body.dispatchEvent(pointer("pointerup"));
+        expect(endDrag).toHaveBeenCalledTimes(1);
+
+        // Only once
+        document.body.dispatchEvent(pointer("pointerup"));
+        expect(endDrag).toHaveBeenCalledTimes(1);
+    });
+
+    it("ends as Carbon does on a pointerup over the slider, or a leave while not dragging", async () => {
+        const { slider, endDrag } = await dragging();
+
+        slider._endDrag(pointer("pointerleave"));
+        slider._endDrag(pointer("pointerup"));
+        document.body.dispatchEvent(pointer("pointerup"));
+        expect(endDrag).toHaveBeenCalledTimes(1);
+
+        slider._dragging = false;
+        slider._endDrag(pointer("pointerleave"));
+        expect(endDrag).toHaveBeenCalledTimes(2);
+    });
+
+    it("ends on a pointercancel too", async () => {
+        const { slider, endDrag } = await dragging();
+
+        slider._endDrag(pointer("pointerleave"));
+        document.body.dispatchEvent(pointer("pointercancel"));
+        expect(endDrag).toHaveBeenCalledTimes(1);
+    });
+});
+
+describe("date picker calendar placement", () => {
+    // The input from `top` to `bottom`, in a container at y = 0
+    const rect = (top, bottom) => ({ getBoundingClientRect: () => ({ top, bottom }) });
+    const calendar = height => ({ offsetHeight: height, style: { top: "below" } });
+
+    it("opens the calendar above an input near the bottom of the window", async () => {
+        const { placeCalendar } = await import("../date-picker.js");
+        const cal = calendar(336);
+
+        placeCalendar(cal, rect(616, 684), rect(0, 0), 1000);
+        expect(cal.style.top).toBe("280px");
+    });
+
+    it("leaves it below when it fits, or when there's no more room above", async () => {
+        const { placeCalendar } = await import("../date-picker.js");
+
+        const fits = calendar(336);
+        placeCalendar(fits, rect(100, 140), rect(0, 0), 1000);
+        expect(fits.style.top).toBe("below");
+
+        const cramped = calendar(336);
+        placeCalendar(cramped, rect(100, 140), rect(0, 0), 300);
+        expect(cramped.style.top).toBe("below");
     });
 });

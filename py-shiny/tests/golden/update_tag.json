@@ -1,0 +1,12 @@
+[
+  {
+    "type": "input",
+    "id": "s",
+    "message": {
+      "text": "New",
+      "type": "red",
+      "selected": true,
+      "disabled": false
+    }
+  }
+]

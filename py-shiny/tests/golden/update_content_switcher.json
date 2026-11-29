@@ -1,0 +1,9 @@
+[
+  {
+    "type": "input",
+    "id": "view",
+    "message": {
+      "value": "table"
+    }
+  }
+]

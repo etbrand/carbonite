@@ -1,0 +1,11 @@
+[
+  {
+    "type": "input",
+    "id": "x",
+    "message": {
+      "value": "Set",
+      "placeholder": "P",
+      "helperText": "H"
+    }
+  }
+]

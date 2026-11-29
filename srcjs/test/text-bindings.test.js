@@ -62,19 +62,24 @@ describe("carbon.numberInput", () => {
         expect(binding.getValue(el)).toBe(expected);
     });
 
-    it("notifies Shiny on cds-number-input", () => {
+    it("notifies Shiny on cds-number-input, once Carbon has stored the value", async () => {
         const el = make();
         const callback = vi.fn();
         binding.subscribe(el, callback);
 
         fire(el, "input");
+        await Promise.resolve();
         expect(callback).not.toHaveBeenCalled();
 
+        // While typing, Carbon fires the event before storing the new value
         fire(el, "cds-number-input");
+        expect(callback).not.toHaveBeenCalled();
+        await Promise.resolve();
         expect(callback).toHaveBeenCalledWith(false);
 
         binding.unsubscribe(el);
         fire(el, "cds-number-input");
+        await Promise.resolve();
         expect(callback).toHaveBeenCalledTimes(1);
     });
 

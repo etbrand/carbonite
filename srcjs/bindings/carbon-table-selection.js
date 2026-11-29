@@ -11,7 +11,12 @@
 // ever grows), and its `cds-table-row-selected` event fires before the row's
 // `selected` property changes, so values are read a microtask later.
 
+import { CANCEL_EVENT, clearRowSelection, isFiltered, isRowSelected as isSelected, syncCarbonSelection } from "../controllers/table.js";
 import { toValueArray } from "./utils.js";
+
+// Carbon's selection UI sync and the rows' state: shared with the Dash
+// package, in srcjs/controllers/table.js
+export { isFiltered, syncCarbonSelection };
 
 const SELECTION_EVENTS = [
     "cds-table-row-selected",
@@ -21,15 +26,6 @@ const SELECTION_EVENTS = [
 
 function bodyRows(table) {
     return [...table.querySelectorAll(":scope > cds-table-body > cds-table-row")];
-}
-
-function isSelected(row) {
-    return typeof row.selected === "boolean" ? row.selected : row.hasAttribute("selected");
-}
-
-// Carbon sets `filtered` as a property and reflects it on its next render.
-export function isFiltered(row) {
-    return typeof row.filtered === "boolean" ? row.filtered : row.hasAttribute("filtered");
 }
 
 function whenRendered(...elements) {
@@ -42,48 +38,7 @@ export function selectedKeys(table) {
     return bodyRows(table)
         .filter(isSelected)
         .sort((a, b) => Number(a.dataset.rowIndex) - Number(b.dataset.rowIndex))
-        .map(row => numeric ? Number(row.dataset.rowKey) : row.dataset.rowKey);
-}
-
-// Bring Carbon's own UI in line with the rows' `selected` state: the
-// single-select radios, the header select-all checkbox, the batch actions
-// bar, and Carbon's internal list (used when the user next clicks).
-export function syncCarbonSelection(table) {
-    const rows = bodyRows(table);
-    const selected = rows.filter(isSelected);
-    const count = selected.length;
-
-    if ("_selectedRows" in table) table._selectedRows = selected;
-
-    if (table.hasAttribute("radio")) {
-        rows.forEach(row => {
-            const radio = row.shadowRoot?.querySelector("cds-radio-button");
-            if (radio) radio.checked = isSelected(row);
-        });
-    }
-
-    // The header checkbox describes the rows the user can see: those that
-    // match the search and, in a paginated table, are on the current page.
-    const headerRow = table.querySelector("cds-table-head cds-table-header-row");
-    const headerCheckbox = headerRow?.shadowRoot?.querySelector("cds-checkbox");
-    if (headerCheckbox) {
-        const visible = rows.filter(row =>
-            !isFiltered(row) && !row.hasAttribute("disabled") && !row.hasAttribute("data-page-hidden")
-        );
-        const visibleSelected = visible.filter(isSelected).length;
-        headerRow.selected = visibleSelected > 0;
-        headerCheckbox.checked = visibleSelected > 0;
-        headerCheckbox.indeterminate = visibleSelected > 0 && visibleSelected < visible.length;
-    }
-
-    const batch = table.querySelector("cds-table-batch-actions");
-    if (batch) {
-        batch.selectedRowsCount = count;
-        batch.active = count > 0;
-    }
-
-    const toolbarContent = table.querySelector("cds-table-toolbar-content");
-    if (toolbarContent) toolbarContent.hasBatchActions = count > 0;
+        .map(row => (numeric ? Number(row.dataset.rowKey) : row.dataset.rowKey));
 }
 
 // Select exactly the rows whose keys are in `keys` (unknown keys ignored;
@@ -138,6 +93,18 @@ export function tableOf(marker) {
     const table = marker.previousElementSibling;
     return table?.matches("cds-table.carbonite-selectable-table") ? table : null;
 }
+
+// The batch actions bar's "Cancel" clears the whole selection, on every
+// page (see CANCEL_EVENT). In the capture phase, before Carbon's handler on
+// the table.
+document.addEventListener(CANCEL_EVENT, event => {
+    const table = event.target.closest?.("cds-table.carbonite-selectable-table");
+    if (!table) return;
+
+    event.stopPropagation();
+    clearRowSelection(table);
+    table.dispatchEvent(new CustomEvent("carbonite:table-selection-change"));
+}, true);
 
 const carbonTableSelectionBinding = new Shiny.InputBinding();
 

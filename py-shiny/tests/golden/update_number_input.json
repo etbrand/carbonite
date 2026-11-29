@@ -1,0 +1,14 @@
+[
+  {
+    "type": "input",
+    "id": "n",
+    "message": {
+      "value": 6,
+      "label": "N",
+      "min": 0,
+      "max": 20,
+      "step": 2,
+      "helperText": "H"
+    }
+  }
+]

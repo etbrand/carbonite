@@ -13,7 +13,7 @@
 // The header "select all" checkbox selects the rows on the current page, as
 // Carbon's guidance describes; selections on other pages are kept.
 
-import { syncCarbonSelection, isFiltered } from "./bindings/carbon-table-selection.js";
+import { isFiltered, pageWindow, syncCarbonSelection } from "./controllers/table.js";
 import { expandedRowsByIndex } from "./table-expand.js";
 
 const WRAPPER = ".carbonite-paginated-table";
@@ -50,12 +50,10 @@ export function showPage(table, pagination, page) {
     const pageSize = numberOf(pagination, "pageSize", "page-size", 10);
     const rows = bodyRows(table);
     const matching = rows.filter(row => !isFiltered(row));
-    const pages = Math.max(1, Math.ceil(matching.length / pageSize));
-
-    page = Math.min(Math.max(1, Math.floor(page ?? numberOf(pagination, "page", "page", 1))), pages);
-
-    const start = (page - 1) * pageSize;
-    const onPage = new Set(matching.slice(start, start + pageSize));
+    // The shared pageWindow() in srcjs/controllers/table.js
+    const window = pageWindow(matching.length, page ?? numberOf(pagination, "page", "page", 1), pageSize);
+    page = window.page;
+    const onPage = new Set(matching.slice(window.start, window.end));
     // A row's expanded row (carbon_table(row_details = )) is on its page
     const details = expandedRowsByIndex(table);
     rows.forEach(row => {

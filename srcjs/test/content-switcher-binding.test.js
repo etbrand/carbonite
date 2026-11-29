@@ -102,7 +102,7 @@ describe("carbon.contentSwitcher", () => {
         ["an unknown value", "nope"],
         ["a disabled option", "map"],
         ["the option already selected", "chart"]
-    ])("ignores %s", (_, value) => {
+    ])("ignores %s (Shiny drops the unchanged value)", (_, value) => {
         const el = makeSwitcher();
         const callback = vi.fn();
         binding.subscribe(el, callback);
@@ -111,7 +111,7 @@ describe("carbon.contentSwitcher", () => {
 
         expect(binding.getValue(el)).toBe("chart");
         expect(panelFor(1).hidden).toBe(false);
-        expect(callback).not.toHaveBeenCalled();
+        expect(callback).toHaveBeenCalledTimes(1);
     });
 
     it("accepts the value as a one-element array, and works without panels", () => {

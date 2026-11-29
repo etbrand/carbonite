@@ -1,0 +1,23 @@
+[
+  {
+    "type": "input",
+    "id": "s",
+    "message": {
+      "choices": [
+        {
+          "label": "Fruit",
+          "options": [
+            {
+              "label": "Apple",
+              "value": "apple"
+            },
+            {
+              "label": "Pear",
+              "value": "pear"
+            }
+          ]
+        }
+      ]
+    }
+  }
+]

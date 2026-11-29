@@ -1,0 +1,10 @@
+[
+  {
+    "type": "input",
+    "id": "menu",
+    "message": {
+      "label": "More",
+      "disabled": true
+    }
+  }
+]

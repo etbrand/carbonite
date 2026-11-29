@@ -1,0 +1,10 @@
+[
+  {
+    "type": "input",
+    "id": "ta",
+    "message": {
+      "value": "Text",
+      "placeholder": "P"
+    }
+  }
+]

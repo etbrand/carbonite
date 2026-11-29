@@ -2,17 +2,14 @@
 // server updates it with a custom message naming its element id. Shiny sends
 // custom messages straight away, so the bar moves during a long computation.
 
-const PROPERTIES = ["value", "max", "label", "helperText", "status"];
+import { setProgress } from "./controllers/feedback.js";
 
 export function updateProgressBar(message) {
     const bar = document.getElementById(message?.id);
     if (!bar || !bar.matches("cds-progress-bar")) return false;
 
-    PROPERTIES.forEach(name => {
-        if (name in message) bar[name] = message[name];
-    });
-    // An indeterminate bar has no value at all (Carbon checks for null)
-    if ("value" in message && message.value === null) bar.removeAttribute("value");
+    const { id, ...properties } = message;
+    setProgress(bar, properties);
     return true;
 }
 

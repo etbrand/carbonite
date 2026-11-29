@@ -1,0 +1,72 @@
+[build-system]
+requires = ["hatchling>=1.27"]
+build-backend = "hatchling.build"
+
+[project]
+name = "dash-carbonite"
+dynamic = ["version"]
+description = "IBM's Carbon Design System for Dash"
+readme = "README.md"
+requires-python = ">=3.10"
+# dash-carbonite's own code is MIT; the wheel also bundles Carbon (Apache-2.0),
+# Lit (BSD-3-Clause), flatpickr, Floating UI and lodash (MIT), and IBM Plex
+# (OFL-1.1). See NOTICE.
+license = "MIT AND Apache-2.0 AND BSD-3-Clause AND OFL-1.1"
+license-files = ["LICENSE", "NOTICE", "LICENSES/*.txt"]
+authors = [{ name = "Evan Brand" }]
+dependencies = ["dash>=4.0"]
+classifiers = [
+    "Framework :: Dash",
+    "Programming Language :: Python :: 3",
+]
+
+[project.urls]
+Source = "https://github.com/etbrand/carbonite"
+
+[dependency-groups]
+dev = [
+    # dash-generate-components and the dash_duo browser-test fixture
+    "dash[dev,testing]>=4.0",
+    "pytest>=8",
+]
+
+# One version for the npm and Python packages: package.json's
+[tool.hatch.version]
+path = "package.json"
+pattern = '"version": "(?P<version>[^"]+)"'
+
+# Built by `npm run build`, and so not in git. Listed for both the sdist and
+# the wheel: uv builds the wheel from the sdist, which can't rebuild them (the
+# shared ../srcjs/ isn't in it).
+[tool.hatch.build]
+artifacts = [
+    "dash_carbonite/dist/",
+    "dash_carbonite/*.py",
+    "dash_carbonite/*.json",
+    "dash_carbonite/icons.json.gz",
+]
+
+[tool.hatch.build.targets.wheel]
+packages = ["dash_carbonite"]
+
+# The source as well as the built package, but not the development
+# environment (node_modules, .venv)
+[tool.hatch.build.targets.sdist]
+include = [
+    "dash_carbonite/",
+    "src/",
+    "scripts/",
+    "test/",
+    "tests/",
+    "assets/",
+    "usage.py",
+    "package.json",
+    "package-lock.json",
+    "vite.config.mjs",
+    "uv.lock",
+    "README.md",
+]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "--headless"

@@ -11,16 +11,30 @@ afterEach(() => {
     history.replaceState(null, "", "#");
 });
 
-function mountApp({ defaultRoute, panels = [] } = {}) {
+function mountApp({ defaultRoute, panels = [], nav = [] } = {}) {
     document.body.innerHTML = `
         <div id="carbon-app"${defaultRoute ? ` data-default-route="${defaultRoute}"` : ""}>
+            <cds-side-nav><cds-side-nav-items>${nav
+                .map(route => `<cds-side-nav-link href="#${route}" data-route="${route}" data-carbon-nav="">${route}</cds-side-nav-link>`)
+                .join("")}</cds-side-nav-items></cds-side-nav>
             <main>${panels.map(id => `<div id="${id}" class="carbon-panel"></div>`).join("")}</main>
         </div>`;
 }
 
 const active = () => [...document.querySelectorAll(".carbon-panel.active")].map(el => el.id);
+const highlighted = () =>
+    [...document.querySelectorAll("cds-side-nav-link")].filter(link => link.active).map(link => link.dataset.route);
 
 describe("carbon_page routing", () => {
+    it("waits for the session, not just the connection", () => {
+        mountApp({ defaultRoute: "a", panels: ["a", "b"] });
+        globalThis.Shiny.setInputValue = vi.fn();
+
+        jQuery(document).trigger("shiny:connected");
+
+        expect(globalThis.Shiny.setInputValue).not.toHaveBeenCalled();
+    });
+
     it("does nothing on pages that aren't a carbon_page()", () => {
         document.body.innerHTML = `<div class="carbon-panel" id="a"></div>`;
         globalThis.Shiny.setInputValue = vi.fn();
@@ -65,14 +79,82 @@ describe("carbon_page routing", () => {
     });
 });
 
+describe("carbon_page nav highlighting", () => {
+    it("marks the routed nav item as the current page", () => {
+        mountApp({ defaultRoute: "a", panels: ["a", "b"], nav: ["a", "b"] });
+
+        page.navigate("a");
+        expect(highlighted()).toEqual(["a"]);
+
+        page.navigate("b");
+        expect(highlighted()).toEqual(["b"]);
+    });
+
+    it("highlights nothing for a route without a nav item", () => {
+        mountApp({ defaultRoute: "a", panels: ["a", "hidden"], nav: ["a"] });
+
+        page.navigate("hidden");
+        expect(highlighted()).toEqual([]);
+    });
+
+    it("follows nav clicks and back/forward", () => {
+        mountApp({ defaultRoute: "a", panels: ["a", "b"], nav: ["a", "b"] });
+        window.scrollTo = vi.fn();
+        page.navigate("a");
+
+        document.querySelector('[data-route="b"]').click();
+        expect(highlighted()).toEqual(["b"]);
+
+        history.replaceState(null, "", "#a");
+        window.dispatchEvent(new HashChangeEvent("hashchange"));
+        expect(highlighted()).toEqual(["a"]);
+    });
+
+    it("closes the nav after a click on small screens, and leaves modified clicks to the browser", () => {
+        mountApp({ defaultRoute: "a", panels: ["a", "b"], nav: ["a", "b"] });
+        window.scrollTo = vi.fn();
+        window.matchMedia = vi.fn(() => ({ matches: true }));
+        page.navigate("a");
+        const nav = document.querySelector("cds-side-nav");
+        const link = document.querySelector('[data-route="b"]');
+
+        // Ctrl+click: a new tab, so this page stays as it is
+        nav.expanded = true;
+        const modified = new MouseEvent("click", { bubbles: true, cancelable: true, ctrlKey: true });
+        link.dispatchEvent(modified);
+        expect(modified.defaultPrevented).toBe(false);
+        expect(highlighted()).toEqual(["a"]);
+        expect(nav.expanded).toBe(true);
+
+        link.click();
+        expect(highlighted()).toEqual(["b"]);
+        expect(nav.expanded).toBe(false);
+        expect(window.scrollTo).toHaveBeenCalledWith(0, 0);
+    });
+
+    it("leaves links that aren't carbon_nav_item()s alone", () => {
+        mountApp({ defaultRoute: "a", panels: ["a"], nav: ["a"] });
+        document.querySelector("cds-side-nav-items").insertAdjacentHTML(
+            "beforeend",
+            '<cds-side-nav-link href="https://example.org">Docs</cds-side-nav-link>'
+        );
+        const other = document.querySelector('cds-side-nav-link[href="https://example.org"]');
+        other.active = true;
+
+        page.navigate("a");
+        expect(other.active).toBe(true);
+    });
+});
+
 describe("carbon_page initial route", () => {
-    it("reports the starting route once Shiny connects", () => {
+    it("reports the starting route once the Shiny session has started", () => {
         mountApp({ defaultRoute: "a", panels: ["a", "b"] });
         history.replaceState(null, "", "#b");
         globalThis.Shiny.setInputValue = vi.fn();
 
-        // Shiny triggers this with jQuery, not as a native DOM event
-        jQuery(document).trigger("shiny:connected");
+        // Shiny triggers this with jQuery, not as a native DOM event; not
+        // "shiny:connected", which comes before the session's "init"
+        jQuery(document).trigger("shiny:sessioninitialized");
 
         expect(globalThis.Shiny.setInputValue).toHaveBeenCalledWith("carbon_page", "b", { priority: "event" });
     });
@@ -81,7 +163,7 @@ describe("carbon_page initial route", () => {
         mountApp({ defaultRoute: "a", panels: ["a", "b"] });
         globalThis.Shiny.setInputValue = vi.fn();
 
-        jQuery(document).trigger("shiny:connected");
+        jQuery(document).trigger("shiny:sessioninitialized");
 
         expect(globalThis.Shiny.setInputValue).toHaveBeenCalledWith("carbon_page", "a", { priority: "event" });
     });
@@ -90,7 +172,7 @@ describe("carbon_page initial route", () => {
         document.body.innerHTML = "";
         globalThis.Shiny.setInputValue = vi.fn();
 
-        jQuery(document).trigger("shiny:connected");
+        jQuery(document).trigger("shiny:sessioninitialized");
 
         expect(globalThis.Shiny.setInputValue).not.toHaveBeenCalled();
     });

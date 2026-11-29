@@ -1,0 +1,7 @@
+^renv$
+^renv\.lock$
+^data-raw$
+^\.Rprofile$
+^cran-comments\.md$
+^CRAN-SUBMISSION$
+^\.github$

@@ -25,9 +25,9 @@ describe.each([
         expect(found[0].id).toBe("one");
     });
 
-    it("reads the element's value, or null", () => {
+    it("reads the element's value, or \"\" with no choice", () => {
         const el = make();
-        expect(binding.getValue(el)).toBeNull();
+        expect(binding.getValue(el)).toBe("");
 
         el.value = "a";
         expect(binding.getValue(el)).toBe("a");
@@ -55,15 +55,73 @@ describe.each([
         binding.subscribe(el, callback);
 
         binding.receiveMessage(el, {
-            choices: { B: "b", C: "c" },
+            choices: [{ label: "B", value: "b" }, { label: "C", value: "c" }],
             value: "c",
             helperText: "Help"
         });
 
-        expect(childValues(el, itemTag)).toEqual(["b", "c"]);
+        // Items are valued by index; the values are kept on the element
+        expect(childValues(el, itemTag)).toEqual(["0", "1"]);
         expect(binding.getValue(el)).toBe("c");
         expect(el.helperText).toBe("Help");
         expect(callback).toHaveBeenCalledTimes(1);
+    });
+});
+
+describe("carbon.comboBox clearing", () => {
+    const binding = getBinding("carbon.comboBox");
+    const make = () => mount(
+        `<cds-combo-box id="x"><cds-combo-box-item value="a">A</cds-combo-box-item></cds-combo-box>`
+    );
+
+    it("re-reads the value after the list closes, once Carbon has updated", async () => {
+        const el = make();
+        const callback = vi.fn();
+        binding.subscribe(el, callback);
+
+        // The user deleted the text and left: Carbon closes the list, fires
+        // only the toggle event, and clears the value while updating
+        el.value = "a";
+        el.open = false;
+        let finishUpdate;
+        el.updateComplete = new Promise(resolve => {
+            finishUpdate = resolve;
+        });
+        fire(el, "cds-combo-box-toggled");
+        expect(callback).not.toHaveBeenCalled();
+
+        el.value = "";
+        finishUpdate();
+        await el.updateComplete;
+        await Promise.resolve();
+
+        expect(callback).toHaveBeenCalledWith(false);
+        expect(binding.getValue(el)).toBe("");
+    });
+
+    it("ignores the list opening", async () => {
+        const el = make();
+        const callback = vi.fn();
+        binding.subscribe(el, callback);
+
+        el.open = true;
+        fire(el, "cds-combo-box-toggled");
+        await Promise.resolve();
+
+        expect(callback).not.toHaveBeenCalled();
+    });
+
+    it("stops listening when unsubscribed", async () => {
+        const el = make();
+        const callback = vi.fn();
+        binding.subscribe(el, callback);
+        binding.unsubscribe(el);
+
+        el.open = false;
+        fire(el, "cds-combo-box-toggled");
+        await Promise.resolve();
+
+        expect(callback).not.toHaveBeenCalled();
     });
 });
 
@@ -119,9 +177,13 @@ describe("carbon.multiSelect", () => {
     it("updates choices and value from a message", () => {
         const el = make();
 
-        binding.receiveMessage(el, { choices: { X: "x", Y: "y" }, value: "x,y" });
+        binding.receiveMessage(el, {
+            choices: [{ label: "X", value: "x" }, { label: "Y, with a comma", value: "y,z" }],
+            value: ["x", "y,z"]
+        });
 
-        expect(childValues(el, "cds-multi-select-item")).toEqual(["x", "y"]);
-        expect(binding.getValue(el)).toEqual(["x", "y"]);
+        expect(childValues(el, "cds-multi-select-item")).toEqual(["0", "1"]);
+        expect(el.value).toBe("0,1");
+        expect(binding.getValue(el)).toEqual(["x", "y,z"]);
     });
 });

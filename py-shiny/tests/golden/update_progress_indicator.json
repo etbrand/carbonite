@@ -1,0 +1,9 @@
+[
+  {
+    "type": "input",
+    "id": "steps",
+    "message": {
+      "current": 3
+    }
+  }
+]

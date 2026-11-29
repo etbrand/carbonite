@@ -1,0 +1,8 @@
+# Built by `npm run build` in ../srcjs: the bundle and the icon data
+shiny_carbonite/www/
+shiny_carbonite/icons.json.gz
+
+.venv/
+__pycache__/
+.pytest_cache/
+/dist/

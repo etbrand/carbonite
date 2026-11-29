@@ -1,0 +1,24 @@
+[
+  {
+    "type": "input",
+    "id": "c",
+    "message": {
+      "legendText": "L",
+      "value": ["a", "b"],
+      "choices": [
+        {
+          "label": "Alpha",
+          "value": "a"
+        },
+        {
+          "label": "Beta",
+          "value": "b"
+        },
+        {
+          "label": "Gamma, Delta",
+          "value": "c,d"
+        }
+      ]
+    }
+  }
+]

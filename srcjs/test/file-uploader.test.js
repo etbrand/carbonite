@@ -19,7 +19,7 @@ beforeAll(async () => {
 // Mirrors carbon_file_uploader()
 function mount({ multiple = false } = {}) {
     document.body.innerHTML = `<div class="carbonite-file-uploader" data-size="sm"${multiple ? " data-multiple" : ""}>
-        <cds-file-uploader><cds-file-uploader-button>Add file</cds-file-uploader-button></cds-file-uploader>
+        <cds-file-uploader><cds-file-uploader-button${multiple ? " multiple" : ""}>Add file</cds-file-uploader-button></cds-file-uploader>
         <input type="file" id="data" class="carbonite-file-uploader__input" hidden>
         <div id="data_progress" class="shiny-file-input-progress" hidden><div class="progress-bar"></div></div>
     </div>`;

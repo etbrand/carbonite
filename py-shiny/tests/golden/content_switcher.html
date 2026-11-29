@@ -1,0 +1,20 @@
+<cds-content-switcher id="view" value="table" selected-index="1" size="sm" low-contrast>
+  <cds-content-switcher-item value="chart" target="view-panel-1">
+    <span class="carbonite-switch-label">Chart</span>
+  </cds-content-switcher-item>
+  <cds-content-switcher-item value="table" target="view-panel-2" selected>
+    <span class="carbonite-switch-label">Table</span>
+  </cds-content-switcher-item>
+  <cds-content-switcher-item value="map" target="view-panel-3" disabled>
+    <span class="carbonite-switch-label">Map</span>
+  </cds-content-switcher-item>
+</cds-content-switcher>
+<div id="view-panel-1" class="carbonite-switcher-panel" role="tabpanel" hidden>
+  <p>Chart panel</p>
+</div>
+<div id="view-panel-2" class="carbonite-switcher-panel" role="tabpanel">
+  <p>Table panel</p>
+</div>
+<div id="view-panel-3" class="carbonite-switcher-panel" role="tabpanel" hidden>
+  <p>Map panel</p>
+</div>

@@ -222,3 +222,27 @@ describe("syncCarbonSelection", () => {
         expect(radios.map(r => r.checked)).toEqual([false, true, false]);
     });
 });
+
+describe("batch actions Cancel", () => {
+    it("clears every selected row, not just the current page's, and tells Shiny", async () => {
+        const table = mountTable({ keys: ["a", "b", "c"], selected: ["a", "c"], keyType: "key" });
+        // As on a page showing only "b": Carbon would select it instead
+        row(table, "a").setAttribute("data-page-hidden", "");
+        row(table, "c").setAttribute("data-page-hidden", "");
+        const marker = bound(table);
+        const callback = vi.fn();
+        binding.subscribe(marker, callback);
+        const carbonHandler = vi.fn();
+        table.addEventListener("cds-table-batch-actions-cancel-clicked", carbonHandler);
+
+        const batch = document.createElement("cds-table-batch-actions");
+        table.append(batch);
+        batch.dispatchEvent(new CustomEvent("cds-table-batch-actions-cancel-clicked", { bubbles: true, composed: true }));
+        await flush();
+
+        expect(binding.getValue(marker)).toBeNull();
+        expect(["a", "b", "c"].map(key => row(table, key).hasAttribute("selected"))).toEqual([false, false, false]);
+        expect(carbonHandler).not.toHaveBeenCalled();
+        expect(callback).toHaveBeenCalled();
+    });
+});

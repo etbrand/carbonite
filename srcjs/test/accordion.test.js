@@ -86,7 +86,7 @@ describe("item-level disabled survives the accordion's first render", () => {
     let patchAccordion;
 
     beforeAll(async () => {
-        ({ patchAccordion } = await import("../accordion.js"));
+        ({ patchAccordion } = await import("../accordion-disabled.js"));
         patchAccordion(FakeAccordion);
         customElements.define("fake-accordion", FakeAccordion);
     });

@@ -1,42 +1,7 @@
-import { updateCarbonAttributes, rebuildCarbonChoices } from "./utils.js";
+// carbon_radio_group(): the chosen value, or NULL with none. The element
+// handling and value encoding are in srcjs/controllers/, shared with the
+// Dash package.
+import { radioGroup } from "../controllers/choices.js";
+import { registerControllerBinding } from "./controller-binding.js";
 
-const carbonRadioGroupBinding = new Shiny.InputBinding();
-
-$.extend(carbonRadioGroupBinding, {
-    find(scope) {
-        return $(scope).find("cds-radio-button-group[id]");
-    },
-
-    getValue(el) {
-        const selected = Array.from(
-            el.querySelectorAll("cds-radio-button")
-        ).find(radio => radio.checked);
-
-        return selected?.value ?? null;
-    },
-
-    subscribe(el, callback) {
-        el._carbonInputHandler = () => {
-            callback(false);
-        };
-
-        el.addEventListener("cds-radio-button-changed", el._carbonInputHandler);
-    },
-
-    unsubscribe(el) {
-        el.removeEventListener("cds-radio-button-changed", el._carbonInputHandler);
-        delete el._carbonInputHandler;
-    },
-
-    receiveMessage(el, data) {
-
-        if (data.choices !== undefined) {
-            rebuildCarbonChoices(el, data);
-        }
-
-        updateCarbonAttributes(el, data);
-        el._carbonInputHandler?.();
-    }
-});
-
-Shiny.inputBindings.register(carbonRadioGroupBinding, "carbon.radioGroup");
+registerControllerBinding("carbon.radioGroup", "cds-radio-button-group[id]", radioGroup);

@@ -8,6 +8,9 @@
 // For range sliders, redo those two handlers in value units: keep each
 // handle on its side of the other, and move the nearer handle on a track
 // click. Single-handle sliders keep Carbon's own code.
+//
+// For every slider, keep dragging when the pointer leaves it
+// (keepDragOnLeave() below).
 
 const CHANGE_EVENT = "cds-slider-changed";
 
@@ -104,6 +107,39 @@ export function fitNumberBoxes(slider) {
     }
 }
 
+// Carbon also ends a drag when the pointer leaves the slider (its
+// `pointerleave`), so a handle dragged quickly past the end of the track
+// stops short of it, wherever the last throttled move left it, and drifting
+// off the slider's thin strip drops the handle. Like a native range input,
+// keep dragging until the pointer is released anywhere: ignore the leave,
+// and end the drag on the document's next pointerup. (Carbon follows pointer
+// moves on the whole document while dragging, clamping to the track.)
+const leftWhileDragging = new Set();
+
+function endDragsOutside() {
+    leftWhileDragging.forEach(slider => slider._carboniteEndDrag());
+    leftWhileDragging.clear();
+}
+
+export function keepDragOnLeave(slider) {
+    const endDrag = slider._endDrag;
+    if (typeof endDrag !== "function" || slider._carboniteEndDrag) return;
+
+    slider._carboniteEndDrag = endDrag;
+    slider._endDrag = event => {
+        if (event?.type === "pointerleave" && (slider._dragging || slider._draggingUpper)) {
+            if (!leftWhileDragging.size) {
+                document.addEventListener("pointerup", endDragsOutside, { once: true });
+                document.addEventListener("pointercancel", endDragsOutside, { once: true });
+            }
+            leftWhileDragging.add(slider);
+            return;
+        }
+        leftWhileDragging.delete(slider);
+        endDrag(event);
+    };
+}
+
 let resizeObserver = null;
 
 // Observe the slider's container in its shadow root: `cds-slider` itself is
@@ -137,6 +173,8 @@ export function patchSlider(Slider) {
     if (typeof createRenderRoot === "function") {
         Slider.prototype.createRenderRoot = function (...args) {
             const root = createRenderRoot.apply(this, args);
+            // Before the first render, which binds Carbon's _endDrag
+            keepDragOnLeave(this);
             allowNarrow(this);
             watchWidth(this);
             return root;
@@ -181,6 +219,8 @@ export function patchSlider(Slider) {
         if (slider._throttledHandlePointermoveImpl) {
             slider._throttledHandlePointermoveImpl = event => slider._handlePointermoveImpl(event);
         }
+        keepDragOnLeave(slider);
+        slider.requestUpdate?.();
         allowNarrow(slider);
         watchWidth(slider);
     });

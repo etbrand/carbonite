@@ -1,0 +1,19 @@
+[
+  {
+    "type": "input",
+    "id": "r",
+    "message": {
+      "value": "b",
+      "choices": [
+        {
+          "label": "x",
+          "value": "x"
+        },
+        {
+          "label": "b",
+          "value": "b"
+        }
+      ]
+    }
+  }
+]

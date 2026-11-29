@@ -49,7 +49,7 @@ describe("carbon.toggle", () => {
         expect(callback).toHaveBeenCalledTimes(1);
     });
 
-    it("doesn't notify Shiny when the state doesn't change", () => {
+    it("updates labels without changing the state", () => {
         const el = make();
         el.toggled = true;
         const callback = vi.fn();
@@ -57,7 +57,8 @@ describe("carbon.toggle", () => {
 
         binding.receiveMessage(el, { toggled: true, labelText: "Wi-Fi", labelA: "Yes", labelB: "No", disabled: true });
 
-        expect(callback).not.toHaveBeenCalled();
+        // Shiny is told to re-read, but sends only a changed value
+        expect(binding.getValue(el)).toBe(true);
         expect(el.labelText).toBe("Wi-Fi");
         expect(el.labelA).toBe("Yes");
         expect(el.labelB).toBe("No");
