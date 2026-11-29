@@ -365,3 +365,77 @@ describe("nav controller", () => {
         expect(scope.expanded).toBe(false);
     });
 });
+
+describe("display controllers", () => {
+    let display;
+
+    beforeEach(async () => {
+        display = await import("../controllers/display.js");
+    });
+
+    it.each([
+        ["expandableTile", "cds-expandable-tile", "expanded", "cds-expandable-tile-toggled"],
+        ["accordionItem", "cds-accordion-item", "open", "cds-accordion-item-toggled"]
+    ])("%s reads and writes whether it's open, and calls back when toggled", (name, tag, property, event) => {
+        const controller = display[name];
+        const el = mount(`<${tag} ${property}></${tag}>`);
+
+        // Before Carbon upgrades it, from the attribute
+        expect(controller.read(el)).toBe(true);
+        controller.write(el, false);
+        expect(el[property]).toBe(false);
+        expect(controller.read(el)).toBe(false);
+
+        const onChange = vi.fn();
+        const stop = controller.subscribe(el, onChange);
+        fire(el, event);
+        stop();
+        fire(el, event);
+        expect(onChange).toHaveBeenCalledTimes(1);
+    });
+
+    it("tabs reads and writes the selected tab's value", () => {
+        const el = mount(`<cds-tabs id="t"></cds-tabs>`);
+        expect(display.tabs.read(el)).toBeNull();
+
+        display.tabs.write(el, "b");
+        expect(el.value).toBe("b");
+        expect(display.tabs.read(el)).toBe("b");
+
+        const onChange = vi.fn();
+        display.tabs.subscribe(el, onChange);
+        fire(el, "cds-tabs-selected");
+        expect(onChange).toHaveBeenCalledTimes(1);
+    });
+
+    it("selectableTag reads and writes `selected`, keeping the attribute in step", () => {
+        const el = mount(`<cds-selectable-tag></cds-selectable-tag>`);
+        expect(display.selectableTag.read(el)).toBe(false);
+
+        display.selectableTag.write(el, true);
+        expect(el.selected).toBe(true);
+        expect(el.hasAttribute("selected")).toBe(true);
+    });
+
+    it("dismissibleTag reads whether it's been dismissed, and can show it again", () => {
+        const el = mount(`<cds-dismissible-tag></cds-dismissible-tag>`);
+        expect(display.dismissibleTag.read(el)).toBe(false);
+
+        el.open = false;
+        expect(display.dismissibleTag.read(el)).toBe(true);
+
+        display.dismissibleTag.write(el, false);
+        expect(el.open).toBe(true);
+    });
+
+    it("operationalTag reports clicks, and stops Carbon selecting it", () => {
+        const el = mount(`<cds-operational-tag></cds-operational-tag>`);
+        const onClick = vi.fn();
+        display.operationalTag.subscribe(el, onClick);
+
+        const event = new CustomEvent("cds-operational-tag-beingselected", { bubbles: true, cancelable: true });
+        el.dispatchEvent(event);
+        expect(onClick).toHaveBeenCalledTimes(1);
+        expect(event.defaultPrevented).toBe(true);
+    });
+});

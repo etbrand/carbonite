@@ -44,7 +44,7 @@ describe("carbon.selectableTag", () => {
         expect(callback).toHaveBeenCalledTimes(1);
     });
 
-    it("selects from update_carbon_tag() and notifies Shiny only on a change", () => {
+    it("selects from update_carbon_tag() and notifies Shiny", () => {
         const el = make();
         const callback = vi.fn();
         binding.subscribe(el, callback);
@@ -55,13 +55,15 @@ describe("carbon.selectableTag", () => {
         expect(el.text).toBe("R lang");
         expect(callback).toHaveBeenCalledTimes(1);
 
-        binding.receiveMessage(el, { selected: true, disabled: true });
-        expect(callback).toHaveBeenCalledTimes(1);
+        // Other properties alone leave the selection (Shiny is told to
+        // re-read, but sends only a changed value)
+        binding.receiveMessage(el, { disabled: true });
+        expect(binding.getValue(el)).toBe(true);
         expect(el.disabled).toBe(true);
 
         binding.receiveMessage(el, { selected: false });
         expect(el.hasAttribute("selected")).toBe(false);
-        expect(callback).toHaveBeenCalledTimes(2);
+        expect(binding.getValue(el)).toBe(false);
     });
 });
 

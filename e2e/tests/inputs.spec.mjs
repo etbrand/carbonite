@@ -18,6 +18,12 @@ test("starts with nothing chosen", async ({ page }) => {
         multi: [],
         checks: [],
         radio: null,
+        tabs: "overview",
+        sel_tag: false,
+        dis_tag: false,
+        op_tag: 0,
+        tile: false,
+        acc_item: false,
         clicks: 0
     });
     await expect(shownLabel(page, "dropdown")).toHaveText("Choose");
@@ -150,8 +156,16 @@ test("the server can set every input, and new choices", async ({ page }) => {
         multi: ["a", "c,d"],
         checks: ["b"],
         radio: "e",
+        tabs: "data",
+        sel_tag: true,
+        tile: true,
+        acc_item: true,
         clicks: 1
     });
+    await expect(page.getByText("Tile details")).toBeVisible();
+    await expect(page.getByText("Accordion body")).toBeVisible();
+    await expect(page.locator("p", { hasText: "Data panel" })).toBeVisible();
+    await expect(page.locator("p", { hasText: "Overview panel" })).toBeHidden();
 
     // What the user sees follows
     await expect(page.locator("#text input")).toHaveValue("Set");

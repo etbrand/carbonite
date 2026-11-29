@@ -404,13 +404,12 @@ carbon_tab <- function(value, label, ..., disabled = FALSE) {
 #' Carbon Tabs
 #'
 #' Create a Carbon tab set, with one panel per \code{carbon_tab()}. Selecting
-#' a tab shows its panel.
+#' a tab shows its panel. The selected tab's \code{value} is
+#' \code{input$<input_id>}; change it from the server with
+#' \code{update_carbon_tabs()}.
 #'
-#' There is no Shiny input binding for tabs yet, so the selected tab is not
-#' available on the server.
-#'
-#' @param input_id The id of the \code{cds-tabs} element. Tab and panel ids
-#'   are derived from it.
+#' @param input_id The input slot for the selected tab's value, and the id of
+#'   the \code{cds-tabs} element. Tab and panel ids are derived from it.
 #' @param ... One or more \code{carbon_tab()} objects.
 #' @param selected The \code{value} of the initially selected tab. Defaults
 #'   to the first enabled tab.
@@ -510,4 +509,51 @@ carbon_tabs <- function(input_id, ..., selected = NULL) {
     ),
     tab_panels
   )
+}
+
+#' Update Carbon Tabs
+#'
+#' Select a tab of a \code{carbon_tabs()} from the server, showing its panel.
+#'
+#' @param input_id The \code{input_id} of the \code{carbon_tabs()}.
+#' @param selected The \code{value} of the tab to select.
+#' @param session The Shiny session.
+#'
+#' @return Called for its side effect; returns \code{NULL} invisibly.
+#'
+#' @examples
+#' if (interactive()) {
+#'   library(shiny)
+#'
+#'   ui <- carbon_page(
+#'     carbon_panel(
+#'       "home",
+#'       carbon_tabs(
+#'         "tabs",
+#'         carbon_tab("overview", "Overview", p("Overview content")),
+#'         carbon_tab("data", "Data", p("Data content"))
+#'       ),
+#'       carbon_button("go", "Show the data")
+#'     )
+#'   )
+#'
+#'   server <- function(input, output, session) {
+#'     observeEvent(input$go, update_carbon_tabs("tabs", selected = "data"))
+#'   }
+#'
+#'   shinyApp(ui, server)
+#' }
+#'
+#' @export
+update_carbon_tabs <- function(
+  input_id,
+  selected,
+  session = shiny::getDefaultReactiveDomain()
+) {
+  if (!rlang::is_string(selected)) {
+    cli::cli_abort("{.arg selected} must be a single tab value.")
+  }
+
+  session$sendInputMessage(input_id, list(value = selected))
+  invisible(NULL)
 }

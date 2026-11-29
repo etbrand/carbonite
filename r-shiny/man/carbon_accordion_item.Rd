@@ -17,7 +17,9 @@ attributes of the item, e.g. \code{class}.}
 
 \item{disabled}{If \code{TRUE}, the item cannot be opened or closed.}
 
-\item{id}{Optional element id.}
+\item{id}{Optional element id. With one, the item is an input:
+\code{input$<id>} is \code{TRUE} while it's open. Change it from the
+server with \code{update_carbon_accordion_item()}.}
 }
 \value{
 A \code{cds-accordion-item} tag to pass to

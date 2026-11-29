@@ -4,8 +4,8 @@ IBM's [Carbon Design System](https://carbondesignsystem.com/) for
 [Dash](https://dash.plotly.com/). dash-carbonite wraps Carbon's official web
 components (`@carbon/web-components`) as Dash components.
 
-**Status: early development.** The page layout, side navigation, button and
-form inputs exist so far (see [Components](#components)), and the package
+**Status: early development.** The page layout, side navigation, button,
+form inputs, tiles, tags, tabs, accordion, grid and icons exist so far (see [Components](#components)), and the package
 isn't on PyPI yet. The R Shiny
 version, in [`r-shiny/`](../r-shiny/), is complete.
 
@@ -54,6 +54,13 @@ def greet(n_clicks, name, greeting):
 | `NumberInput` | `value`, a number, as the user types or steps | `dcc.Input(type="number")` |
 | `TextArea` | `value`, as the user types | `dcc.Textarea` |
 | `PasswordInput` | `value`, as the user types | `dcc.Input(type="password")` |
+| `Tabs` | `value`, the selected tab | `dcc.Tabs` |
+| `AccordionItem` (in an `Accordion`) | `open` | |
+| `ExpandableTile` | `expanded` | |
+| `SelectableTag` | `selected` | |
+| `DismissibleTag` | `dismissed` | |
+| `OperationalTag` | `n_clicks` | `html.Button` |
+| `Tile`, `Tag`, `Icon`, `Grid`, `Column` | — | display only |
 
 Like `html.Button` and `dcc.Input`, a prop that isn't set in the layout
 reaches callbacks as `None` until the user changes it (`n_clicks` is `None`
@@ -75,6 +82,13 @@ the options shows as nothing chosen.
 (light), or `"g90"` or `"g100"` (dark). Viewers whose system is set to dark
 mode get `"g100"`. Without a `Page`, pages use the white theme, or g100 in
 dark mode.
+
+`Tabs(tabs=[{"label", "value", "disabled"}, ...], children=[...])` shows the
+child at each tab's position as its panel; without children it's just the
+row of tabs. With no `value`, the first enabled tab is selected (and Dash is
+told so). `Tile(href=)` makes the whole tile a link; a link within the app
+moves without reloading, like `dcc.Link`. `Icon(icon=dc.icon("home"))` is a
+standalone icon, decorative unless it has a `title`.
 
 ## Side navigation
 

@@ -8,7 +8,9 @@
 #'   attributes of the item, e.g. \code{class}.
 #' @param open Whether the item starts open.
 #' @param disabled If \code{TRUE}, the item cannot be opened or closed.
-#' @param id Optional element id.
+#' @param id Optional element id. With one, the item is an input:
+#'   \code{input$<id>} is \code{TRUE} while it's open. Change it from the
+#'   server with \code{update_carbon_accordion_item()}.
 #'
 #' @return A \code{cds-accordion-item} tag to pass to
 #'   \code{carbon_accordion()}.
@@ -46,6 +48,51 @@ carbon_accordion_item <- function(
       list(...)
     )
   )
+}
+
+#' Update a Carbon Accordion Item
+#'
+#' Open or close a \code{carbon_accordion_item()} from the server.
+#'
+#' @param id The \code{id} of the \code{carbon_accordion_item()}.
+#' @param open \code{TRUE} to open the item, \code{FALSE} to close it.
+#' @param session The Shiny session.
+#'
+#' @return Called for its side effect; returns \code{NULL} invisibly.
+#'
+#' @examples
+#' if (interactive()) {
+#'   library(shiny)
+#'
+#'   ui <- carbon_page(
+#'     carbon_panel(
+#'       "home",
+#'       carbon_accordion(
+#'         carbon_accordion_item("Shipping", p("Ships in two days."), id = "shipping")
+#'       ),
+#'       carbon_button("open", "Open shipping")
+#'     )
+#'   )
+#'
+#'   server <- function(input, output, session) {
+#'     observeEvent(input$open, update_carbon_accordion_item("shipping", open = TRUE))
+#'   }
+#'
+#'   shinyApp(ui, server)
+#' }
+#'
+#' @export
+update_carbon_accordion_item <- function(
+  id,
+  open,
+  session = shiny::getDefaultReactiveDomain()
+) {
+  if (!rlang::is_bool(open)) {
+    cli::cli_abort("{.arg open} must be {.code TRUE} or {.code FALSE}.")
+  }
+
+  session$sendInputMessage(id, list(open = open))
+  invisible(NULL)
 }
 
 #' Carbon Accordion

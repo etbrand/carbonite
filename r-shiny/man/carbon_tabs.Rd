@@ -7,8 +7,8 @@
 carbon_tabs(input_id, ..., selected = NULL)
 }
 \arguments{
-\item{input_id}{The id of the \code{cds-tabs} element. Tab and panel ids
-are derived from it.}
+\item{input_id}{The input slot for the selected tab's value, and the id of
+the \code{cds-tabs} element. Tab and panel ids are derived from it.}
 
 \item{...}{One or more \code{carbon_tab()} objects.}
 
@@ -21,11 +21,9 @@ An \code{htmltools::tagList} containing the tab bar and the tab
 }
 \description{
 Create a Carbon tab set, with one panel per \code{carbon_tab()}. Selecting
-a tab shows its panel.
-}
-\details{
-There is no Shiny input binding for tabs yet, so the selected tab is not
-available on the server.
+a tab shows its panel. The selected tab's \code{value} is
+\code{input$<input_id>}; change it from the server with
+\code{update_carbon_tabs()}.
 }
 \examples{
 carbon_tabs(

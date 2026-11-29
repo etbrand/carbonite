@@ -46,3 +46,6 @@ import "./carbonite.scss";
 import "./date-picker.js";
 import "./slider.js";
 import "./number-input.js";
+import "./accordion-disabled.js";
+// Re-measures expandable tiles whose content changes size
+import "./expandable-tile.js";

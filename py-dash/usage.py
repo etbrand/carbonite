@@ -91,6 +91,66 @@ def account_page():
     ]
 
 
+def kpi(title, value, icon, change, tag_type):
+    return dc.Column(
+        dc.Tile(
+            [
+                html.Div(
+                    [dc.Icon(icon=dc.icon(icon, size=20)), html.Span(title, className="cds--type-label-01")],
+                    style={"display": "flex", "gap": "0.5rem", "alignItems": "center"},
+                ),
+                html.P(value, className="cds--type-heading-05", style={"margin": "0.75rem 0"}),
+                dc.Tag(change, type=tag_type, size="sm"),
+            ]
+        ),
+        width={"sm": 4, "md": 4, "lg": 4},
+    )
+
+
+def overview_page():
+    return [
+        html.H1("Overview", className="cds--type-heading-05", style={"marginBottom": "2rem"}),
+        dc.Grid(
+            [
+                kpi("Orders today", "128", "shopping--cart", "+12%", "green"),
+                kpi("Revenue", "$9,410", "currency--dollar", "+4%", "green"),
+                kpi("Returns", "6", "renew", "+2", "red"),
+                kpi("Open tickets", "14", "help", "-3", "blue"),
+            ],
+            row_gap=5,
+        ),
+        html.Div(
+            [
+                dc.SelectableTag(id="pin", label="Pinned"),
+                dc.DismissibleTag(id="filter", label="Store: New York", type="blue"),
+                dc.OperationalTag(id="refresh", label="Refresh", icon=dc.icon("renew")),
+            ],
+            style={"display": "flex", "gap": "0.5rem", "margin": "2rem 0 1rem"},
+        ),
+        dc.Tabs(
+            id="period",
+            tabs=[
+                {"label": "This week", "value": "week"},
+                {"label": "This month", "value": "month"},
+                {"label": "This year", "value": "year", "disabled": True},
+            ],
+            children=[html.P("Weekly figures."), html.P("Monthly figures."), html.P("Yearly figures.")],
+        ),
+        dc.ExpandableTile(
+            summary=html.P("Notes from the morning meeting", className="cds--type-heading-compact-01"),
+            children=html.P("Restock sizes M and L before the weekend."),
+            style={"marginTop": "1.5rem"},
+        ),
+        dc.Accordion(
+            [
+                dc.AccordionItem(title="Shipping policy", children=html.P("Orders ship within two days.")),
+                dc.AccordionItem(title="Returns policy", children=html.P("Returns are free for 30 days."), open=True),
+            ],
+            style={"marginTop": "1.5rem"},
+        ),
+    ]
+
+
 def about_page():
     return [
         html.H1("About", className="cds--type-heading-05", style={"marginBottom": "1rem"}),
@@ -102,8 +162,9 @@ def about_page():
 
 
 dash.register_page("order", path="/", name="New order", order=0, layout=order_page, icon="shopping--cart")
-dash.register_page("account", path="/account", name="Account", order=1, layout=account_page, icon="user")
-dash.register_page("about", path="/about", name="About", order=2, layout=about_page, icon="information")
+dash.register_page("overview", path="/overview", name="Overview", order=1, layout=overview_page, icon="dashboard")
+dash.register_page("account", path="/account", name="Account", order=2, layout=account_page, icon="user")
+dash.register_page("about", path="/about", name="About", order=3, layout=about_page, icon="information")
 
 app.layout = dc.Page(
     dash.page_container,

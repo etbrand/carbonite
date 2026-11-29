@@ -65,7 +65,9 @@ carbon_tile <- function(..., href = NULL, id = NULL) {
 #' @param interactive Set to \code{TRUE} when the tile contains inputs, links,
 #'   or buttons. Only the chevron button then expands and collapses the tile,
 #'   so clicking those elements doesn't toggle it.
-#' @param id Optional element id.
+#' @param id Optional element id. With one, the tile is an input:
+#'   \code{input$<id>} is \code{TRUE} while it's expanded. Change it from the
+#'   server with \code{update_carbon_expandable_tile()}.
 #'
 #' @return An HTML tag representing a Carbon expandable tile.
 #'
@@ -112,4 +114,52 @@ carbon_expandable_tile <- function(
       )
     )
   )
+}
+
+#' Update a Carbon Expandable Tile
+#'
+#' Expand or collapse a \code{carbon_expandable_tile()} from the server.
+#'
+#' @param id The \code{id} of the \code{carbon_expandable_tile()}.
+#' @param expanded \code{TRUE} to expand the tile, \code{FALSE} to collapse
+#'   it.
+#' @param session The Shiny session.
+#'
+#' @return Called for its side effect; returns \code{NULL} invisibly.
+#'
+#' @examples
+#' if (interactive()) {
+#'   library(shiny)
+#'
+#'   ui <- carbon_page(
+#'     carbon_panel(
+#'       "home",
+#'       carbon_expandable_tile(
+#'         p("Model summary"),
+#'         p("Trained on 12,000 rows."),
+#'         id = "summary"
+#'       ),
+#'       carbon_button("show", "Show the details")
+#'     )
+#'   )
+#'
+#'   server <- function(input, output, session) {
+#'     observeEvent(input$show, update_carbon_expandable_tile("summary", expanded = TRUE))
+#'   }
+#'
+#'   shinyApp(ui, server)
+#' }
+#'
+#' @export
+update_carbon_expandable_tile <- function(
+  id,
+  expanded,
+  session = shiny::getDefaultReactiveDomain()
+) {
+  if (!rlang::is_bool(expanded)) {
+    cli::cli_abort("{.arg expanded} must be {.code TRUE} or {.code FALSE}.")
+  }
+
+  session$sendInputMessage(id, list(expanded = expanded))
+  invisible(NULL)
 }

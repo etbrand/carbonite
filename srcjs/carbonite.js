@@ -9,7 +9,7 @@ import "./table-lazy-details.js";
 import "./table-cell-action.js";
 import "./table-sort.js";
 import "./table-pagination.js";
-import "./expandable-tile.js";
+// Tells Shiny when an accordion item opens or closes
 import "./accordion.js";
 import "./carbon-modal.js";
 import "./notifications.js";
@@ -31,6 +31,8 @@ import "./bindings/carbon-toggle.js";
 import "./bindings/carbon-structured-list.js";
 import "./bindings/carbon-menu.js";
 import "./bindings/carbon-tag.js";
+import "./bindings/carbon-tabs.js";
+import "./bindings/carbon-disclosure.js";
 import "./bindings/carbon-content-switcher.js";
 import "./bindings/carbon-slider.js";
 import "./bindings/carbon-date-picker.js";

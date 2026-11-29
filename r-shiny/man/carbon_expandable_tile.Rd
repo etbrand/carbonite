@@ -25,7 +25,9 @@ become attributes of the tile, e.g. \code{class} or \code{style}.}
 or buttons. Only the chevron button then expands and collapses the tile,
 so clicking those elements doesn't toggle it.}
 
-\item{id}{Optional element id.}
+\item{id}{Optional element id. With one, the tile is an input:
+\code{input$<id>} is \code{TRUE} while it's expanded. Change it from the
+server with \code{update_carbon_expandable_tile()}.}
 }
 \value{
 An HTML tag representing a Carbon expandable tile.

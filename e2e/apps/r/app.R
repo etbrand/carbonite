@@ -26,6 +26,19 @@ ui <- carbon_page(
       carbon_multiselect("multi", "Multi-select", choices = choices, placeholder = "Choose"),
       carbon_checkbox_group("checks", "Checkboxes", choices = choices),
       carbon_radio_group("radio", "Radio buttons", choices = choices),
+      carbon_tabs(
+        "tabs",
+        carbon_tab("overview", "Overview", htmltools::p("Overview panel")),
+        carbon_tab("data", "Data", htmltools::p("Data panel")),
+        carbon_tab("admin", "Admin", htmltools::p("Admin panel"), disabled = TRUE)
+      ),
+      htmltools::div(
+        carbon_selectable_tag("sel_tag", "Pinned"),
+        carbon_dismissible_tag("dis_tag", "Filter"),
+        carbon_operational_tag("op_tag", "Open")
+      ),
+      carbon_expandable_tile(htmltools::p("Tile summary"), htmltools::p("Tile details"), id = "tile"),
+      carbon_accordion(carbon_accordion_item("Details", htmltools::p("Accordion body"), id = "acc_item")),
       carbon_button("update", "Update")
     ),
     shiny::textOutput("values", container = htmltools::tags$pre)
@@ -49,6 +62,12 @@ server <- function(input, output, session) {
       multi = many(input$multi),
       checks = many(input$checks),
       radio = one(input$radio),
+      tabs = one(input$tabs),
+      sel_tag = isTRUE(input$sel_tag),
+      dis_tag = isTRUE(input$dis_tag),
+      op_tag = if (is.null(input$op_tag)) 0 else as.integer(input$op_tag),
+      tile = isTRUE(input$tile),
+      acc_item = isTRUE(input$acc_item),
       clicks = if (is.null(input$update)) 0 else as.integer(input$update)
     )
     jsonlite::toJSON(values, auto_unbox = TRUE, null = "null")
@@ -66,6 +85,10 @@ server <- function(input, output, session) {
     update_carbon_multiselect("multi", choices = more_choices, selected = c("a", "c,d"))
     update_carbon_checkbox_group("checks", selected = "b")
     update_carbon_radio_group("radio", choices = more_choices, selected = "e")
+    update_carbon_tabs("tabs", selected = "data")
+    update_carbon_tag("sel_tag", selected = TRUE)
+    update_carbon_expandable_tile("tile", expanded = TRUE)
+    update_carbon_accordion_item("acc_item", open = TRUE)
   })
 }
 

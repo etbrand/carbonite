@@ -345,3 +345,41 @@ test_that("choices are sent without jsonlite's named-vector warning", {
     '{"choices":[{"label":"USD – US dollar","value":"USD"},{"label":"EUR – Euro","value":"EUR"}]}'
   )
 })
+
+# update_carbon_tabs -----------------------------------------------------------
+
+test_that("update_carbon_tabs sends the tab's value", {
+  session <- fake_session()
+  msg <- capture_input_message(update_carbon_tabs("tabs", selected = "data", session = session), session)
+
+  expect_equal(msg$id, "tabs")
+  expect_equal(msg$message, list(value = "data"))
+})
+
+test_that("update_carbon_tabs takes a single value", {
+  session <- fake_session()
+
+  expect_error(update_carbon_tabs("tabs", selected = c("a", "b"), session = session), "single tab value")
+  expect_error(update_carbon_tabs("tabs", selected = 1, session = session), "single tab value")
+  expect_length(session$messages, 0)
+})
+
+# update_carbon_expandable_tile / update_carbon_accordion_item ------------------
+
+test_that("update_carbon_expandable_tile sends `expanded`", {
+  session <- fake_session()
+  msg <- capture_input_message(update_carbon_expandable_tile("tile", expanded = TRUE, session = session), session)
+
+  expect_equal(msg$id, "tile")
+  expect_equal(msg$message, list(expanded = TRUE))
+  expect_error(update_carbon_expandable_tile("tile", expanded = "yes", session = session), "TRUE")
+})
+
+test_that("update_carbon_accordion_item sends `open`", {
+  session <- fake_session()
+  msg <- capture_input_message(update_carbon_accordion_item("item", open = FALSE, session = session), session)
+
+  expect_equal(msg$id, "item")
+  expect_equal(msg$message, list(open = FALSE))
+  expect_error(update_carbon_accordion_item("item", open = NA, session = session), "TRUE")
+})

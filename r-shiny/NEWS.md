@@ -7,6 +7,12 @@
 * `carbon_sidebar()` puts its links in Carbon's nav list
   (`cds-side-nav-items`), so screen readers announce them as a list of
   links. Named arguments are still attributes of the `cds-side-nav`.
+* `carbon_tabs()` is now an input: `input$<input_id>` is the selected tab's
+  value. New `update_carbon_tabs()` selects a tab from the server.
+* `carbon_expandable_tile()` and `carbon_accordion_item()` with an `id` are
+  now inputs: `input$<id>` is `TRUE` while the tile is expanded or the item
+  is open. New `update_carbon_expandable_tile()` and
+  `update_carbon_accordion_item()` change them from the server.
 * `carbon_multiselect()` and `update_carbon_multiselect()` take choices whose
   values contain commas. The choice inputs (`carbon_select()`,
   `carbon_dropdown()`, `carbon_combobox()`, `carbon_multiselect()`,

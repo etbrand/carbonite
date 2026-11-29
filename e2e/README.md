@@ -35,17 +35,27 @@ Both inputs apps have the same inputs, ids and behaviour, which the scenarios
 
 - Inputs (Carbon elements, with these ids): `text`, `number` (min 0, max 10,
   step 2), `toggle`, `select`, `dropdown`, `combo`, `multi`, `checks`,
-  `radio`, and a button `update`. The select, dropdown, combo box and
+  `radio`, and a button `update`. Also tabs `tabs` (Overview `"overview"`,
+  Data `"data"`, and Admin `"admin"`, disabled; each panel a `<p>` reading
+  "<Name> panel"), tags `sel_tag` (selectable, "Pinned"), `dis_tag`
+  (dismissible, "Filter") and `op_tag` (operational, "Open"), an expandable
+  tile `tile` ("Tile summary", expanding to "Tile details"), and an accordion
+  item `acc_item` ("Details", opening to "Accordion body"). The select, dropdown, combo box and
   multi-select have the placeholder "Choose".
 - Choices, for every choice input: Alpha (`"a"`), Beta (`"b"`) and
   "Gamma, Delta" (`"c,d"`: a comma in both label and value).
 - `#values` shows the inputs' values as JSON, with "nothing chosen" written
   the same way in both: `null` for one value, `[]` for several, `""` for
   text. (Each package's own tests check its exact values, e.g. R's `""` for
-  an empty select.) `clicks` is the update button's click count.
+  an empty select.) `tabs` is the selected tab's value; `sel_tag` and
+  `dis_tag` are booleans (selected; dismissed); `op_tag` and `clicks` are
+  the operational tag's and update button's click counts; `tile` and
+  `acc_item` are booleans (expanded; open).
 - Clicking `update` sets: text "Set", number 6, toggle on, select `"c,d"`,
   dropdown `"b"`, combo `"b"`, multi `["a", "c,d"]` with a fourth choice,
-  Epsilon (`"e"`), checks `["b"]`, and radio `"e"` with Epsilon added.
+  Epsilon (`"e"`), checks `["b"]`, radio `"e"` with Epsilon added, tabs
+  `"data"`, `sel_tag` selected, the tile expanded and the accordion item
+  open.
 
 ## The pages apps' contract
 

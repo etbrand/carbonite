@@ -5,10 +5,16 @@
 // propTypes (react-docgen can't follow an imported prop type).
 import React from "react";
 
-export function renderIcon(icon, attributes = {}) {
+const escapeText = text => String(text).replaceAll("&", "&amp;").replaceAll("<", "&lt;").replaceAll(">", "&gt;");
+
+// With a `title`, the icon is an image screen readers announce (a <title>,
+// role="img"); without, it's decorative (aria-hidden)
+export function renderIcon(icon, attributes = {}, title) {
     if (icon == null) {
         return null;
     }
+
+    const titled = title != null && title !== "";
 
     return React.createElement("svg", {
         xmlns: "http://www.w3.org/2000/svg",
@@ -19,9 +25,10 @@ export function renderIcon(icon, attributes = {}) {
         focusable: "false",
         preserveAspectRatio: "xMidYMid meet",
         className: "carbon-icon",
-        "aria-hidden": "true",
+        "aria-hidden": titled ? undefined : "true",
+        role: titled ? "img" : undefined,
         // Carbon's own artwork, from the package's icon data
-        dangerouslySetInnerHTML: { __html: icon.svg },
+        dangerouslySetInnerHTML: { __html: (titled ? `<title>${escapeText(title)}</title>` : "") + icon.svg },
         ...attributes
     });
 }
