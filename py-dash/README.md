@@ -55,6 +55,11 @@ def greet(n_clicks, name, greeting):
 | `TextArea` | `value`, as the user types | `dcc.Textarea` |
 | `PasswordInput` | `value`, as the user types | `dcc.Input(type="password")` |
 | `Tabs` | `value`, the selected tab | `dcc.Tabs` |
+| `ContentSwitcher` | `value`, the selected option | `dcc.RadioItems`, as buttons |
+| `Slider` | `value`, a number or `[start, end]`, when a drag ends | `dcc.Slider`, `dcc.RangeSlider` |
+| `TimePicker` | `value`, a 24-hour `"HH:MM"` or `None` | |
+| `DatePicker` | `date`, a `"YYYY-MM-DD"` or `None` | `dcc.DatePickerSingle` |
+| `DateRangePicker` | `start_date`, `end_date` | `dcc.DatePickerRange` |
 | `AccordionItem` (in an `Accordion`) | `open` | |
 | `ExpandableTile` | `expanded` | |
 | `SelectableTag` | `selected` | |
@@ -88,7 +93,27 @@ child at each tab's position as its panel; without children it's just the
 row of tabs. With no `value`, the first enabled tab is selected (and Dash is
 told so). `Tile(href=)` makes the whole tile a link; a link within the app
 moves without reloading, like `dcc.Link`. `Icon(icon=dc.icon("home"))` is a
-standalone icon, decorative unless it has a `title`.
+standalone icon, decorative unless it has a `title`; `Button(icon=)` adds an
+icon after a button's label.
+
+`ContentSwitcher(options=[{"label", "value", "disabled", "icon"}, ...],
+children=[...])` works like `Tabs`: each child is the panel of the option at
+its position, and the first enabled option is selected without a `value`.
+Give every option an `icon` for an icon-only switcher.
+
+`Slider(value=[start, end])` is a range slider with two handles (set by the
+first `value`). Like `dcc.Slider`, it reports a drag when the handle is let
+go; `updatemode="drag"` reports every step. `TimePicker` reports a 24-hour
+`"HH:MM"` on either `clock` (`"12"`, with AM/PM, or `"24"`), and `None`
+while the text isn't a time, which is marked when the user leaves the box.
+
+`DatePicker` and `DateRangePicker` use `dcc.DatePickerSingle`'s and
+`dcc.DatePickerRange`'s prop names: `date`, `start_date`, `end_date`,
+`min_date_allowed` and `max_date_allowed`, as `"YYYY-MM-DD"` strings (a
+datetime's ISO string is cut to its date). A range is reported once both
+ends are picked, or it's cleared. `date_format` is how the boxes show
+dates, in Flatpickr's format (`"m/d/Y"`, the default; `"d/m/Y"`;
+`"Y-m-d"`).
 
 ## Side navigation
 

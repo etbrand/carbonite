@@ -20,8 +20,8 @@ export function makeGroup(groupTag, itemTag, items, id = "grp") {
     return el;
 }
 
-export function fire(el, type) {
-    el.dispatchEvent(new CustomEvent(type, { bubbles: true, composed: true }));
+export function fire(el, type, detail) {
+    el.dispatchEvent(new CustomEvent(type, { bubbles: true, composed: true, detail }));
 }
 
 // An item's value: its property once Carbon has upgraded it, else its

@@ -8,6 +8,9 @@ import Button from "./components/Button.js";
 import CheckboxGroup from "./components/CheckboxGroup.js";
 import Column from "./components/Column.js";
 import ComboBox from "./components/ComboBox.js";
+import ContentSwitcher from "./components/ContentSwitcher.js";
+import DatePicker from "./components/DatePicker.js";
+import DateRangePicker from "./components/DateRangePicker.js";
 import DismissibleTag from "./components/DismissibleTag.js";
 import Dropdown from "./components/Dropdown.js";
 import ExpandableTile from "./components/ExpandableTile.js";
@@ -23,10 +26,12 @@ import RadioGroup from "./components/RadioGroup.js";
 import Select from "./components/Select.js";
 import SelectableTag from "./components/SelectableTag.js";
 import SideNav from "./components/SideNav.js";
+import Slider from "./components/Slider.js";
 import Tabs from "./components/Tabs.js";
 import Tag from "./components/Tag.js";
 import TextArea from "./components/TextArea.js";
 import TextInput from "./components/TextInput.js";
+import TimePicker from "./components/TimePicker.js";
 import Tile from "./components/Tile.js";
 import Toggle from "./components/Toggle.js";
 
@@ -37,6 +42,9 @@ export {
     CheckboxGroup,
     Column,
     ComboBox,
+    ContentSwitcher,
+    DatePicker,
+    DateRangePicker,
     DismissibleTag,
     Dropdown,
     ExpandableTile,
@@ -52,10 +60,12 @@ export {
     Select,
     SelectableTag,
     SideNav,
+    Slider,
     Tabs,
     Tag,
     TextArea,
     TextInput,
+    TimePicker,
     Tile,
     Toggle
 };

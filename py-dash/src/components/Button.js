@@ -2,14 +2,17 @@ import React from "react";
 import PropTypes from "prop-types";
 import { button } from "../../../srcjs/controllers/simple.js";
 import { useProperties } from "../element.js";
+import { renderIcon } from "../icon.js";
 
 /**
  * A Carbon button. Like `html.Button`, it counts its clicks in `n_clicks`:
  * use `Input(id, "n_clicks")` to run a callback when it's clicked.
+ * `icon` (from `dash_carbonite.icon()`) adds an icon after the label.
  */
 export default function Button({
     id,
     children,
+    icon,
     kind = "primary",
     size = "md",
     disabled = false,
@@ -37,7 +40,13 @@ export default function Button({
 
     // `class`, not `className`: React 18 passes props to custom elements as
     // attributes under their own names
-    return React.createElement("cds-button", { id, ref, class: className, style }, children);
+    return React.createElement(
+        "cds-button",
+        { id, ref, class: className, style },
+        children,
+        // Carbon shows an icon after the label
+        renderIcon(icon, { slot: "icon", key: "icon" })
+    );
 }
 
 Button.propTypes = {
@@ -50,6 +59,15 @@ Button.propTypes = {
      * The button's label.
      */
     children: PropTypes.node,
+
+    /**
+     * An icon shown after the label, from `dash_carbonite.icon()`.
+     */
+    icon: PropTypes.shape({
+        view_box: PropTypes.string,
+        svg: PropTypes.string,
+        size: PropTypes.number
+    }),
 
     /**
      * Carbon's button style.

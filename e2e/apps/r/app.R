@@ -39,6 +39,17 @@ ui <- carbon_page(
       ),
       carbon_expandable_tile(htmltools::p("Tile summary"), htmltools::p("Tile details"), id = "tile"),
       carbon_accordion(carbon_accordion_item("Details", htmltools::p("Accordion body"), id = "acc_item")),
+      carbon_slider("slider", "Slider", min = 0, max = 10, value = 5),
+      carbon_slider("range", "Range", min = 0, max = 100, value = c(20, 80)),
+      carbon_time_picker("time", "Time"),
+      carbon_date_picker("date", "Date"),
+      carbon_date_range_picker("dates"),
+      carbon_content_switcher(
+        "switcher",
+        carbon_switch("chart", "Chart", htmltools::p("Chart panel")),
+        carbon_switch("table", "Table", htmltools::p("Table panel")),
+        carbon_switch("map", "Map", htmltools::p("Map panel"), disabled = TRUE)
+      ),
       carbon_button("update", "Update")
     ),
     shiny::textOutput("values", container = htmltools::tags$pre)
@@ -50,6 +61,9 @@ server <- function(input, output, session) {
   # several, "" for text (each package's own tests check its exact values)
   one <- function(x) if (is.null(x) || identical(x, "")) NULL else x
   many <- function(x) I(as.character(x))
+  # Dates as "YYYY-MM-DD", null for none
+  day <- function(x) if (length(x) == 0 || is.na(x)) NULL else format(x)
+  days <- function(x) if (length(x) < 2) list(NULL, NULL) else lapply(x, day)
 
   output$values <- shiny::renderText({
     values <- list(
@@ -68,6 +82,12 @@ server <- function(input, output, session) {
       op_tag = if (is.null(input$op_tag)) 0 else as.integer(input$op_tag),
       tile = isTRUE(input$tile),
       acc_item = isTRUE(input$acc_item),
+      slider = input$slider,
+      range = input$range,
+      time = input$time,
+      date = day(input$date),
+      dates = days(input$dates),
+      switcher = one(input$switcher),
       clicks = if (is.null(input$update)) 0 else as.integer(input$update)
     )
     jsonlite::toJSON(values, auto_unbox = TRUE, null = "null")
@@ -89,6 +109,12 @@ server <- function(input, output, session) {
     update_carbon_tag("sel_tag", selected = TRUE)
     update_carbon_expandable_tile("tile", expanded = TRUE)
     update_carbon_accordion_item("acc_item", open = TRUE)
+    update_carbon_slider("slider", value = 8)
+    update_carbon_slider("range", value = c(10, 30))
+    update_carbon_time_picker("time", value = "14:05")
+    update_carbon_date_picker("date", value = "2026-06-15")
+    update_carbon_date_picker("dates", value = c("2026-07-01", "2026-07-10"))
+    update_carbon_content_switcher("switcher", selected = "table")
   })
 }
 

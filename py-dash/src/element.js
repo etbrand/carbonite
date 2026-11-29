@@ -38,14 +38,16 @@ export function useProperties(ref, properties) {
 //   `value` (a callback's own value isn't reported back)
 //
 // `empty` is what `value` means when it's None: [] for lists. `prop` is the
-// Dash prop it reports as ("value"; e.g. an accordion item's "open").
-export function useController(ref, controller, { value, setProps, values, empty = null, prop = "value" }) {
-    const latest = useRef({ value, setProps, empty, prop });
+// Dash prop it reports as ("value"; e.g. an accordion item's "open"), or
+// `toProps` turns the value into the props to report (a date range's
+// [start, end] as start_date and end_date).
+export function useController(ref, controller, { value, setProps, values, empty = null, prop = "value", toProps }) {
+    const latest = useRef({ value, setProps, empty, prop, toProps });
     const lastValues = useRef(undefined);
     const mounted = useRef(false);
 
     useLayoutEffect(() => {
-        latest.current = { value, setProps, empty, prop };
+        latest.current = { value, setProps, empty, prop, toProps };
         const el = ref.current;
         const newValues = values !== undefined && values !== lastValues.current;
 
@@ -67,11 +69,11 @@ export function useController(ref, controller, { value, setProps, values, empty 
     useLayoutEffect(
         () =>
             controller.subscribe(ref.current, () => {
-                const { value: current, setProps: report, empty: none, prop: name } = latest.current;
+                const { value: current, setProps: report, empty: none, prop: name, toProps: props } = latest.current;
                 const next = controller.read(ref.current);
 
                 if (!sameValue(next, current ?? none)) {
-                    report({ [name]: next });
+                    report(props ? props(next) : { [name]: next });
                 }
             }),
         [ref, controller]

@@ -116,13 +116,13 @@ describe("carbon.timePicker", () => {
         binding.subscribe(el, callback);
 
         binding.receiveMessage(el, { value: "09:00" });
-        expect(callback).not.toHaveBeenCalled();
+        expect(el.value).toBe("09:00");
 
         binding.receiveMessage(el, { value: "18:45" });
         expect(el.value).toBe("18:45");
 
         binding.receiveMessage(el, { value: "" });
         expect(binding.getValue(el)).toBeNull();
-        expect(callback).toHaveBeenCalledTimes(2);
+        expect(callback).toHaveBeenCalledTimes(3);
     });
 });

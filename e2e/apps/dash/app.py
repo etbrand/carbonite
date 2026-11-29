@@ -58,6 +58,20 @@ app.layout = dc.Page(
                 ),
                 dc.ExpandableTile(id="tile", summary=html.P("Tile summary"), children=html.P("Tile details")),
                 dc.Accordion(dc.AccordionItem(id="acc_item", title="Details", children=html.P("Accordion body"))),
+                dc.Slider(id="slider", label="Slider", min=0, max=10, value=5),
+                dc.Slider(id="range", label="Range", min=0, max=100, value=[20, 80]),
+                dc.TimePicker(id="time", label="Time"),
+                dc.DatePicker(id="date", label="Date"),
+                dc.DateRangePicker(id="dates"),
+                dc.ContentSwitcher(
+                    id="switcher",
+                    options=[
+                        {"label": "Chart", "value": "chart"},
+                        {"label": "Table", "value": "table"},
+                        {"label": "Map", "value": "map", "disabled": True},
+                    ],
+                    children=[html.P("Chart panel"), html.P("Table panel"), html.P("Map panel")],
+                ),
                 dc.Button("Update", id="update"),
             ],
             style={"display": "grid", "gap": "1.5rem", "maxWidth": "24rem"},
@@ -68,6 +82,7 @@ app.layout = dc.Page(
 )
 
 INPUTS = ["text", "number", "toggle", "select", "dropdown", "combo", "multi", "checks", "radio"]
+MORE_INPUTS = ["slider", "range", "time", "switcher"]
 
 
 @app.callback(
@@ -79,10 +94,36 @@ INPUTS = ["text", "number", "toggle", "select", "dropdown", "combo", "multi", "c
     Input("op_tag", "n_clicks"),
     Input("tile", "expanded"),
     Input("acc_item", "open"),
+    *(Input(name, "value") for name in MORE_INPUTS),
+    Input("date", "date"),
+    Input("dates", "start_date"),
+    Input("dates", "end_date"),
     Input("update", "n_clicks"),
 )
 def show_values(
-    text, number, toggle, select, dropdown, combo, multi, checks, radio, tabs, sel_tag, dis_tag, op_tag, tile, acc_item, clicks
+    text,
+    number,
+    toggle,
+    select,
+    dropdown,
+    combo,
+    multi,
+    checks,
+    radio,
+    tabs,
+    sel_tag,
+    dis_tag,
+    op_tag,
+    tile,
+    acc_item,
+    slider,
+    range_,
+    time,
+    switcher,
+    date,
+    start_date,
+    end_date,
+    clicks,
 ):
     # "Nothing chosen" as the contract has it: null for one value, [] for
     # several, "" for text (each package's own tests check its exact values)
@@ -103,6 +144,12 @@ def show_values(
             "op_tag": op_tag or 0,
             "tile": bool(tile),
             "acc_item": bool(acc_item),
+            "slider": slider,
+            "range": range_,
+            "time": time,
+            "switcher": switcher,
+            "date": date,
+            "dates": [start_date, end_date],
             "clicks": clicks or 0,
         }
     )
@@ -126,11 +173,18 @@ def show_values(
     Output("sel_tag", "selected"),
     Output("tile", "expanded"),
     Output("acc_item", "open"),
+    Output("slider", "value"),
+    Output("range", "value"),
+    Output("time", "value"),
+    Output("switcher", "value"),
+    Output("date", "date"),
+    Output("dates", "start_date"),
+    Output("dates", "end_date"),
     Input("update", "n_clicks"),
     prevent_initial_call=True,
 )
 def update(_):
-    return "Set", 6, True, "c,d", "b", "b", MORE_CHOICES, ["a", "c,d"], ["b"], MORE_CHOICES, "e", "data", True, True, True
+    return "Set", 6, True, "c,d", "b", "b", MORE_CHOICES, ["a", "c,d"], ["b"], MORE_CHOICES, "e", "data", True, True, True, 8, [10, 30], "14:05", "table", "2026-06-15", "2026-07-01", "2026-07-10"
 
 
 if __name__ == "__main__":

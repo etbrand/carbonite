@@ -26,6 +26,14 @@
   those that match (it used to only highlight the first match).
 * `carbon_combobox()` reports clearing by deleting the text: the input becomes
   `""` once the list closes. It used to keep the last choice.
+* Dragging a `carbon_slider()` handle keeps going when the pointer strays off
+  the slider, until it's released, as with a native slider. Carbon ended the
+  drag as soon as the pointer left the slider's thin strip, so a quick drag
+  to the end of the track could stop short of it.
+* A `carbon_date_picker()` or `carbon_date_range_picker()` near the bottom of
+  the window opens its calendar above the date box when it doesn't fit below.
+  Carbon always opened it below, running off the page, so its last rows
+  couldn't be reached.
 * `carbon_number_input()`: deleting a number one character at a time works
   again. Carbon rewrote the text as the user typed, moving the cursor to the
   start, so after "4.5" and a backspace, further backspaces did nothing.

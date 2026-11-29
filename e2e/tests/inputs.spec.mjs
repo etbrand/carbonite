@@ -24,6 +24,12 @@ test("starts with nothing chosen", async ({ page }) => {
         op_tag: 0,
         tile: false,
         acc_item: false,
+        slider: 5,
+        range: [20, 80],
+        time: null,
+        switcher: "chart",
+        date: null,
+        dates: [null, null],
         clicks: 0
     });
     await expect(shownLabel(page, "dropdown")).toHaveText("Choose");
@@ -160,12 +166,20 @@ test("the server can set every input, and new choices", async ({ page }) => {
         sel_tag: true,
         tile: true,
         acc_item: true,
+        slider: 8,
+        range: [10, 30],
+        time: "14:05",
+        switcher: "table",
+        date: "2026-06-15",
+        dates: ["2026-07-01", "2026-07-10"],
         clicks: 1
     });
     await expect(page.getByText("Tile details")).toBeVisible();
     await expect(page.getByText("Accordion body")).toBeVisible();
     await expect(page.locator("p", { hasText: "Data panel" })).toBeVisible();
     await expect(page.locator("p", { hasText: "Overview panel" })).toBeHidden();
+    await expect(page.locator("p", { hasText: "Table panel" })).toBeVisible();
+    await expect(page.locator("p", { hasText: "Chart panel" })).toBeHidden();
 
     // What the user sees follows
     await expect(page.locator("#text input")).toHaveValue("Set");
@@ -184,6 +198,13 @@ test("the server can set every input, and new choices", async ({ page }) => {
         false,
         true
     ]);
+
+    await expect(page.locator("#slider cds-slider-input input")).toHaveValue("8");
+    await expect(page.locator("#range cds-slider-input#upper input")).toHaveValue("30");
+    await expect(page.locator("#time input")).toHaveValue("2:05");
+    await expect(page.locator("#time cds-time-picker-select select")).toHaveValue("PM");
+    await expect(page.locator("#date cds-date-picker-input input")).toHaveValue("06/15/2026");
+    expect(await page.locator("#dates cds-date-picker-input input").evaluateAll(inputs => inputs.map(input => input.value))).toEqual(["07/01/2026", "07/10/2026"]);
 
     // The user can still change an input after the server has set it
     await page.locator("#radio cds-radio-button", { hasText: "Alpha" }).click();

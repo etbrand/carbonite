@@ -669,3 +669,187 @@ def test_text_area_and_password_input(dash_duo):
     until(lambda: shadow(dash_duo, "#pw", "input").get_attribute("type") == "text", timeout=4)
 
     assert dash_duo.get_logs() == []
+
+
+def test_slider_reports_keys_and_callbacks(dash_duo):
+    from selenium.webdriver.common.keys import Keys
+
+    app = Dash(__name__)
+    app.layout = html.Div(
+        [
+            dc.Slider(id="bins", label="Bins", min=0, max=10, value=5),
+            dc.Slider(id="price", label="Price", min=0, max=1000, step=10, value=[200, 800]),
+            dc.Button("Set", id="set"),
+            html.P(id="out"),
+        ]
+    )
+
+    @app.callback(Output("out", "children"), Input("bins", "value"), Input("price", "value"))
+    def show(bins, price):
+        return f"bins: {bins!r}, price: {price!r}"
+
+    @app.callback(Output("bins", "value"), Output("price", "value"), Input("set", "n_clicks"), prevent_initial_call=True)
+    def set_values(_):
+        return 9, [100, 300]
+
+    dash_duo.start_server(app)
+    dash_duo.wait_for_text_to_equal("#out", "bins: 5, price: [200, 800]")
+
+    shadow(dash_duo, "#bins", "#thumb").send_keys(Keys.ARROW_RIGHT)
+    dash_duo.wait_for_text_to_equal("#out", "bins: 6, price: [200, 800]")
+    shadow(dash_duo, "#price", "#thumb-upper").send_keys(Keys.ARROW_LEFT)
+    dash_duo.wait_for_text_to_equal("#out", "bins: 6, price: [200, 790]")
+
+    dash_duo.find_element("#set").click()
+    dash_duo.wait_for_text_to_equal("#out", "bins: 9, price: [100, 300]")
+    script = "const el = document.getElementById(arguments[0]); return [el.value, el.unstable_valueUpper ?? null]"
+    until(lambda: dash_duo.driver.execute_script(script, "price") == [100, 300], timeout=4)
+    assert dash_duo.driver.execute_script(script, "bins") == [9, None]
+
+    assert dash_duo.get_logs() == []
+
+
+def test_time_picker_reports_24_hour_times(dash_duo):
+    app = Dash(__name__)
+    app.layout = html.Div(
+        [
+            dc.TimePicker(id="start", label="Start"),
+            dc.TimePicker(id="end", label="End", clock="24", value="18:45"),
+            dc.Button("Set", id="set"),
+            html.P(id="out"),
+        ]
+    )
+
+    @app.callback(Output("out", "children"), Input("start", "value"), Input("end", "value"))
+    def show(start, end):
+        return f"start: {start!r}, end: {end!r}"
+
+    @app.callback(Output("start", "value"), Input("set", "n_clicks"), prevent_initial_call=True)
+    def set_start(_):
+        return "00:10"
+
+    dash_duo.start_server(app)
+    dash_duo.wait_for_text_to_equal("#out", "start: None, end: '18:45'")
+
+    shadow(dash_duo, "#start", "input").send_keys("2:30")
+    dash_duo.wait_for_text_to_equal("#out", "start: '02:30', end: '18:45'")
+    period = dash_duo.find_element("#start cds-time-picker-select").shadow_root.find_element(By.CSS_SELECTOR, "select")
+    # Typed: Selenium's Select fires only `change`, not Carbon's event
+    period.send_keys("PM")
+    dash_duo.wait_for_text_to_equal("#out", "start: '14:30', end: '18:45'")
+
+    dash_duo.find_element("#set").click()
+    dash_duo.wait_for_text_to_equal("#out", "start: '00:10', end: '18:45'")
+    shown = "const el = document.getElementById('start'); return [el.value, el.querySelector('cds-time-picker-select').value]"
+    until(lambda: dash_duo.driver.execute_script(shown) == ["12:10", "AM"], timeout=4)
+
+    assert dash_duo.get_logs() == []
+
+
+def test_content_switcher_switches_panels(dash_duo):
+    app = Dash(__name__)
+    app.layout = html.Div(
+        [
+            dc.ContentSwitcher(
+                id="view",
+                options=[
+                    {"label": "Chart", "value": "chart"},
+                    {"label": "Table", "value": "table"},
+                    {"label": "Map", "value": "map", "disabled": True},
+                ],
+                children=[html.P("Chart panel", id="chart"), html.P("Table panel", id="table"), html.P("Map panel")],
+            ),
+            dc.Button("Back to chart", id="back"),
+            html.P(id="out"),
+        ]
+    )
+
+    @app.callback(Output("out", "children"), Input("view", "value"))
+    def show(value):
+        return f"value: {value!r}"
+
+    @app.callback(Output("view", "value"), Input("back", "n_clicks"), prevent_initial_call=True)
+    def back(_):
+        return "chart"
+
+    dash_duo.start_server(app)
+    # The first enabled option, told to Dash
+    dash_duo.wait_for_text_to_equal("#out", "value: 'chart'")
+    dash_duo.wait_for_element("#chart")
+    assert dash_duo.find_element("#chart").is_displayed()
+    assert not dash_duo.find_element("#table").is_displayed()
+
+    dash_duo.find_element("#view cds-content-switcher-item[value='table']").click()
+    dash_duo.wait_for_text_to_equal("#out", "value: 'table'")
+    until(lambda: dash_duo.find_element("#table").is_displayed(), timeout=4)
+    assert not dash_duo.find_element("#chart").is_displayed()
+
+    dash_duo.find_element("#back").click()
+    dash_duo.wait_for_text_to_equal("#out", "value: 'chart'")
+    until(lambda: dash_duo.find_element("#chart").is_displayed(), timeout=4)
+    assert not dash_duo.find_element("#table").is_displayed()
+
+    assert dash_duo.get_logs() == []
+
+
+def test_button_icon(dash_duo):
+    app = Dash(__name__)
+    app.layout = html.Div([dc.Button("Add", id="add", icon=dc.icon("add"))])
+
+    dash_duo.start_server(app)
+    dash_duo.wait_for_element("#add svg[slot='icon']")
+    # Carbon shows it in its icon slot
+    assigned = "return document.getElementById('add').shadowRoot.querySelector('slot[name=icon]').assignedElements().length"
+    until(lambda: dash_duo.driver.execute_script(assigned) == 1, timeout=4)
+
+    assert dash_duo.get_logs() == []
+
+
+def test_date_pickers_report_dates_and_follow_callbacks(dash_duo):
+    from selenium.webdriver.common.keys import Keys
+
+    app = Dash(__name__)
+    app.layout = html.Div(
+        [
+            dc.DatePicker(id="due", label="Due", min_date_allowed="2026-01-01"),
+            dc.DateRangePicker(id="period", start_date="2026-01-05", end_date="2026-01-09"),
+            dc.Button("Set", id="set"),
+            html.P(id="out"),
+        ]
+    )
+
+    @app.callback(
+        Output("out", "children"), Input("due", "date"), Input("period", "start_date"), Input("period", "end_date")
+    )
+    def show(due, start, end):
+        return f"due: {due!r}, period: {start!r} to {end!r}"
+
+    @app.callback(
+        Output("due", "date"),
+        Output("period", "start_date"),
+        Output("period", "end_date"),
+        Input("set", "n_clicks"),
+        prevent_initial_call=True,
+    )
+    def set_dates(_):
+        return "2026-06-15", "2026-07-01", "2026-07-10"
+
+    dash_duo.start_server(app)
+    dash_duo.wait_for_text_to_equal("#out", "due: None, period: '2026-01-05' to '2026-01-09'")
+    # Carbon shows the range in its two boxes
+    boxes = "return [...document.querySelectorAll('#period cds-date-picker-input')].map(i => i.shadowRoot.querySelector('input').value)"
+    until(lambda: dash_duo.driver.execute_script(boxes) == ["01/05/2026", "01/09/2026"], timeout=4)
+
+    field = shadow(dash_duo, "#due cds-date-picker-input", "input")
+    field.send_keys("03/04/2026", Keys.ENTER)
+    dash_duo.wait_for_text_to_equal("#out", "due: '2026-03-04', period: '2026-01-05' to '2026-01-09'")
+    # Carbon leaves the calendar open over the page
+    field.send_keys(Keys.ESCAPE)
+    until(lambda: not dash_duo.driver.execute_script("return document.getElementById('due').open"), timeout=4)
+
+    dash_duo.find_element("#set").click()
+    dash_duo.wait_for_text_to_equal("#out", "due: '2026-06-15', period: '2026-07-01' to '2026-07-10'")
+    until(lambda: dash_duo.driver.execute_script(boxes) == ["07/01/2026", "07/10/2026"], timeout=4)
+    assert dash_duo.driver.execute_script("return document.getElementById('due').value") == "2026-06-15"
+
+    assert dash_duo.get_logs() == []

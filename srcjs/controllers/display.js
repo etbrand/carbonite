@@ -71,3 +71,58 @@ export const operationalTag = {
             onClick();
         })
 };
+
+// cds-content-switcher: the selected option's value (each
+// cds-content-switcher-item's `value`), or null. Carbon shows the selected
+// option's panel (the element its `target` names) and hides the others.
+
+const switcherItems = el => [...el.querySelectorAll(":scope > cds-content-switcher-item")];
+
+// The panel an option shows, if it has one
+export function switcherPanel(item) {
+    const target = item.getAttribute("target");
+    return target ? document.getElementById(target) : null;
+}
+
+// Select the option with this value as Carbon does for a user's choice,
+// minus the focus change. Returns whether anything changed: nothing does for
+// an unknown value, a disabled option or the option already selected.
+export function selectSwitcherValue(el, value) {
+    const all = switcherItems(el);
+    const index = all.findIndex(item => item.getAttribute("value") === value);
+    const item = all[index];
+    if (!item || isOn(item, "disabled") || isOn(item, "selected")) {
+        return false;
+    }
+
+    el.value = value;
+    all.forEach((other, i) => {
+        const on = other === item;
+        other.selected = on;
+        other.toggleAttribute("selected", on);
+        // Carbon hides the divider right after the selected option
+        other.hideDivider = i === index + 1;
+
+        const panel = switcherPanel(other);
+        if (panel) {
+            panel.hidden = !on;
+        }
+    });
+
+    return true;
+}
+
+export const contentSwitcher = {
+    read(el) {
+        const selected = switcherItems(el).find(item => isOn(item, "selected"));
+        // Before Carbon upgrades the element, `value` is only an attribute
+        return selected?.getAttribute("value") ?? ((el.value ?? el.getAttribute("value")) || null);
+    },
+    write(el, value) {
+        const [first] = [].concat(value ?? []);
+        if (first != null) {
+            selectSwitcherValue(el, String(first));
+        }
+    },
+    subscribe: (el, onChange) => listen(el, "cds-content-switcher-selected", () => onChange())
+};

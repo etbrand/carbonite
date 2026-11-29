@@ -439,3 +439,223 @@ describe("display controllers", () => {
         expect(event.defaultPrevented).toBe(true);
     });
 });
+
+describe("picker controllers", () => {
+    it("slider reads a number, or [start, end] for a range, and writes both ends", async () => {
+        const { slider } = await import("../controllers/pickers.js");
+        const single = mount(`<cds-slider id="s" value="30"></cds-slider>`);
+        expect(slider.read(single)).toBe(30);
+        slider.write(single, 12);
+        expect(single.value).toBe(12);
+        // No value: leave it as it is
+        slider.write(single, null);
+        expect(slider.read(single)).toBe(12);
+
+        const range = mount(`<cds-slider id="r" value="200" value-upper="800"></cds-slider>`);
+        expect(slider.read(range)).toEqual([200, 800]);
+        slider.write(range, [10, 20]);
+        expect(slider.read(range)).toEqual([10, 20]);
+    });
+
+    it("slider reports cds-slider-changed as a change that can wait", async () => {
+        const { slider } = await import("../controllers/pickers.js");
+        const el = mount(`<cds-slider id="s" value="1"></cds-slider>`);
+        const onChange = vi.fn();
+        const stop = slider.subscribe(el, onChange);
+
+        fire(el, "input");
+        expect(onChange).not.toHaveBeenCalled();
+        fire(el, "cds-slider-changed");
+        expect(onChange).toHaveBeenCalledWith(true);
+
+        stop();
+        fire(el, "cds-slider-changed");
+        expect(onChange).toHaveBeenCalledTimes(1);
+    });
+
+    it("timePicker reads and writes 24-hour times, on either clock", async () => {
+        const { timePicker } = await import("../controllers/pickers.js");
+        const twelve = mount(
+            `<cds-time-picker id="t" data-clock="12" value="2:05"><cds-time-picker-select value="PM"></cds-time-picker-select></cds-time-picker>`
+        );
+        expect(timePicker.read(twelve)).toBe("14:05");
+        twelve.invalid = true;
+        timePicker.write(twelve, "00:10");
+        expect([twelve.value, twelve.querySelector("cds-time-picker-select").value]).toEqual(["12:10", "AM"]);
+        expect(twelve.invalid).toBe(false);
+
+        const twentyFour = mount(`<cds-time-picker id="u" data-clock="24" value="7:5"></cds-time-picker>`);
+        expect(timePicker.read(twentyFour)).toBeNull();
+        timePicker.write(twentyFour, "18:45");
+        expect(timePicker.read(twentyFour)).toBe("18:45");
+        timePicker.write(twentyFour, null);
+        expect(twentyFour.value).toBe("");
+    });
+
+    it("timePicker reports typing as able to wait and AM/PM at once, and flags bad times on leaving", async () => {
+        const { timePicker } = await import("../controllers/pickers.js");
+        const el = mount(
+            `<cds-time-picker id="t" data-clock="12" value="9:30"><cds-time-picker-select value="AM"></cds-time-picker-select></cds-time-picker>`
+        );
+        const onChange = vi.fn();
+        const stop = timePicker.subscribe(el, onChange);
+
+        fire(el, "change");
+        expect(onChange).toHaveBeenLastCalledWith(true);
+        fire(el.querySelector("cds-time-picker-select"), "cds-select-selected");
+        expect(onChange).toHaveBeenLastCalledWith(false);
+
+        el.value = "25:00";
+        fire(el, "focusout");
+        expect(el.invalid).toBe(true);
+        el.value = "11:00";
+        fire(el, "change");
+        expect(el.invalid).toBe(false);
+
+        stop();
+        fire(el, "change");
+        expect(onChange).toHaveBeenCalledTimes(3);
+    });
+
+    it("timePicker disables its AM/PM select with it", async () => {
+        const { timePicker } = await import("../controllers/pickers.js");
+        const el = mount(`<cds-time-picker id="t"><cds-time-picker-select></cds-time-picker-select></cds-time-picker>`);
+
+        timePicker.setDisabled(el, true);
+        expect([el.disabled, el.querySelector("cds-time-picker-select").disabled]).toEqual([true, true]);
+    });
+});
+
+describe("contentSwitcher controller", () => {
+    const make = () => {
+        document.body.innerHTML =
+            `<cds-content-switcher id="v" value="a">` +
+            `<cds-content-switcher-item value="a" target="p0" selected>A</cds-content-switcher-item>` +
+            `<cds-content-switcher-item value="b" target="p1">B</cds-content-switcher-item>` +
+            `<cds-content-switcher-item value="c" disabled>C</cds-content-switcher-item>` +
+            `</cds-content-switcher><div id="p0"></div><div id="p1" hidden></div>`;
+        return document.getElementById("v");
+    };
+
+    it("reads the selected option, and selects one by value, showing its panel", async () => {
+        const { contentSwitcher } = await import("../controllers/display.js");
+        const el = make();
+        expect(contentSwitcher.read(el)).toBe("a");
+
+        contentSwitcher.write(el, ["b"]);
+        expect(contentSwitcher.read(el)).toBe("b");
+        expect(el.value).toBe("b");
+        expect(el.querySelector('[value="c"]').hideDivider).toBe(true);
+        expect([document.getElementById("p0").hidden, document.getElementById("p1").hidden]).toEqual([true, false]);
+
+        // Not a disabled or unknown option, nor null
+        contentSwitcher.write(el, "c");
+        contentSwitcher.write(el, "zzz");
+        contentSwitcher.write(el, null);
+        expect(contentSwitcher.read(el)).toBe("b");
+    });
+
+    it("reports cds-content-switcher-selected", async () => {
+        const { contentSwitcher } = await import("../controllers/display.js");
+        const el = make();
+        const onChange = vi.fn();
+        const stop = contentSwitcher.subscribe(el, onChange);
+
+        fire(el, "cds-content-switcher-beingselected");
+        fire(el, "cds-content-switcher-selected");
+        stop();
+        fire(el, "cds-content-switcher-selected");
+        expect(onChange).toHaveBeenCalledTimes(1);
+    });
+});
+
+describe("sliderOnRelease controller", () => {
+    it("skips the events during a drag, reporting the rest", async () => {
+        const { sliderOnRelease } = await import("../controllers/pickers.js");
+        const el = mount(`<cds-slider id="s" value="1"></cds-slider>`);
+        const onChange = vi.fn();
+        sliderOnRelease.subscribe(el, onChange);
+
+        fire(el, "cds-slider-changed", { value: 2, intermediate: true });
+        expect(onChange).not.toHaveBeenCalled();
+        // The end of a drag, a key press, and the number box (whose
+        // `intermediate` is the text typed)
+        fire(el, "cds-slider-changed", { value: 3 });
+        fire(el, "cds-slider-changed", { value: 4, intermediate: false });
+        fire(el, "cds-slider-changed", { value: 5, intermediate: "5" });
+        expect(onChange).toHaveBeenCalledTimes(3);
+    });
+});
+
+describe("datePicker controller", () => {
+    const single = (value = "") =>
+        mount(`<cds-date-picker id="d"${value ? ` value="${value}"` : ""}><cds-date-picker-input kind="single"></cds-date-picker-input></cds-date-picker>`);
+    const range = (value = "") =>
+        mount(
+            `<cds-date-picker id="r"${value ? ` value="${value}"` : ""}>` +
+                `<cds-date-picker-input kind="from"></cds-date-picker-input><cds-date-picker-input kind="to"></cds-date-picker-input></cds-date-picker>`
+        );
+
+    it("reads one date or null, and [start, end] for a range", async () => {
+        const { datePicker } = await import("../controllers/pickers.js");
+
+        expect(datePicker.read(single("2026-12-01"))).toBe("2026-12-01");
+        expect(datePicker.read(single())).toBeNull();
+        expect(datePicker.read(range("2026-01-01/2026-03-31"))).toEqual(["2026-01-01", "2026-03-31"]);
+        expect(datePicker.read(range("2026-01-01"))).toEqual(["2026-01-01", null]);
+        expect(datePicker.read(range())).toEqual([null, null]);
+    });
+
+    it("writes dates, [start, end], or Carbon's start/end, and clears with null or ''", async () => {
+        const { datePicker } = await import("../controllers/pickers.js");
+        const one = single("2026-01-01");
+
+        datePicker.write(one, "2026-02-03T00:00:00");
+        expect(one.value).toBe("2026-02-03");
+        datePicker.write(one, null);
+        expect(one.value).toBe("");
+
+        const both = range();
+        datePicker.write(both, ["2026-01-01", "2026-01-31"]);
+        expect(both.value).toBe("2026-01-01/2026-01-31");
+        datePicker.write(both, "2026-02-01/2026-02-28");
+        expect(both.value).toBe("2026-02-01/2026-02-28");
+        datePicker.write(both, ["2026-03-01", null]);
+        expect(both.value).toBe("2026-03-01");
+        // No start: nothing Carbon can show
+        datePicker.write(both, [null, "2026-03-05"]);
+        expect(both.value).toBe("");
+        datePicker.write(both, "");
+        expect(both.value).toBe("");
+    });
+
+    it("ignores a range that ends before it starts, and dates that aren't ISO", async () => {
+        const { datePicker } = await import("../controllers/pickers.js");
+        const both = range("2026-01-01/2026-01-31");
+
+        datePicker.write(both, ["2026-05-01", "2026-04-01"]);
+        expect(both.value ?? both.getAttribute("value")).toBe("2026-01-01/2026-01-31");
+
+        const one = single();
+        datePicker.write(one, "01/02/2026");
+        expect(one.value).toBe("");
+    });
+
+    it("reports changes, waiting for both ends of a range", async () => {
+        const { datePicker } = await import("../controllers/pickers.js");
+        const el = range();
+        const onChange = vi.fn();
+        const stop = datePicker.subscribe(el, onChange);
+
+        fire(el, "change");
+        fire(el, "cds-date-picker-changed", { selectedDates: [new Date()] });
+        expect(onChange).not.toHaveBeenCalled();
+        fire(el, "cds-date-picker-changed", { selectedDates: [new Date(), new Date()] });
+        fire(el, "cds-date-picker-changed", { selectedDates: [] });
+        expect(onChange).toHaveBeenCalledTimes(2);
+
+        stop();
+        fire(el, "cds-date-picker-changed", { selectedDates: [] });
+        expect(onChange).toHaveBeenCalledTimes(2);
+    });
+});

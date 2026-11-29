@@ -40,8 +40,14 @@ Both inputs apps have the same inputs, ids and behaviour, which the scenarios
   "<Name> panel"), tags `sel_tag` (selectable, "Pinned"), `dis_tag`
   (dismissible, "Filter") and `op_tag` (operational, "Open"), an expandable
   tile `tile` ("Tile summary", expanding to "Tile details"), and an accordion
-  item `acc_item` ("Details", opening to "Accordion body"). The select, dropdown, combo box and
-  multi-select have the placeholder "Choose".
+  item `acc_item` ("Details", opening to "Accordion body"). Then sliders
+  `slider` ("Slider", 0 to 10, starting at 5) and `range` ("Range", a range
+  slider from 0 to 100, starting at 20 to 80), a 12-hour time picker `time`
+  ("Time", empty), and a content switcher `switcher` (Chart `"chart"`,
+  Table `"table"`, and Map `"map"`, disabled; each panel a `<p>` reading
+  "<Name> panel"), a date picker `date` ("Date") and a date range picker
+  `dates` (both empty). The select, dropdown, combo box and multi-select
+  have the placeholder "Choose".
 - Choices, for every choice input: Alpha (`"a"`), Beta (`"b"`) and
   "Gamma, Delta" (`"c,d"`: a comma in both label and value).
 - `#values` shows the inputs' values as JSON, with "nothing chosen" written
@@ -50,12 +56,16 @@ Both inputs apps have the same inputs, ids and behaviour, which the scenarios
   an empty select.) `tabs` is the selected tab's value; `sel_tag` and
   `dis_tag` are booleans (selected; dismissed); `op_tag` and `clicks` are
   the operational tag's and update button's click counts; `tile` and
-  `acc_item` are booleans (expanded; open).
+  `acc_item` are booleans (expanded; open); `slider` is a number and
+  `range` `[start, end]`; `time` is a 24-hour `"HH:MM"` string or `null`;
+  `switcher` is the selected option's value; `date` is a `"YYYY-MM-DD"` or
+  `null`, and `dates` `[start, end]`, each a `"YYYY-MM-DD"` or `null`.
 - Clicking `update` sets: text "Set", number 6, toggle on, select `"c,d"`,
   dropdown `"b"`, combo `"b"`, multi `["a", "c,d"]` with a fourth choice,
   Epsilon (`"e"`), checks `["b"]`, radio `"e"` with Epsilon added, tabs
-  `"data"`, `sel_tag` selected, the tile expanded and the accordion item
-  open.
+  `"data"`, `sel_tag` selected, the tile expanded, the accordion item
+  open, slider 8, range `[10, 30]`, time `"14:05"`, switcher `"table"`, date `"2026-06-15"` and dates
+  `["2026-07-01", "2026-07-10"]`.
 
 ## The pages apps' contract
 

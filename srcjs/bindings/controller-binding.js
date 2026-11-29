@@ -3,9 +3,12 @@
 // every framework. The binding only adapts it to Shiny:
 //
 // - getValue: the controller's read(), with `emptyValue` for no choice
-// - subscribe: the controller's subscribe()
-// - receiveMessage (update_carbon_*()): new choices (`render`), then the
-//   value (`write`), then any other keys as Carbon properties
+// - subscribe: the controller's subscribe(). A controller reports changes
+//   that come in bursts (dragging, typing) with onChange(true); with a
+//   `ratePolicy`, Shiny applies it to those.
+// - receiveMessage (update_carbon_*()): new choices (`render`), then any
+//   other keys as Carbon properties (limits before the value, so a new value
+//   outside the old ones isn't clamped), then the value (`write`)
 import { updateCarbonAttributes } from "./utils.js";
 
 /**
@@ -16,8 +19,17 @@ import { updateCarbonAttributes } from "./utils.js";
  *   toggle's is "toggled").
  * @param options.emptyValue What Shiny sees when nothing is chosen (the
  *   controller reads null): "" for the single-choice inputs, as before.
+ * @param options.ratePolicy Shiny's rate policy for the changes the
+ *   controller says can wait, e.g. { policy: "debounce", delay: 250 }.
+ * @param options.type The value's Shiny type, e.g. "shiny.date" (R gets
+ *   Dates).
  */
-export function registerControllerBinding(name, selector, controller, { valueKey = "value", emptyValue = null } = {}) {
+export function registerControllerBinding(
+    name,
+    selector,
+    controller,
+    { valueKey = "value", emptyValue = null, ratePolicy = null, type = null } = {}
+) {
     const binding = new Shiny.InputBinding();
 
     $.extend(binding, {
@@ -37,7 +49,9 @@ export function registerControllerBinding(name, selector, controller, { valueKey
         subscribe(el, callback) {
             el._carboniteUnsubscribe?.();
             el._carboniteCallback = () => callback(false);
-            el._carboniteUnsubscribe = controller.subscribe(el, el._carboniteCallback);
+            el._carboniteUnsubscribe = controller.subscribe(el, canWait =>
+                callback(Boolean(ratePolicy && canWait === true))
+            );
         },
 
         unsubscribe(el) {
@@ -48,23 +62,39 @@ export function registerControllerBinding(name, selector, controller, { valueKey
 
         receiveMessage(el, data) {
             const { [valueKey]: value, choices, ...attributes } = data;
+            // Keep the current choice if it's still an option, unless the
+            // message sets one
+            const current = choices !== undefined && controller.render ? controller.read(el) : undefined;
 
-            if (choices !== undefined && controller.render) {
-                // Keep the current choice if it's still an option, unless
-                // the message sets one
-                const current = controller.read(el);
+            if (current !== undefined) {
                 controller.render(el, choices);
-                controller.write(el, value !== undefined ? value : current);
-                controller.refresh?.(el);
-            } else if (value !== undefined) {
-                controller.write(el, value);
             }
 
             updateCarbonAttributes(el, attributes);
+            if ("disabled" in attributes) {
+                controller.setDisabled?.(el, Boolean(attributes.disabled));
+            }
+
+            if (value !== undefined) {
+                controller.write(el, value);
+            } else if (current !== undefined) {
+                controller.write(el, current);
+            }
+            if (current !== undefined) {
+                controller.refresh?.(el);
+            }
+
             // Tell Shiny the value may have changed (it sends only changes)
             el._carboniteCallback?.();
         }
     });
+
+    if (ratePolicy) {
+        binding.getRatePolicy = () => ratePolicy;
+    }
+    if (type) {
+        binding.getType = () => type;
+    }
 
     Shiny.inputBindings.register(binding, name);
     return binding;
