@@ -1,11 +1,11 @@
-# The shared browser tests (e2e/): the same scenarios against the R Shiny and
-# Dash apps
+# The shared browser tests (e2e/): the same scenarios against the R Shiny,
+# Dash and Shiny for Python apps
 on:
   push:
     branches: [main, master]
-    paths: ["e2e/**", "srcjs/**", "r-shiny/**", "py-dash/**", ".github/workflows/e2e.yaml"]
+    paths: ["e2e/**", "srcjs/**", "r-shiny/**", "py-dash/**", "py-shiny/**", ".github/workflows/e2e.yaml"]
   pull_request:
-    paths: ["e2e/**", "srcjs/**", "r-shiny/**", "py-dash/**", ".github/workflows/e2e.yaml"]
+    paths: ["e2e/**", "srcjs/**", "r-shiny/**", "py-dash/**", "py-shiny/**", ".github/workflows/e2e.yaml"]
 
 name: e2e.yaml
 
@@ -51,6 +51,11 @@ jobs:
           npm ci
           uv sync
           npm run build
+
+      # Its bundle is copied in by the Shiny bundle's build, above
+      - name: Install the Shiny for Python package
+        working-directory: py-shiny
+        run: uv sync
 
       - name: Install Playwright and Chrome
         working-directory: e2e

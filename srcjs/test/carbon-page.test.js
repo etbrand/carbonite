@@ -26,6 +26,15 @@ const highlighted = () =>
     [...document.querySelectorAll("cds-side-nav-link")].filter(link => link.active).map(link => link.dataset.route);
 
 describe("carbon_page routing", () => {
+    it("waits for the session, not just the connection", () => {
+        mountApp({ defaultRoute: "a", panels: ["a", "b"] });
+        globalThis.Shiny.setInputValue = vi.fn();
+
+        jQuery(document).trigger("shiny:connected");
+
+        expect(globalThis.Shiny.setInputValue).not.toHaveBeenCalled();
+    });
+
     it("does nothing on pages that aren't a carbon_page()", () => {
         document.body.innerHTML = `<div class="carbon-panel" id="a"></div>`;
         globalThis.Shiny.setInputValue = vi.fn();
@@ -138,13 +147,14 @@ describe("carbon_page nav highlighting", () => {
 });
 
 describe("carbon_page initial route", () => {
-    it("reports the starting route once Shiny connects", () => {
+    it("reports the starting route once the Shiny session has started", () => {
         mountApp({ defaultRoute: "a", panels: ["a", "b"] });
         history.replaceState(null, "", "#b");
         globalThis.Shiny.setInputValue = vi.fn();
 
-        // Shiny triggers this with jQuery, not as a native DOM event
-        jQuery(document).trigger("shiny:connected");
+        // Shiny triggers this with jQuery, not as a native DOM event; not
+        // "shiny:connected", which comes before the session's "init"
+        jQuery(document).trigger("shiny:sessioninitialized");
 
         expect(globalThis.Shiny.setInputValue).toHaveBeenCalledWith("carbon_page", "b", { priority: "event" });
     });
@@ -153,7 +163,7 @@ describe("carbon_page initial route", () => {
         mountApp({ defaultRoute: "a", panels: ["a", "b"] });
         globalThis.Shiny.setInputValue = vi.fn();
 
-        jQuery(document).trigger("shiny:connected");
+        jQuery(document).trigger("shiny:sessioninitialized");
 
         expect(globalThis.Shiny.setInputValue).toHaveBeenCalledWith("carbon_page", "a", { priority: "event" });
     });
@@ -162,7 +172,7 @@ describe("carbon_page initial route", () => {
         document.body.innerHTML = "";
         globalThis.Shiny.setInputValue = vi.fn();
 
-        jQuery(document).trigger("shiny:connected");
+        jQuery(document).trigger("shiny:sessioninitialized");
 
         expect(globalThis.Shiny.setInputValue).not.toHaveBeenCalled();
     });

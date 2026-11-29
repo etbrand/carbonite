@@ -1,7 +1,7 @@
 import { defineConfig } from "vite";
-import { copyPlexFonts } from "./vite-plugins.js";
+import { copyPlexFonts, copyToPyShiny } from "./vite-plugins.js";
 export default defineConfig({
-    plugins: [copyPlexFonts()],
+    plugins: [copyPlexFonts(), copyToPyShiny()],
     test: {
         environment: "happy-dom",
         include: ["test/**/*.test.js"],

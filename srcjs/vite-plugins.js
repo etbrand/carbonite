@@ -1,6 +1,6 @@
 // Vite plugins shared by the Shiny bundle (vite.config.js) and the Dash
 // bundle (py-dash/vite.config.js).
-import { copyFileSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
+import { copyFileSync, cpSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { basename, join } from "node:path";
 import { fileURLToPath } from "node:url";
 
@@ -46,6 +46,23 @@ export function copyPlexFonts() {
             for (const [name, path] of flatNames) {
                 copyFileSync(plexDir + path, join(options.dir, "fonts", name));
             }
+        }
+    };
+}
+
+// The Shiny bundle serves both Shiny packages: after each build, copy it (with
+// its fonts) and R's carbon-page.css into the Python package, which can only
+// ship files inside py-shiny/
+export function copyToPyShiny() {
+    const root = fileURLToPath(new URL("..", import.meta.url));
+    const target = join(root, "py-shiny", "shiny_carbonite", "www");
+
+    return {
+        name: "copy-to-py-shiny",
+        closeBundle() {
+            const carbon = join(root, "r-shiny", "inst", "www", "carbon");
+            cpSync(carbon, join(target, "carbon"), { recursive: true });
+            copyFileSync(join(root, "r-shiny", "inst", "www", "carbon-page.css"), join(target, "carbon-page.css"));
         }
     };
 }

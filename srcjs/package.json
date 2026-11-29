@@ -4,7 +4,7 @@
   "description": "",
   "main": "index.js",
   "scripts": {
-    "build": "vite build",
+    "build": "vite build && node scripts/icons.mjs ../py-shiny/shiny_carbonite/icons.json.gz",
     "watch": "vite build --watch",
     "test": "node scripts/vitest.mjs run",
     "test:watch": "node scripts/vitest.mjs"

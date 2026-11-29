@@ -1,0 +1,45 @@
+# Build and test the Shiny for Python package (py-shiny/)
+on:
+  push:
+    branches: [main, master]
+    paths: ["py-shiny/**", "srcjs/**", ".github/workflows/py-shiny.yaml"]
+  pull_request:
+    paths: ["py-shiny/**", "srcjs/**", ".github/workflows/py-shiny.yaml"]
+
+name: py-shiny.yaml
+
+permissions: read-all
+
+jobs:
+  py-shiny:
+    runs-on: ubuntu-latest
+
+    defaults:
+      run:
+        working-directory: py-shiny
+
+    steps:
+      - uses: actions/checkout@v6
+
+      - uses: actions/setup-node@v6
+        with:
+          node-version: lts/*
+
+      - uses: astral-sh/setup-uv@v7
+
+      # The bundle, fonts and icon data come from the shared srcjs/ build,
+      # which copies them into py-shiny/shiny_carbonite/
+      - name: Build the shared bundle
+        working-directory: srcjs
+        run: |
+          npm ci
+          npm run build
+
+      - name: Install Python and the dev tools
+        run: uv sync
+
+      - name: Tests (markup, parity with the R package's, update messages)
+        run: uv run pytest
+
+      - name: Build the sdist and wheel
+        run: uv build

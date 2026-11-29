@@ -6,7 +6,8 @@
   "scripts": {
     "test": "playwright test",
     "test:r": "playwright test --project=r-shiny",
-    "test:dash": "playwright test --project=py-dash"
+    "test:dash": "playwright test --project=py-dash",
+    "test:py-shiny": "playwright test --project=py-shiny"
   },
   "devDependencies": {
     "@playwright/test": "1.65.1"

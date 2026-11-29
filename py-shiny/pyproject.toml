@@ -1,0 +1,44 @@
+[build-system]
+requires = ["hatchling>=1.27"]
+build-backend = "hatchling.build"
+
+[project]
+name = "shiny-carbonite"
+dynamic = ["version"]
+description = "IBM's Carbon Design System for Shiny for Python"
+readme = "README.md"
+requires-python = ">=3.10"
+# shiny-carbonite's own code is MIT; the wheel also bundles Carbon
+# (Apache-2.0), Lit (BSD-3-Clause), flatpickr, Floating UI and lodash (MIT),
+# and IBM Plex (OFL-1.1). See NOTICE.
+license = "MIT AND Apache-2.0 AND BSD-3-Clause AND OFL-1.1"
+license-files = ["LICENSE", "NOTICE", "LICENSES/*.txt"]
+authors = [{ name = "Evan Brand" }]
+dependencies = ["shiny>=1.0", "htmltools>=0.6"]
+classifiers = [
+    "Programming Language :: Python :: 3",
+]
+
+[project.urls]
+Source = "https://github.com/etbrand/carbonite"
+
+[dependency-groups]
+dev = ["pytest>=8"]
+
+[tool.hatch.version]
+path = "shiny_carbonite/_version.py"
+
+# Built by `npm run build` in ../srcjs, and so not in git. Listed for both the
+# sdist and the wheel: uv builds the wheel from the sdist, which can't rebuild
+# them (the shared ../srcjs/ isn't in it).
+[tool.hatch.build]
+artifacts = ["shiny_carbonite/www/", "shiny_carbonite/icons.json.gz"]
+
+[tool.hatch.build.targets.wheel]
+packages = ["shiny_carbonite"]
+
+[tool.hatch.build.targets.sdist]
+include = ["shiny_carbonite/", "tests/", "app.py", "uv.lock", "README.md"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]

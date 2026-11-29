@@ -1,5 +1,10 @@
-// Build the Carbon icon data that dash_carbonite.icon() reads, as
-// dash_carbonite/icons.json.gz. Part of `npm run build`.
+// Build the Carbon icon data that the Python packages' icon functions read
+// (dash_carbonite.icon(), shiny_carbonite.carbon_icon()), as icons.json.gz at
+// the path given:
+//
+//   node scripts/icons.mjs <output path>
+//
+// Part of `npm run build` here (for py-shiny) and in py-dash.
 //
 // The same data as the R package's (r-shiny/data-raw/icons.R): for each icon
 // in @carbon/icons' metadata.json, its SVG artwork at 16, 20, 24 and 32px,
@@ -7,13 +12,17 @@
 // one artwork at every size), plus the names and aliases searched by
 // icon_names() and used for suggestions.
 //
-// @carbon/icons is a dev dependency of srcjs/, so run `npm install` there
-// first.
+// @carbon/icons is a dev dependency of srcjs/.
 import { readFileSync, writeFileSync } from "node:fs";
 import { gzipSync } from "node:zlib";
 
-const ICONS = new URL("../../srcjs/node_modules/@carbon/icons/", import.meta.url);
-const OUT = new URL("../dash_carbonite/icons.json.gz", import.meta.url);
+import { resolve } from "node:path";
+
+const ICONS = new URL("../node_modules/@carbon/icons/", import.meta.url);
+if (!process.argv[2]) {
+    throw new Error("Usage: node scripts/icons.mjs <output path>");
+}
+const OUT = resolve(process.argv[2]);
 const SIZES = [16, 20, 24, 32];
 
 const metadata = JSON.parse(readFileSync(new URL("metadata.json", ICONS), "utf8"));

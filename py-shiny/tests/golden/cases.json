@@ -1,0 +1,15 @@
+[
+  {"name": "text_input", "r": "carbon_text_input", "py": "carbon_text_input",
+   "args": {"inputId": "name", "label": "Name", "value": "Ada", "size": "sm", "placeholder": "First name", "helper_text": "As written"}},
+  {"name": "text_input_minimal", "r": "carbon_text_input", "py": "carbon_text_input", "args": {"inputId": "name"}},
+  {"name": "button", "r": "carbon_button", "py": "carbon_button",
+   "args": {"inputId": "go", "label": "Go", "icon": "add", "kind": "secondary", "size": "lg"}},
+  {"name": "button_icon_tag", "r": "carbon_button", "py": "carbon_button",
+   "args": {"inputId": "go", "label": "Go", "icon": {"carbon_icon": "add"}}},
+  {"name": "nav_item", "r": "carbon_nav_item", "py": "carbon_nav_item", "args": {"route": "home", "label": "Home", "icon": "home"}},
+  {"name": "nav_item_plain", "r": "carbon_nav_item", "py": "carbon_nav_item", "args": {"route": "about", "label": "About"}},
+  {"name": "panel", "r": "carbon_panel", "py": "carbon_panel", "args": {"id": "home"}},
+  {"name": "header", "r": "carbon_header", "py": "carbon_header", "args": {"title": "App", "logo": "earth--filled"}},
+  {"name": "header_plain", "r": "carbon_header", "py": "carbon_header", "args": {"title": "App", "menu_button": false}},
+  {"name": "icon", "r": "carbon_icon", "py": "carbon_icon", "args": {"name": "chart--bar", "size": 24, "title": "Chart"}}
+]

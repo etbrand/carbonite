@@ -54,13 +54,16 @@ export function navigate(route) {
 
 // The first navigate() runs on DOMContentLoaded, before Shiny has connected
 // (Shiny.setInputValue doesn't exist yet), so the server never heard the
-// starting route. Report it again once connected. Shiny triggers this with
-// jQuery, which addEventListener() listeners don't receive.
-export function handleShinyConnected() {
+// starting route. Report it again once the session has started: not on
+// "shiny:connected", which fires before Shiny sends the server its "init"
+// message. R's server takes an input sent then, but Shiny for Python's
+// rejects it and ends the session. Shiny triggers this with jQuery, which
+// addEventListener() listeners don't receive.
+export function handleSessionInitialized() {
     if (app()) reportRoute(getCurrentRoute());
 }
 
-window.jQuery?.(document).on("shiny:connected", handleShinyConnected);
+window.jQuery?.(document).on("shiny:sessioninitialized", handleSessionInitialized);
 
 // Each panel's id is its route, so the browser treats "#route" as an anchor
 // and scrolls the panel to the top of the viewport, hiding the start of the
