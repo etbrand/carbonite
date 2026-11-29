@@ -76,6 +76,14 @@ from ._icons import carbon_icon, carbon_icon_names
 from ._inputs import carbon_button, carbon_text_input, update_carbon_button, update_carbon_text_input
 from ._layout import carbon_column, carbon_grid, carbon_structured_list, update_carbon_structured_list
 from ._page import carbon_header, carbon_nav_item, carbon_page, carbon_panel, carbon_sidebar
+from ._table import (
+    carbon_table,
+    carbon_table_column,
+    carbon_table_output,
+    carbon_table_toolbar,
+    render_carbon_table,
+    update_carbon_table_selection,
+)
 from ._pickers import (
     carbon_date_picker,
     carbon_date_range_picker,
@@ -88,6 +96,7 @@ from ._pickers import (
 from ._version import __version__
 
 __all__ = [
+    "render_carbon_table",
     "__version__",
     "carbon_accordion",
     "carbon_accordion_item",
@@ -135,6 +144,10 @@ __all__ = [
     "carbon_submenu",
     "carbon_switch",
     "carbon_tab",
+    "carbon_table",
+    "carbon_table_column",
+    "carbon_table_output",
+    "carbon_table_toolbar",
     "carbon_tabs",
     "carbon_tag",
     "carbon_text_input",
@@ -165,6 +178,7 @@ __all__ = [
     "update_carbon_select",
     "update_carbon_slider",
     "update_carbon_structured_list",
+    "update_carbon_table_selection",
     "update_carbon_tabs",
     "update_carbon_tag",
     "update_carbon_text_input",

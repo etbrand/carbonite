@@ -1602,5 +1602,397 @@
    "inputId": "people",
    "selected": null
   }
+ },
+ {
+  "name": "table",
+  "r": "carbon_table",
+  "args": {
+   "data": {
+    "data_frame": {
+     "name": [
+      "Ann",
+      "Bob",
+      "Cy"
+     ],
+     "age": [
+      34,
+      9.5,
+      110
+     ],
+     "team": [
+      "Red",
+      "Blue",
+      "Red"
+     ]
+    }
+   }
+  }
+ },
+ {
+  "name": "table_full",
+  "r": "carbon_table",
+  "args": {
+   "data": {
+    "data_frame": {
+     "name": [
+      "Ann",
+      "Bob",
+      "Cy"
+     ],
+     "age": [
+      34,
+      9.5,
+      110
+     ],
+     "team": [
+      "Red",
+      "Blue",
+      "Red"
+     ]
+    }
+   },
+   "columns": {
+    "list": {
+     "name": "Name",
+     "age": {
+      "call": "carbon_table_column",
+      "args": {
+       "label": "Age",
+       "sortable": false
+      }
+     },
+     "team": {
+      "call": "carbon_table_column",
+      "args": {
+       "label": "Team",
+       "action": true
+      }
+     }
+    }
+   },
+   "size": "sm",
+   "sortable": true,
+   "selection": "multiple",
+   "selected": [
+    "Ann",
+    "Cy"
+   ],
+   "row_key": "name",
+   "title": "People",
+   "description": "Everyone",
+   "toolbar": {
+    "call": "carbon_table_toolbar",
+    "args": {
+     "...": [
+      {
+       "call": "carbon_button",
+       "args": {
+        "inputId": "delete",
+        "label": "Delete"
+       }
+      }
+     ],
+     "search_placeholder": "Find",
+     "batch_actions": [
+      {
+       "call": "carbon_button",
+       "args": {
+        "inputId": "delete",
+        "label": "Delete"
+       }
+      }
+     ]
+    }
+   },
+   "page_size": 2,
+   "page_sizes": [
+    2,
+    5
+   ],
+   "row_details": [
+    "Ann's notes",
+    null,
+    "Cy's notes"
+   ],
+   "expand_all": true,
+   "id": "people"
+  },
+  "py_args": {
+   "data": {
+    "data_frame": {
+     "name": [
+      "Ann",
+      "Bob",
+      "Cy"
+     ],
+     "age": [
+      34,
+      9.5,
+      110
+     ],
+     "team": [
+      "Red",
+      "Blue",
+      "Red"
+     ]
+    }
+   },
+   "columns": {
+    "name": "Name",
+    "age": {
+     "call": "carbon_table_column",
+     "args": {
+      "label": "Age",
+      "sortable": false
+     }
+    },
+    "team": {
+     "call": "carbon_table_column",
+     "args": {
+      "label": "Team",
+      "action": true
+     }
+    }
+   },
+   "size": "sm",
+   "sortable": true,
+   "selection": "multiple",
+   "selected": [
+    "Ann",
+    "Cy"
+   ],
+   "row_key": "name",
+   "title": "People",
+   "description": "Everyone",
+   "toolbar": {
+    "call": "carbon_table_toolbar",
+    "args": {
+     "...": [
+      {
+       "call": "carbon_button",
+       "args": {
+        "inputId": "delete",
+        "label": "Delete"
+       }
+      }
+     ],
+     "search_placeholder": "Find",
+     "batch_actions": [
+      {
+       "call": "carbon_button",
+       "args": {
+        "inputId": "delete",
+        "label": "Delete"
+       }
+      }
+     ]
+    }
+   },
+   "page_size": 2,
+   "page_sizes": [
+    2,
+    5
+   ],
+   "row_details": [
+    "Ann's notes",
+    null,
+    "Cy's notes"
+   ],
+   "expand_all": true,
+   "id": "people"
+  }
+ },
+ {
+  "name": "table_single",
+  "r": "carbon_table",
+  "args": {
+   "data": {
+    "data_frame": {
+     "name": [
+      "Ann",
+      "Bob",
+      "Cy"
+     ],
+     "age": [
+      34,
+      9.5,
+      110
+     ],
+     "team": [
+      "Red",
+      "Blue",
+      "Red"
+     ]
+    }
+   },
+   "selection": "single",
+   "selected": 2,
+   "size": "xl",
+   "toolbar": {
+    "call": "carbon_table_toolbar",
+    "args": {
+     "...": [],
+     "search": false
+    }
+   }
+  }
+ },
+ {
+  "name": "table_icon_action",
+  "r": "carbon_table",
+  "args": {
+   "data": {
+    "data_frame": {
+     "name": [
+      "Ann",
+      "Bob",
+      "Cy"
+     ],
+     "age": [
+      34,
+      9.5,
+      110
+     ],
+     "team": [
+      "Red",
+      "Blue",
+      "Red"
+     ]
+    }
+   },
+   "columns": {
+    "list": {
+     "team": {
+      "call": "carbon_table_column",
+      "args": {
+       "action_icon": "launch",
+       "action_label": "Open team"
+      }
+     }
+    }
+   }
+  },
+  "py_args": {
+   "data": {
+    "data_frame": {
+     "name": [
+      "Ann",
+      "Bob",
+      "Cy"
+     ],
+     "age": [
+      34,
+      9.5,
+      110
+     ],
+     "team": [
+      "Red",
+      "Blue",
+      "Red"
+     ]
+    }
+   },
+   "columns": {
+    "team": {
+     "call": "carbon_table_column",
+     "args": {
+      "action_icon": "launch",
+      "action_label": "Open team"
+     }
+    }
+   }
+  }
+ },
+ {
+  "name": "table_output",
+  "r": "carbon_table_output",
+  "args": {
+   "outputId": "people",
+   "initial_columns": [
+    "Name",
+    "Age"
+   ],
+   "initial_rows": 2,
+   "size": "lg"
+  }
+ },
+ {
+  "name": "table_output_default",
+  "r": "carbon_table_output",
+  "args": {
+   "outputId": "people"
+  }
+ },
+ {
+  "name": "update_table_selection",
+  "r": "update_carbon_table_selection",
+  "update": true,
+  "args": {
+   "id": "people",
+   "selected": [
+    "Ann",
+    "Cy"
+   ]
+  }
+ },
+ {
+  "name": "table_missing",
+  "r": "carbon_table",
+  "args": {
+   "data": {
+    "data_frame": {
+     "name": [
+      "Ann",
+      null
+     ],
+     "age": [
+      null,
+      9
+     ],
+     "team": [
+      "Red",
+      null
+     ]
+    }
+   },
+   "sortable": true,
+   "columns": {
+    "list": {
+     "team": {
+      "call": "carbon_table_column",
+      "args": {
+       "action_icon": "launch"
+      }
+     }
+    }
+   }
+  },
+  "py_args": {
+   "data": {
+    "data_frame": {
+     "name": [
+      "Ann",
+      null
+     ],
+     "age": [
+      null,
+      9
+     ],
+     "team": [
+      "Red",
+      null
+     ]
+    }
+   },
+   "sortable": true,
+   "columns": {
+    "team": {
+     "call": "carbon_table_column",
+     "args": {
+      "action_icon": "launch"
+     }
+    }
+   }
+  }
  }
 ]

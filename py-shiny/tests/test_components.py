@@ -155,3 +155,81 @@ def test_update_carbon_progress_bar_makes_a_bar_indeterminate_with_nan():
     with session_context(session):
         sc.update_carbon_progress_bar("bar", value=math.nan)
     assert session.messages == [("custom", {"custom": {"carbonite-progress-bar": {"id": "bar", "value": None}}})]
+
+
+def test_table_cells_formatters_and_sort_values():
+    import datetime
+
+    table = html(
+        sc.carbon_table(
+            [
+                {"name": "Ann", "price": 1234.5, "joined": datetime.date(2026, 1, 2), "note": None},
+                {"name": "Bob", "price": float("nan"), "joined": datetime.date(1970, 1, 3), "note": "x"},
+            ],
+            columns={"price": sc.carbon_table_column("Price", formatter=lambda x: f"${x:,.2f}" if x == x else "")},
+            sortable=True,
+        )
+    )
+    # The formatter shows each value; the column still sorts by value
+    assert "$1,234.50" in table and 'data-sort-value="1234.5"' in table
+    # Dates sort by days since 1970, as in R
+    assert 'data-sort-value="20455"' in table and 'data-sort-value="2"' in table
+    assert table.count('data-sort-type="numeric"') == 2
+    # Missing values are empty cells
+    assert "<cds-table-cell></cds-table-cell>" in table
+
+
+def test_table_row_details_from_a_function_of_the_row_and_its_number():
+    rows = [{"name": "Ann"}, {"name": "Bob"}]
+    one = html(sc.carbon_table(rows, row_details=lambda row: f"About {row['name']}" if row["name"] == "Ann" else None))
+    assert "About Ann" in one and one.count("data-empty") == 1
+
+    two = html(sc.carbon_table(rows, row_details=lambda row, i: f"Row {i}"))
+    assert "Row 1" in two and "Row 2" in two
+
+    with pytest.raises(ValueError, match="one element per row"):
+        sc.carbon_table(rows, row_details=["only one"])
+    with pytest.raises(ValueError, match="`expand_all` needs `row_details`"):
+        sc.carbon_table(rows, expand_all=True)
+    with pytest.raises(ValueError, match="Batch actions"):
+        sc.carbon_table(rows, toolbar=sc.carbon_table_toolbar(batch_actions=sc.carbon_button("x", "X")))
+
+
+def test_lazy_details_are_built_when_requested_and_sent_back():
+    import asyncio
+
+    from shiny_carbonite._table import _send_lazy_details
+
+    rows = [{"name": "Ann"}, {"name": "Bob"}]
+    table = sc.carbon_table(rows, row_details=lambda row: None if row["name"] == "Bob" else f"About {row['name']}", lazy_details=True)
+    lazy = table._carbonite_lazy
+    rendered = html(table)
+    assert f'data-lazy-details="{lazy.token}"' in rendered and rendered.count("carbonite-details-loading") == 2
+
+    class Session:
+        def __init__(self):
+            self.sent = []
+
+        def _process_ui(self, ui):
+            return {"html": TagList(ui).render()["html"], "deps": []}
+
+        async def send_custom_message(self, type, message):
+            self.sent.append((type, message))
+
+    session = Session()
+    asyncio.run(_send_lazy_details(session, "people", lazy, {"token": lazy.token, "rows": [1, 2, 2, 9, "x"]}))
+    asyncio.run(_send_lazy_details(session, "people", lazy, {"token": "lazy-old", "rows": [1]}))
+
+    assert len(session.sent) == 1
+    name, message = session.sent[0]
+    assert (name, message["table"], message["token"]) == ("carbonite-table-details", "people", lazy.token)
+    assert message["details"] == [{"row": 1, "empty": False, "html": "About Ann", "deps": []}, {"row": 2, "empty": True}]
+
+
+def test_table_ids_are_namespaced_in_modules():
+    @module.ui
+    def people():
+        return TagList(sc.carbon_table([{"name": "Ann"}], id="table", selection="single"), sc.carbon_table_output("out"))
+
+    rendered = html(people("mod"))
+    assert 'id="mod-table"' in rendered and 'id="mod-out"' in rendered

@@ -131,8 +131,9 @@ test_that("numeric-like columns carry raw sort values, before formatting", {
   )
   expect_match(html, 'data-sort-value="2">high<', fixed = TRUE)
   expect_match(html, 'data-sort-value="1">TRUE<', fixed = TRUE)
-  # NA gets no sort value (sorts last), and character columns get none
-  expect_match(html, "<cds-table-cell>NA</cds-table-cell>", fixed = TRUE)
+  # NA gets no sort value (sorts last) and shows empty; character columns
+  # get no sort value
+  expect_match(html, "<cds-table-cell></cds-table-cell>", fixed = TRUE)
   expect_match(html, "<cds-table-cell>a</cds-table-cell>", fixed = TRUE)
   expect_equal(count_matches('data-sort-type="numeric"', html), 4)
 })
@@ -886,4 +887,20 @@ test_that("an icon button without plain text still has an accessible name", {
   )
 
   expect_match(as.character(tbl), 'aria-label="Open"', fixed = TRUE)
+})
+
+test_that("a carbon_table_column() without a label is headed by the column's name", {
+  html <- as.character(carbon_table(
+    data.frame(team = c("Red", "Blue")),
+    columns = list(team = carbon_table_column(action = TRUE))
+  ))
+  expect_match(html, "<cds-table-header-cell>team</cds-table-header-cell>", fixed = TRUE)
+})
+
+test_that("missing values are empty cells", {
+  html <- as.character(carbon_table(data.frame(name = c("Ann", NA), age = c(NA, 9))))
+  expect_no_match(html, ">NA<", fixed = TRUE)
+  expect_equal(lengths(regmatches(html, gregexpr("<cds-table-cell></cds-table-cell>", html, fixed = TRUE))), 2)
+  # Still sorted as missing (last), with no sort value
+  expect_match(html, 'data-sort-value="9"', fixed = TRUE)
 })

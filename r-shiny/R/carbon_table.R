@@ -33,9 +33,14 @@ normalize_columns <- function(data, columns, sortable) {
   columns[missing_columns] <- lapply(missing_columns, identity)
   columns <- columns[data_columns]
 
-  lapply(columns, function(x) {
+  columns <- Map(function(x, name) {
     if (!inherits(x, "carbon_table_column")) {
       x <- carbon_table_column(label = x)
+    }
+
+    # A carbon_table_column() without a label is headed by the column's name
+    if (is.null(x$label)) {
+      x$label <- name
     }
 
     if (is.null(x$sortable)) {
@@ -43,7 +48,8 @@ normalize_columns <- function(data, columns, sortable) {
     }
 
     x
-  })
+  }, columns, names(columns))
+  columns
 }
 
 #' Carbon Table Column Definition
@@ -389,6 +395,10 @@ carbon_table_body <- function(
             lapply(names(columns), function(name) {
               sort_value <- sort_values[[name]][i]
               content <- data[[name]][i]
+              # A missing value is an empty cell (as in carbon_structured_list())
+              if (is.atomic(content) && length(content) == 1 && is.na(content)) {
+                content <- ""
+              }
 
               # carbon_table_column(action = TRUE): a button that
               # srcjs/table-cell-action.js reports as input$<id>_cell_click.
@@ -399,7 +409,8 @@ carbon_table_body <- function(
                 text <- if (
                   is.character(content) &&
                     length(content) == 1 &&
-                    !is.na(content)
+                    !is.na(content) &&
+                    nzchar(content)
                 ) {
                   content
                 }

@@ -22,7 +22,7 @@ CASES = json.loads((GOLDEN / "cases.json").read_text(encoding="utf-8"))
 VOID = {"meta", "link", "br", "img", "input", "hr", "path", "circle", "rect", "polygon"}
 
 # R's argument names where Python's differ
-R_NAMES = {"inputId": "id", "input_id": "id"}
+R_NAMES = {"inputId": "id", "input_id": "id", "outputId": "id"}
 
 
 class _Tree(HTMLParser):

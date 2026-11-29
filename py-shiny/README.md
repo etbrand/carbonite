@@ -9,15 +9,29 @@ It is the Python counterpart of the R package
 under the same names, and the same browser side: R's docs and examples carry
 over by changing `inputId` to `id`.
 
-> Early development: every component of the R package except the data table
-> (`carbon_table()`) so far.
+> Early development: every component of the R package, the data table
+> included, ported and tested against the R package's markup and messages.
 
 Python takes `choices` the way Shiny for Python does (a list of values, or a
 dict of `{value: label}`; for `carbon_select()`, a nested dict is a group),
 and a structured list's `data` as a pandas or polars data frame, a list of
 dicts or a dict of columns. Otherwise the arguments, inputs and update
 functions are R's, including R's numbering: progress steps, and rows without
-a `row_key`, count from 1.
+a `row_key`, count from 1. A few things are more Pythonic:
+
+- `carbon_table()`'s `data` is a data frame, records or a dict of columns, and
+  a `row_details` function gets the row as a dict (and its number, with a
+  second argument).
+- `carbon_table_column(formatter = )` formats each value
+  (`lambda x: f"${x:,.2f}"`), where R's takes the whole column.
+- A table's `id` is namespaced in a module, like an input's.
+- `render_carbon_table` is a decorator, like `render.ui`:
+
+```python
+@sc.render_carbon_table
+def people():
+    return sc.carbon_table(df, sortable=True, selection="multiple", page_size=10)
+```
 
 ```python
 from shiny import App, reactive, render, ui

@@ -2,8 +2,7 @@
 
 The same scenarios, run in Chrome against each package's apps (R Shiny in
 `apps/r/`, Dash in `apps/dash/`, Shiny for Python in `apps/py-shiny/`): an
-inputs app (`app.*`), a table app (`table.*`; not yet for Shiny for Python,
-whose table scenarios are skipped) and a pages app with side navigation
+inputs app (`app.*`), a table app (`table.*`) and a pages app with side navigation
 (`pages.*`), run twice: with a full side nav and with a rail. Each scenario
 uses an input as a user would (clicks, typing, real keys) and checks the
 value the app reports and what Carbon shows. A bug in shared code

@@ -48,6 +48,10 @@
   Carbon cleared it by clicking the header checkbox, so in a paginated table
   with the selected rows on another page, Cancel left them selected (and
   could select the current page instead).
+* `carbon_table()` shows a missing value as an empty cell, as
+  `carbon_structured_list()` does. It used to show the text `NA`.
+* `carbon_table_column()` without a `label` is headed by the column's name,
+  as documented. It used to leave the heading empty.
 * `carbon_number_input()`: deleting a number one character at a time works
   again. Carbon rewrote the text as the user typed, moving the cursor to the
   start, so after "4.5" and a backspace, further backspaces did nothing.

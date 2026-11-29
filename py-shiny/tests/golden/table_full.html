@@ -1,0 +1,52 @@
+<div class="carbonite-paginated-table">
+  <cds-table id="people" size="sm" is-selectable class="carbonite-selectable-table" expandable batch-expansion data-row-key-type="key">
+    <cds-table-header-title slot="title">People</cds-table-header-title>
+    <cds-table-header-description slot="description">Everyone</cds-table-header-description>
+    <cds-table-toolbar slot="toolbar" size="sm">
+      <cds-table-batch-actions>
+        <cds-button id="delete" kind="primary" size="md">Delete</cds-button>
+      </cds-table-batch-actions>
+      <cds-table-toolbar-content size="sm">
+        <cds-table-toolbar-search persistent placeholder="Find" size="sm"></cds-table-toolbar-search>
+        <cds-button id="delete" kind="primary" size="md">Delete</cds-button>
+      </cds-table-toolbar-content>
+    </cds-table-toolbar>
+    <cds-table-head>
+      <cds-table-header-row size="sm">
+        <cds-table-header-cell is-sortable="none">Name</cds-table-header-cell>
+        <cds-table-header-cell data-sort-type="numeric">Age</cds-table-header-cell>
+        <cds-table-header-cell is-sortable="none">Team</cds-table-header-cell>
+      </cds-table-header-row>
+    </cds-table-head>
+    <cds-table-body>
+      <cds-table-row size="sm" data-row-index="1" data-row-key="Ann" selection-name="Ann" selected>
+        <cds-table-cell>Ann</cds-table-cell>
+        <cds-table-cell data-sort-value="34">34</cds-table-cell>
+        <cds-table-cell>
+          <button type="button" class="carbonite-cell-action" data-column="team">Red</button>
+        </cds-table-cell>
+      </cds-table-row>
+      <cds-table-expanded-row data-expands-row="1">Ann's notes</cds-table-expanded-row>
+      <cds-table-row size="sm" data-row-index="2" data-row-key="Bob" selection-name="Bob">
+        <cds-table-cell>Bob</cds-table-cell>
+        <cds-table-cell data-sort-value="9.5">9.5</cds-table-cell>
+        <cds-table-cell>
+          <button type="button" class="carbonite-cell-action" data-column="team">Blue</button>
+        </cds-table-cell>
+      </cds-table-row>
+      <cds-table-expanded-row data-expands-row="2" data-empty></cds-table-expanded-row>
+      <cds-table-row size="sm" data-row-index="3" data-row-key="Cy" selection-name="Cy" selected data-page-hidden>
+        <cds-table-cell>Cy</cds-table-cell>
+        <cds-table-cell data-sort-value="110">110</cds-table-cell>
+        <cds-table-cell>
+          <button type="button" class="carbonite-cell-action" data-column="team">Red</button>
+        </cds-table-cell>
+      </cds-table-row>
+      <cds-table-expanded-row data-expands-row="3" data-page-hidden>Cy's notes</cds-table-expanded-row>
+    </cds-table-body>
+  </cds-table>
+  <cds-pagination page="1" page-size="2" total-items="3" size="sm">
+    <cds-select-item value="2">2</cds-select-item>
+    <cds-select-item value="5">5</cds-select-item>
+  </cds-pagination>
+</div>
