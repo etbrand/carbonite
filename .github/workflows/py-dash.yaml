@@ -51,3 +51,41 @@ jobs:
 
       - name: Build the sdist and wheel
         run: uv build
+
+  # The oldest versions pyproject.toml says it works with: the built wheel,
+  # installed on Python 3.10 with the minimum Dash. Keep these pins in step
+  # with `requires-python` and `dependencies`. (Dash 4.0's testing extra
+  # pins an old Selenium, which needs the runner's chromedriver on the PATH,
+  # as ubuntu-latest has.)
+  oldest:
+    runs-on: ubuntu-latest
+
+    steps:
+      - uses: actions/checkout@v6
+
+      - uses: actions/setup-node@v6
+        with:
+          node-version: lts/*
+
+      - uses: astral-sh/setup-uv@v7
+
+      - name: Install the shared JavaScript packages
+        run: npm ci
+        working-directory: srcjs
+
+      - name: Build the wheel
+        working-directory: py-dash
+        run: |
+          npm ci
+          uv sync
+          npm run build
+          uv build --wheel
+
+      # From tests/, so they import the installed wheel rather than the
+      # source folder next to them
+      - name: Tests against the wheel, on the oldest versions
+        working-directory: py-dash/tests
+        run: >
+          uv run --isolated --no-project --python 3.10
+          --with ../dist/*.whl --with "dash[testing]==4.0.0" --with pytest
+          pytest -p no:cacheprovider --headless .

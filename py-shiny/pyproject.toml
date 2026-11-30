@@ -14,13 +14,29 @@ requires-python = ">=3.10"
 license = "MIT AND Apache-2.0 AND BSD-3-Clause AND OFL-1.1"
 license-files = ["LICENSE", "NOTICE", "LICENSES/*.txt"]
 authors = [{ name = "Evan Brand" }]
+keywords = ["shiny", "carbon", "carbon-design-system", "ibm", "web-components", "ui", "dashboard"]
 dependencies = ["shiny>=1.0", "htmltools>=0.6"]
 classifiers = [
+    "Development Status :: 3 - Alpha",
+    "Intended Audience :: Developers",
+    "Intended Audience :: Science/Research",
+    "Operating System :: OS Independent",
     "Programming Language :: Python :: 3",
+    "Programming Language :: Python :: 3 :: Only",
+    "Programming Language :: Python :: 3.10",
+    "Programming Language :: Python :: 3.11",
+    "Programming Language :: Python :: 3.12",
+    "Programming Language :: Python :: 3.13",
+    "Programming Language :: Python :: 3.14",
+    "Topic :: Scientific/Engineering :: Visualization",
+    "Topic :: Software Development :: User Interfaces",
 ]
 
 [project.urls]
+Homepage = "https://github.com/etbrand/carbonite"
 Source = "https://github.com/etbrand/carbonite"
+Issues = "https://github.com/etbrand/carbonite/issues"
+Changelog = "https://github.com/etbrand/carbonite/blob/main/py-shiny/CHANGELOG.md"
 
 [dependency-groups]
 dev = ["pytest>=8"]
@@ -38,7 +54,7 @@ artifacts = ["shiny_carbonite/www/", "shiny_carbonite/icons.json.gz"]
 packages = ["shiny_carbonite"]
 
 [tool.hatch.build.targets.sdist]
-include = ["shiny_carbonite/", "tests/", "app.py", "uv.lock", "README.md"]
+include = ["shiny_carbonite/", "tests/", "app.py", "uv.lock", "README.md", "CHANGELOG.md"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]

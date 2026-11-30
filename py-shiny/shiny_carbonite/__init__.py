@@ -5,6 +5,12 @@ browser side (the Carbon bundle and its Shiny input bindings) is shared with
 it, from srcjs/ in the repository.
 """
 
+import mimetypes as _mimetypes
+
+# The bundled IBM Plex fonts are .woff2 files, which Python before 3.11 doesn't
+# know, so it would serve them as application/octet-stream
+_mimetypes.add_type("font/woff2", ".woff2")
+
 from ._choice_inputs import (
     carbon_checkbox_group,
     carbon_combobox,

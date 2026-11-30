@@ -65,7 +65,8 @@ def test_choices_are_checked():
 def test_icons_suggest_near_names():
     with pytest.raises(ValueError, match='Did you mean "chevron--down"'):
         sc.carbon_icon("chevron-down")
-    assert "home" in sc.carbon_icon_names("^home\|")
+    # The pattern is matched against "name|friendly name|aliases"
+    assert "home" in sc.carbon_icon_names(r"^home\|")
 
 
 def test_page_activates_the_default_route_and_marks_the_layout():

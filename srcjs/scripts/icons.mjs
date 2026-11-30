@@ -82,6 +82,6 @@ const json = JSON.stringify({ version, icons });
 writeFileSync(OUT, gzipSync(json, { level: 9 }));
 
 console.log(
-    `Saved ${Object.keys(icons).length} icons from @carbon/icons ${version} to dash_carbonite/icons.json.gz ` +
+    `Saved ${Object.keys(icons).length} icons from @carbon/icons ${version} to ${process.argv[2]} ` +
         `(${Math.round(gzipSync(json, { level: 9 }).length / 1024)} KB).`
 );

@@ -43,6 +43,12 @@ Run from `py-shiny/`, after `npm run build` in `srcjs/` (which puts the shared b
 - **Package:** `uv build` (the sdist is an explicit `include` list)
 - **Example app:** `uv run shiny run app.py`
 
+### Releasing the Python Packages
+- **Version:** `py-dash/package.json` (dash-carbonite; also the npm package's) or `py-shiny/shiny_carbonite/_version.py` (shiny-carbonite); add the release to the package's `CHANGELOG.md`.
+- **Rehearse:** run `release-python.yaml` by hand from GitHub's Actions tab, choosing the package: it builds from a clean checkout and publishes to TestPyPI only.
+- **Release:** push a tag `dash-carbonite-v<version>` or `shiny-carbonite-v<version>`: the workflow checks the tag matches the package's version, runs `twine check --strict`, checks the wheel imports, and publishes to TestPyPI, then PyPI (Trusted Publishing, through the `testpypi` and `pypi` environments).
+- **Minimum versions:** each package's CI has an `oldest` job testing the built wheel on Python 3.10 with the minimum dependencies, pinned in the workflow: change those pins with `requires-python` or `dependencies` in `pyproject.toml`.
+
 ### Shared Browser Tests
 Run from `e2e/` (Playwright, with the installed Chrome): `npm install`, then `npm test` (every package), `npm run test:r`, `npm run test:dash` or `npm run test:py-shiny`. Playwright starts the apps itself (R from `r-shiny/`, Dash from `py-dash/`, Shiny for Python from `py-shiny/`, which must be built), and reuses one already running on its port, so stop stale ones after changing a package.
 

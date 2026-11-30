@@ -1,0 +1,157 @@
+# Publish a Python package to PyPI, with PyPI's Trusted Publishing (no API
+# tokens).
+#
+# - Push a tag `dash-carbonite-v<version>` or `shiny-carbonite-v<version>`:
+#   build that package from a clean checkout, check it, publish it to
+#   TestPyPI, then to PyPI. The tag's version must be the package's
+#   (py-dash/package.json; py-shiny/shiny_carbonite/_version.py).
+# - Run the workflow by hand (Actions > release-python.yaml > Run workflow):
+#   the same, but only to TestPyPI, to rehearse a release.
+#
+# Setup, once per package: on pypi.org and test.pypi.org, add a trusted
+# publisher (a "pending publisher" before the first release) for this
+# repository, workflow `release-python.yaml`, and environment `pypi` or
+# `testpypi`; and create those two environments in the repository's
+# Settings > Environments (optionally requiring approval for `pypi`).
+on:
+  push:
+    tags: ["dash-carbonite-v*", "shiny-carbonite-v*"]
+  workflow_dispatch:
+    inputs:
+      package:
+        description: "The package to publish to TestPyPI"
+        type: choice
+        options: [dash-carbonite, shiny-carbonite]
+
+name: release-python.yaml
+
+permissions: read-all
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+
+    outputs:
+      package: ${{ steps.package.outputs.name }}
+
+    steps:
+      - uses: actions/checkout@v6
+
+      - name: Which package
+        id: package
+        env:
+          REF_NAME: ${{ github.ref_name }}
+          INPUT_PACKAGE: ${{ inputs.package }}
+        run: |
+          if [ "$GITHUB_EVENT_NAME" = "push" ]; then
+            name="${REF_NAME%-v*}"
+            version="${REF_NAME##*-v}"
+          else
+            name="$INPUT_PACKAGE"
+            version=""
+          fi
+          case "$name" in
+            dash-carbonite) dir=py-dash ;;
+            shiny-carbonite) dir=py-shiny ;;
+            *) echo "Unknown package: $name" >&2; exit 1 ;;
+          esac
+          echo "name=$name" >> "$GITHUB_OUTPUT"
+          echo "dir=$dir" >> "$GITHUB_OUTPUT"
+          echo "version=$version" >> "$GITHUB_OUTPUT"
+
+      - uses: actions/setup-node@v6
+        with:
+          node-version: lts/*
+
+      - uses: astral-sh/setup-uv@v7
+
+      # Both wheels bundle the shared build's output (py-shiny: the Shiny
+      # bundle, fonts and icon data, copied in by this build)
+      - name: Build the shared JavaScript
+        working-directory: srcjs
+        run: |
+          npm ci
+          npm run build
+
+      - name: Build the Dash components
+        if: steps.package.outputs.dir == 'py-dash'
+        working-directory: py-dash
+        run: |
+          npm ci
+          uv sync
+          npm run build
+
+      - name: Build the sdist and wheel
+        working-directory: ${{ steps.package.outputs.dir }}
+        run: uv build
+
+      - name: The tag's version is the package's
+        if: steps.package.outputs.version != ''
+        working-directory: ${{ steps.package.outputs.dir }}
+        env:
+          VERSION: ${{ steps.package.outputs.version }}
+        run: |
+          wheel=$(ls dist/*.whl)
+          built=$(basename "$wheel" | cut -d- -f2)
+          if [ "$built" != "$VERSION" ]; then
+            echo "The tag says $VERSION, but the package is $built" >&2
+            exit 1
+          fi
+
+      - name: Check the metadata PyPI will show
+        working-directory: ${{ steps.package.outputs.dir }}
+        run: uvx twine check --strict dist/*
+
+      # In an empty folder, so it's the wheel that's imported
+      - name: The wheel installs and imports
+        working-directory: ${{ runner.temp }}
+        env:
+          DIST: ${{ github.workspace }}/${{ steps.package.outputs.dir }}/dist
+          MODULE: ${{ steps.package.outputs.name }}
+        run: |
+          uv run --isolated --no-project --with "$DIST"/*.whl \
+            python -c "import importlib; m = importlib.import_module('$MODULE'.replace('-', '_')); print(m.__name__, m.__version__)"
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: dist
+          path: ${{ steps.package.outputs.dir }}/dist/
+
+  testpypi:
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: testpypi
+      url: https://test.pypi.org/project/${{ needs.build.outputs.package }}/
+    permissions:
+      id-token: write
+
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: dist
+          path: dist/
+
+      - uses: pypa/gh-action-pypi-publish@release/v1
+        with:
+          repository-url: https://test.pypi.org/legacy/
+          # A rehearsal may already have uploaded this version
+          skip-existing: true
+
+  pypi:
+    needs: [build, testpypi]
+    if: github.event_name == 'push'
+    runs-on: ubuntu-latest
+    environment:
+      name: pypi
+      url: https://pypi.org/project/${{ needs.build.outputs.package }}/
+    permissions:
+      id-token: write
+
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: dist
+          path: dist/
+
+      - uses: pypa/gh-action-pypi-publish@release/v1

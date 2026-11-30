@@ -9,8 +9,12 @@ It is the Python counterpart of the R package
 under the same names, and the same browser side: R's docs and examples carry
 over by changing `inputId` to `id`.
 
-> Early development: every component of the R package, the data table
-> included, ported and tested against the R package's markup and messages.
+```sh
+pip install shiny-carbonite
+```
+
+Every component of the R package is here, the data table included, tested
+against the R package's markup and messages.
 
 Python takes `choices` the way Shiny for Python does (a list of values, or a
 dict of `{value: label}`; for `carbon_select()`, a nested dict is a group),

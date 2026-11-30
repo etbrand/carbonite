@@ -4,10 +4,13 @@ IBM's [Carbon Design System](https://carbondesignsystem.com/) for
 [Dash](https://dash.plotly.com/). dash-carbonite wraps Carbon's official web
 components (`@carbon/web-components`) as Dash components.
 
-**Status: early development.** The page layout, side navigation, button,
-form inputs, tiles, tags, tabs, accordion, grid and icons exist so far (see [Components](#components)), and the package
-isn't on PyPI yet. The R Shiny
-version, in [`r-shiny/`](../r-shiny/), is complete.
+It has the same components as the R Shiny package
+[carbonite](https://github.com/etbrand/carbonite), with Dash's conventions:
+see [Components](#components).
+
+```sh
+pip install dash-carbonite
+```
 
 ```python
 from dash import Dash, Input, Output, callback, html

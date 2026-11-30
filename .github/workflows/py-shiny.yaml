@@ -43,3 +43,37 @@ jobs:
 
       - name: Build the sdist and wheel
         run: uv build
+
+  # The oldest versions pyproject.toml says it works with: the built wheel,
+  # installed on Python 3.10 with the minimum shiny and htmltools. Keep these
+  # pins in step with `requires-python` and `dependencies`.
+  oldest:
+    runs-on: ubuntu-latest
+
+    steps:
+      - uses: actions/checkout@v6
+
+      - uses: actions/setup-node@v6
+        with:
+          node-version: lts/*
+
+      - uses: astral-sh/setup-uv@v7
+
+      - name: Build the shared bundle
+        working-directory: srcjs
+        run: |
+          npm ci
+          npm run build
+
+      - name: Build the wheel
+        working-directory: py-shiny
+        run: uv build --wheel
+
+      # From tests/, so they import the installed wheel rather than the
+      # source folder next to them
+      - name: Tests against the wheel, on the oldest versions
+        working-directory: py-shiny/tests
+        run: >
+          uv run --isolated --no-project --python 3.10
+          --with ../dist/*.whl --with "shiny==1.0.0" --with "htmltools==0.6.0" --with pytest
+          pytest -p no:cacheprovider .
