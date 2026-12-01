@@ -1,7 +1,8 @@
 import React from "react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import DataTable from "../src/components/DataTable.js";
-import { tableColumns, tableModel } from "../src/table.js";
+import { cellFormatter } from "../src/format.js";
+import { cellText, numericKey, plainRow, tableColumns, tableModel } from "../src/table.js";
 
 const h = React.createElement;
 const PEOPLE = [
@@ -31,8 +32,8 @@ const names = container => rows(container).map(row => row.querySelector("cds-tab
 describe("tableColumns", () => {
     it("takes DataTable's column dicts, a dict of headings, or the data's keys; numbers are numeric", () => {
         expect(tableColumns(PEOPLE, [{ id: "age", name: "Age" }, { id: "name", sortable: false, action: true }], true)).toEqual([
-            { id: "age", name: "Age", sortable: true, numeric: true, action: false, action_label: undefined },
-            { id: "name", name: "name", sortable: false, numeric: false, action: true, action_label: undefined }
+            { id: "age", name: "Age", sortable: true, numeric: true, format: null, action: false, action_label: undefined, action_icon: undefined },
+            { id: "name", name: "name", sortable: false, numeric: false, format: null, action: true, action_label: undefined, action_icon: undefined }
         ]);
         expect(tableColumns(PEOPLE, { name: "Name" }, false).map(c => [c.id, c.name, c.numeric])).toEqual([
             ["name", "Name", false],
@@ -40,6 +41,43 @@ describe("tableColumns", () => {
             ["team", "team", false]
         ]);
         expect(tableColumns([{ code: "1" }], [{ id: "code", type: "numeric" }], false)[0].numeric).toBe(true);
+    });
+});
+
+// A component in a cell as Dash renders it: a DashWrapper element holding
+// the component's JSON
+const DashWrapper = ({ _passedComponent: component }) => h("img", { src: component.props.src, alt: component.props.alt });
+const dashComponent = (type, props) => h(DashWrapper, { _passedComponent: { type, namespace: "dash_html_components", props } });
+
+describe("cellFormatter", () => {
+    it("formats numbers as dash_table.Format does, and missing values as its nully", () => {
+        expect(cellFormatter({ specifier: "$,.2f", locale: {}, nully: "", prefix: null })(1234.5)).toBe("$1,234.50");
+        expect(cellFormatter({ specifier: ".1%" })(0.256)).toBe("25.6%");
+        expect(cellFormatter({ specifier: ",.0f", locale: { group: " ", separate_4digits: false } })(1234)).toBe("1234");
+        expect(cellFormatter({ specifier: ",.0f", locale: { group: " ", separate_4digits: false } })(12345)).toBe("12 345");
+        expect(cellFormatter({ specifier: "$.1f", locale: { symbol: ["", " €"] } })(3)).toBe("3.0 €");
+        expect(cellFormatter({ specifier: ".1f", prefix: 1000 })(25300)).toBe("25.3k");
+
+        const nully = cellFormatter({ nully: "—", specifier: "" });
+        expect([nully(null), nully(undefined), nully(NaN), nully(5), nully("text")]).toEqual(["—", "—", "—", 5, "text"]);
+        expect(cellFormatter(null)).toBeNull();
+    });
+});
+
+describe("cells holding components", () => {
+    it("uses their text for search and sorting, and their JSON in derived data", () => {
+        const tag = dashComponent("Tag", { children: ["Gold ", { type: "Span", namespace: "x", props: { children: "medal" } }] });
+        expect(cellText(tag)).toBe("Gold  medal");
+        expect(cellText(dashComponent("Img", { src: "fr.png" }))).toBe("");
+
+        const row = { country: "France", flag: dashComponent("Img", { src: "fr.png" }) };
+        expect(plainRow(row)).toEqual({ country: "France", flag: { type: "Img", namespace: "dash_html_components", props: { src: "fr.png" } } });
+        const plain = { country: "Chad" };
+        expect(plainRow(plain)).toBe(plain);
+    });
+
+    it("reads text in numeric columns as its number", () => {
+        expect([numericKey(3), numericKey("$1,234.50"), numericKey("12%"), numericKey("—"), numericKey(""), numericKey(null)]).toEqual([3, 1234.5, 12, null, null, null]);
     });
 });
 
@@ -58,6 +96,16 @@ describe("tableModel", () => {
         expect([keys(paged.rows), keys(paged.matching), paged.page, paged.pages]).toEqual([[3], [0, 1, 2, 3], 1, 2]);
         // A page that doesn't exist: the last one
         expect(model({ page_size: 3, page_current: 7 }).page).toBe(1);
+    });
+
+    it("sorts formatted text in a numeric column by its number, and searches what cells show", () => {
+        const data = [{ id: 1, price: "$1,200" }, { id: 2, price: "$95" }, { id: 3, price: "n/a" }];
+        const numeric = tableColumns(data, [{ id: "price", type: "numeric" }], true);
+        expect(keys(tableModel({ data, columns: numeric, row_key: "id", sort_by: [{ column_id: "price", direction: "asc" }] }).rows)).toEqual([2, 1, 3]);
+
+        const formatted = tableColumns(PEOPLE, [{ id: "name" }, { id: "age", format: { specifier: ".1f", nully: "unknown" } }], true);
+        expect(keys(tableModel({ data: PEOPLE, columns: formatted, row_key: "name", search: "34.0" }).rows)).toEqual(["Ann"]);
+        expect(keys(tableModel({ data: PEOPLE, columns: formatted, row_key: "name", search: "unknown" }).rows)).toEqual(["Dee"]);
     });
 });
 
@@ -230,6 +278,51 @@ describe("DataTable", () => {
         expect([button.textContent, button.dataset.column, button.getAttribute("aria-label")]).toEqual(["Blue", "team", "Open team: Blue"]);
         act(() => button.click());
         expect(setProps).toHaveBeenCalledWith({ cell_clicked: { row: "Bob", row_index: 1, column: "team" }, n_cell_clicks: 5 });
+    });
+
+    it("gives the header row and every row the table's size", () => {
+        const { container } = render(DataTable, { data: PEOPLE, size: "sm", setProps: vi.fn() });
+        expect(container.querySelector("cds-table-header-row").getAttribute("size")).toBe("sm");
+        expect(rows(container).map(row => row.getAttribute("size"))).toEqual(["sm", "sm", "sm", "sm"]);
+    });
+
+    it("formats cells by their column's format, showing nully for missing values", () => {
+        const { container } = render(DataTable, {
+            data: PEOPLE,
+            columns: [{ id: "name" }, { id: "age", format: { specifier: "$,.2f", nully: "—" } }],
+            setProps: vi.fn()
+        });
+        expect(rows(container).map(row => row.querySelectorAll("cds-table-cell")[1].textContent)).toEqual(["$34.00", "$9.00", "$110.00", "—"]);
+    });
+
+    it("renders components in cells, reporting derived data as JSON", () => {
+        const setProps = vi.fn();
+        const data = [{ country: "France", flag: dashComponent("Img", { src: "fr.png", alt: "Flag of France" }) }];
+        const { container } = render(DataTable, { data, setProps });
+
+        const image = rows(container)[0].querySelectorAll("cds-table-cell")[1].querySelector("img");
+        expect([image.getAttribute("src"), image.getAttribute("alt")]).toEqual(["fr.png", "Flag of France"]);
+        const json = [{ country: "France", flag: { type: "Img", namespace: "dash_html_components", props: { src: "fr.png", alt: "Flag of France" } } }];
+        expect(setProps).toHaveBeenCalledWith({ derived_virtual_data: json, derived_viewport_data: json });
+    });
+
+    it("shows action cells with an icon as their value and an icon button", () => {
+        const setProps = vi.fn();
+        const icon = { view_box: "0 0 32 32", svg: "<path d=\"M0 0\"/>", size: 16 };
+        const { container } = render(DataTable, {
+            data: PEOPLE,
+            row_key: "name",
+            columns: [{ id: "name", action: true, action_icon: icon, action_label: "Open profile" }],
+            setProps
+        });
+        const cell = rows(container)[0].querySelector("cds-table-cell > .carbonite-cell-with-action");
+        const button = cell.querySelector("button.carbonite-cell-action--icon");
+
+        expect(cell.firstElementChild.textContent).toBe("Ann");
+        expect([button.getAttribute("aria-label"), button.getAttribute("title"), button.dataset.column]).toEqual(["Open profile: Ann", "Open profile", "name"]);
+        expect(button.querySelector("svg").getAttribute("viewBox")).toBe("0 0 32 32");
+        act(() => button.click());
+        expect(setProps).toHaveBeenCalledWith({ cell_clicked: { row: "Ann", row_index: 0, column: "name" }, n_cell_clicks: 1 });
     });
 
     it("shows skeleton cells while a callback updates its data", () => {

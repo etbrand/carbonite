@@ -172,6 +172,8 @@ app.layout = dc.Page(
     logo=html.Img(src=app.get_asset_url("logo.svg"), alt="", height=20),
     header_content=dc.Select(
         id="store",
+        label="Store",
+        hide_label=True,
         options={"nyc": "New York", "sf": "San Francisco"},
         value="nyc",
         size="sm",

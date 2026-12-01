@@ -1158,3 +1158,92 @@ def test_data_table_details_from_a_callback_and_derived_data(dash_duo):
     dash_duo.wait_for_text_to_equal("#out", "shown: Bob, Ann")
 
     assert dash_duo.get_logs() == []
+
+
+def test_data_table_cells_hold_components_formats_and_icon_actions(dash_duo):
+    from dash import State
+    from dash.dash_table import FormatTemplate
+
+    def rows(flags):
+        return [
+            {"country": "France", "flag": html.Img(src=flags["fr"], alt="Flag of France", className="flag"), "gdp": 3051.8, "medal": dc.Tag("Gold", type="green")},
+            {"country": "Chad", "flag": html.Img(src=flags["td"], alt="Flag of Chad", className="flag"), "gdp": None, "medal": dc.Tag("Bronze")},
+            {"country": "Peru", "flag": html.Img(src=flags["pe"], alt="Flag of Peru", className="flag"), "gdp": 267.6, "medal": dc.Tag("Silver")},
+        ]
+
+    pixel = "data:image/gif;base64,R0lGODlhAQABAAAAACw="
+    app = Dash(__name__)
+    app.layout = html.Div(
+        [
+            dc.DataTable(
+                id="countries",
+                data=rows({"fr": pixel, "td": pixel, "pe": pixel}),
+                row_key="country",
+                size="sm",
+                sortable=True,
+                search=True,
+                columns=[
+                    {"id": "country", "name": "Country", "action": True, "action_icon": dc.icon("popup"), "action_label": "Open profile"},
+                    {"id": "flag", "name": "Flag", "sortable": False},
+                    {"id": "gdp", "name": "GDP ($bn)", "type": "numeric", "format": {**FormatTemplate.money(1).to_plotly_json(), "nully": "—"}},
+                    {"id": "medal", "name": "Medal"},
+                ],
+            ),
+            dc.MultiSelect(id="pick", label="Countries", options=["France", "Chad"], placeholder="Choose countries"),
+            dc.Select(id="store", label="Store", hide_label=True, options=["New York"], size="sm"),
+            html.P(id="clicked"),
+            html.P(id="derived"),
+        ]
+    )
+
+    @app.callback(Output("clicked", "children"), Input("countries", "n_cell_clicks"), State("countries", "cell_clicked"), prevent_initial_call=True)
+    def clicked(_, cell):
+        return f"{cell['row']} {cell['column']}"
+
+    @app.callback(Output("derived", "children"), Input("countries", "derived_viewport_data"))
+    def derived(viewport):
+        # Components come back as their JSON
+        return ", ".join(f"{row['country']}:{row['flag']['props']['alt']}:{row['medal']['props']['children']}" for row in viewport or [])
+
+    dash_duo.start_server(app)
+    dash_duo.wait_for_text_to_equal("#derived", "France:Flag of France:Gold, Chad:Flag of Chad:Bronze, Peru:Flag of Peru:Silver")
+
+    # Components in cells; numbers formatted; nully for missing values
+    assert len(dash_duo.find_elements("cds-table-cell img.flag")) == 3
+    cells = dash_duo.driver.execute_script(
+        "return [...document.querySelectorAll('cds-table-body > cds-table-row')].map(r => [...r.querySelectorAll('cds-table-cell')].map(c => c.textContent.trim()))"
+    )
+    assert [row[2:] for row in cells] == [["$3,051.8", "Gold"], ["—", "Bronze"], ["$267.6", "Silver"]]
+
+    # The size reaches the rows: "md" rows would be 48px ("sm" ones are 32px,
+    # here a little taller for the tags in them)
+    heights = dash_duo.driver.execute_script("return [...document.querySelectorAll('cds-table-body > cds-table-row')].map(r => r.getBoundingClientRect().height)")
+    assert all(height < 40 for height in heights), heights
+
+    # Sorting by the raw numbers (missing last)
+    header = dash_duo.find_elements("cds-table-header-cell")[2]
+    header.shadow_root.find_element(By.CSS_SELECTOR, "button").click()
+    dash_duo.wait_for_text_to_equal("#derived", "Peru:Flag of Peru:Silver, France:Flag of France:Gold, Chad:Flag of Chad:Bronze")
+
+    # An icon button beside the value
+    button = dash_duo.find_element("cds-table-body > cds-table-row button.carbonite-cell-action--icon")
+    assert button.get_attribute("aria-label") == "Open profile: Peru"
+    assert button.find_element(By.CSS_SELECTOR, "svg") is not None
+    button.click()
+    dash_duo.wait_for_text_to_equal("#clicked", "Peru country")
+
+    # The select's hidden label still labels it
+    label = dash_duo.find_element("#store").shadow_root.find_element(By.CSS_SELECTOR, "label")
+    assert "cds--visually-hidden" in label.get_attribute("class")
+
+    # The multi-select's placeholder shows only while nothing is chosen
+    def trigger_text():
+        return dash_duo.driver.execute_script("return document.querySelector('#pick').shadow_root.querySelector('#trigger-label').textContent.trim()".replace("shadow_root", "shadowRoot"))
+
+    assert trigger_text() == "Choose countries"
+    dash_duo.driver.execute_script(
+        "const el = document.querySelector('#pick'); el.querySelector('cds-multi-select-item').click();"
+    )
+    until(lambda: trigger_text() == "", timeout=4)
+
+    assert dash_duo.get_logs() == []

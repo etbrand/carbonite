@@ -55,3 +55,5 @@ import "./popover.js";
 import "./table-expand.js";
 // Re-measures expandable tiles whose content changes size
 import "./expandable-tile.js";
+// A multi-select's placeholder only while nothing is chosen
+import "./multi-select.js";

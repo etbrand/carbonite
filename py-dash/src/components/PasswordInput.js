@@ -14,6 +14,7 @@ export default function PasswordInput({
     id,
     value = "",
     label,
+    hide_label = false,
     placeholder,
     helper_text,
     size = "md",
@@ -31,6 +32,7 @@ export default function PasswordInput({
 
     useProperties(ref, {
         label,
+        hideLabel: hide_label,
         placeholder,
         helperText: helper_text,
         size,
@@ -64,6 +66,12 @@ PasswordInput.propTypes = {
      * The label above the input.
      */
     label: PropTypes.string,
+
+    /**
+     * Whether to hide the label: it isn't shown, but still names the input
+     * for screen readers, e.g. for a small input in the `Page`'s header.
+     */
+    hide_label: PropTypes.bool,
 
     /**
      * Text shown while the input is empty.

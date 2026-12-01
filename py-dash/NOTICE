@@ -45,6 +45,11 @@ cd srcjs && npm install && cd ../py-dash && npm install && uv sync && npm run bu
     License: Apache-2.0 (LICENSES/Apache-2.0.txt)
     https://github.com/adobe/react-spectrum
 
+  d3-format 3.1.0 (in the Dash bundle only: DataTable's column formats)
+    Copyright 2010-2021 Mike Bostock
+    License: ISC (LICENSES/d3-format-ISC.txt)
+    https://github.com/d3/d3-format
+
 React and PropTypes, which the components use, aren't bundled: Dash provides
 them.
 

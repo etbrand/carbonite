@@ -16,6 +16,7 @@ export default function Dropdown({
     options = [],
     value = null,
     label,
+    hide_label = false,
     placeholder = "Choose an option",
     helper_text,
     size = "md",
@@ -28,7 +29,7 @@ export default function Dropdown({
 }) {
     const [attributes, items] = useListBox(
         TAG,
-        { id, options, value, label, placeholder, helper_text, size, disabled, invalid, invalid_text, className, style, setProps },
+        { id, options, value, label, hide_label, placeholder, helper_text, size, disabled, invalid, invalid_text, className, style, setProps },
         { controller: dropdown }
     );
 
@@ -70,6 +71,12 @@ Dropdown.propTypes = {
      * The label above the dropdown.
      */
     label: PropTypes.string,
+
+    /**
+     * Whether to hide the label: it isn't shown, but still names the input
+     * for screen readers, e.g. for a small input in the `Page`'s header.
+     */
+    hide_label: PropTypes.bool,
 
     /**
      * Text shown in the dropdown while nothing is chosen.

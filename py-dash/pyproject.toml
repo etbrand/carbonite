@@ -11,7 +11,7 @@ requires-python = ">=3.10"
 # dash-carbonite's own code is MIT; the wheel also bundles Carbon (Apache-2.0),
 # Lit (BSD-3-Clause), flatpickr, Floating UI and lodash (MIT), and IBM Plex
 # (OFL-1.1). See NOTICE.
-license = "MIT AND Apache-2.0 AND BSD-3-Clause AND OFL-1.1"
+license = "MIT AND Apache-2.0 AND BSD-3-Clause AND OFL-1.1 AND ISC"
 license-files = ["LICENSE", "NOTICE", "LICENSES/*.txt"]
 authors = [{ name = "Evan Brand" }]
 keywords = ["dash", "plotly", "carbon", "carbon-design-system", "ibm", "web-components", "ui", "dashboard"]

@@ -15,6 +15,7 @@ export default function ComboBox({
     options = [],
     value = null,
     label,
+    hide_label = false,
     placeholder = "Type or choose an option",
     helper_text,
     size = "md",
@@ -27,7 +28,7 @@ export default function ComboBox({
 }) {
     const [attributes, items] = useListBox(
         TAG,
-        { id, options, value, label, placeholder, helper_text, size, disabled, invalid, invalid_text, className, style, setProps },
+        { id, options, value, label, hide_label, placeholder, helper_text, size, disabled, invalid, invalid_text, className, style, setProps },
         {
             // Including clearing by deleting the text
             controller: comboBox,
@@ -75,6 +76,12 @@ ComboBox.propTypes = {
      * The label above the combo box.
      */
     label: PropTypes.string,
+
+    /**
+     * Whether to hide the label: it isn't shown, but still names the input
+     * for screen readers, e.g. for a small input in the `Page`'s header.
+     */
+    hide_label: PropTypes.bool,
 
     /**
      * Text shown in the combo box while it's empty.

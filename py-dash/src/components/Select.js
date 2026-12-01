@@ -16,6 +16,7 @@ export default function Select({
     options = [],
     value = null,
     label,
+    hide_label = false,
     placeholder = "Choose an option",
     helper_text,
     size = "md",
@@ -32,6 +33,7 @@ export default function Select({
 
     useProperties(ref, {
         labelText: label,
+        hideLabel: hide_label,
         placeholder,
         helperText: helper_text,
         size,
@@ -122,6 +124,12 @@ Select.propTypes = {
      * The label above the select.
      */
     label: PropTypes.string,
+
+    /**
+     * Whether to hide the label: it isn't shown, but still names the input
+     * for screen readers, e.g. for a small input in the `Page`'s header.
+     */
+    hide_label: PropTypes.bool,
 
     /**
      * Text shown while no option is selected.

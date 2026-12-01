@@ -101,7 +101,8 @@ Page.propTypes = {
 
     /**
      * Components shown on the right of the header, e.g. a small `Select`
-     * with no label, or buttons. The header is 3rem (48px) tall.
+     * with `hide_label=True` (its `label` still names it for screen
+     * readers), or buttons. The header is 3rem (48px) tall.
      */
     header_content: PropTypes.node,
 

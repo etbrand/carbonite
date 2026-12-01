@@ -14,6 +14,7 @@ export default function TextArea({
     id,
     value = "",
     label,
+    hide_label = false,
     rows = 4,
     placeholder,
     helper_text,
@@ -31,6 +32,7 @@ export default function TextArea({
 
     useProperties(ref, {
         label,
+        hideLabel: hide_label,
         rows,
         placeholder,
         helperText: helper_text,
@@ -64,6 +66,12 @@ TextArea.propTypes = {
      * The label above the text area.
      */
     label: PropTypes.string,
+
+    /**
+     * Whether to hide the label: it isn't shown, but still names the input
+     * for screen readers, e.g. for a small input in the `Page`'s header.
+     */
+    hide_label: PropTypes.bool,
 
     /**
      * The text area's height, in lines of text.

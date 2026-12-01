@@ -8,6 +8,12 @@ test_that("carbon_dependency returns valid htmlDependency", {
   )
 })
 
+test_that("the dependencies' versions (in their URLs) are the package's", {
+  version <- as.character(utils::packageVersion("carbonite"))
+  expect_equal(carbon_dependency()$version, version)
+  expect_equal(carbon_page_dependency()$version, version)
+})
+
 test_that("Bundled JS files actually exist in inst/www", {
   # system.file points to the files in the package directory
   js_path <- system.file("www/carbon/carbonite.min.js", package = "carbonite")

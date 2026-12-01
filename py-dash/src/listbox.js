@@ -21,7 +21,7 @@ const { createElement: h, useMemo, useRef } = React;
  * @param options.properties Extra properties to set on the element.
  */
 export function useListBox(tag, props, { controller, multiple = false, attributes = {}, properties = {} }) {
-    const { id, options, value, label, placeholder, helper_text, size, disabled, invalid, invalid_text, className, style, setProps } = props;
+    const { id, options, value, label, hide_label, placeholder, helper_text, size, disabled, invalid, invalid_text, className, style, setProps } = props;
     const ref = useRef(null);
     // Carbon's list boxes have no group headings: a group's options are
     // listed in its place
@@ -30,6 +30,7 @@ export function useListBox(tag, props, { controller, multiple = false, attribute
 
     useProperties(ref, {
         titleText: label,
+        hideLabel: hide_label,
         label: placeholder,
         helperText: helper_text,
         size,

@@ -13,6 +13,7 @@ export default function TextInput({
     id,
     value = "",
     label,
+    hide_label = false,
     placeholder,
     helper_text,
     size = "md",
@@ -27,6 +28,7 @@ export default function TextInput({
 
     useProperties(ref, {
         label,
+        hideLabel: hide_label,
         placeholder,
         helperText: helper_text,
         size,
@@ -57,6 +59,12 @@ TextInput.propTypes = {
      * The label above the input.
      */
     label: PropTypes.string,
+
+    /**
+     * Whether to hide the label: it isn't shown, but still names the input
+     * for screen readers, e.g. for a small input in the `Page`'s header.
+     */
+    hide_label: PropTypes.bool,
 
     /**
      * Text shown while the input is empty.

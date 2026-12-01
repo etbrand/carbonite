@@ -1,7 +1,13 @@
+# The dependencies' version, part of their URLs: the package's, so that
+# after an upgrade browsers load the new files rather than a cached copy
+.carbonite_version <- function() {
+  unname(getNamespaceVersion("carbonite"))
+}
+
 carbon_dependency <- function() {
   htmltools::htmlDependency(
     name = "carbon",
-    version = "1.0.0",
+    version = .carbonite_version(),
     src = system.file(
       "www/carbon",
       package = "carbonite"
@@ -19,9 +25,7 @@ carbon_dependency <- function() {
 carbon_page_dependency <- function() {
   htmltools::htmlDependency(
     name = "carbon-page",
-    # Part of the URL: bump when carbon-page.css changes, so browsers don't
-    # keep a cached copy
-    version = "0.0.3",
+    version = .carbonite_version(),
     src = system.file(
       "www",
       package = "carbonite"

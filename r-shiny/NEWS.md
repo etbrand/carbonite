@@ -1,5 +1,9 @@
 # carbonite (development version)
 
+* The bundled JavaScript and CSS are served under the package's version, so
+  browsers load the new files after an upgrade rather than a cached copy.
+* `carbon_multiselect()` shows its `placeholder` only while nothing is
+  chosen, as documented: Carbon showed it next to the count of chosen options.
 * `carbon_page()` and `carbon_header()` gain `logo`: a Carbon icon name or a
   tag (an SVG or `img()`) shown before the title. On small screens the header
   shows only the logo. The header title now stays on one line, clipping

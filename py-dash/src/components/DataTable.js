@@ -3,7 +3,8 @@ import PropTypes from "prop-types";
 import { CANCEL_EVENT, isRowSelected, syncCarbonSelection } from "../../../srcjs/controllers/table.js";
 import { sameValue } from "../../../srcjs/controllers/options.js";
 import { useProperties } from "../element.js";
-import { cellText, keyId, tableColumns, tableModel } from "../table.js";
+import { renderIcon } from "../icon.js";
+import { cellText, displayValue, hasComponents, keyId, plainRow, tableColumns, tableModel } from "../table.js";
 
 const { createElement: h, useLayoutEffect, useMemo, useRef, useState } = React;
 
@@ -30,6 +31,9 @@ function useDataLoading() {
  * so the selection survives sorting, paging and new data. `row_details`
  * gives rows content to expand, and columns with `"action": True` are
  * buttons whose clicks set `cell_clicked`.
+ *
+ * Cells can hold components (e.g. `html.Img`, `dc.Tag`), and a column's
+ * `format` (a `dash_table.Format`) formats its numbers.
  */
 export default function DataTable({
     id,
@@ -198,8 +202,9 @@ export default function DataTable({
     // What the user sees, for callbacks (as DataTable's derived_* props); and
     // a page that no longer exists after new data
     useLayoutEffect(() => {
-        const virtual = model.matching.map(item => item.row);
-        const viewport = model.rows.map(item => item.row);
+        // As JSON: cells holding components hold their JSON again
+        const virtual = model.matching.map(item => plainRow(item.row));
+        const viewport = model.rows.map(item => plainRow(item.row));
         const changes = {};
         if (!sameValue(virtual, derived_virtual_data)) changes.derived_virtual_data = virtual;
         if (!sameValue(viewport, derived_viewport_data)) changes.derived_viewport_data = viewport;
@@ -215,19 +220,29 @@ export default function DataTable({
 
     const cell = (item, column) => {
         if (loading) return h("span", { className: "cds--skeleton__text" });
-        const text = cellText(item.row?.[column.id]);
-        if (!column.action) return text;
-        return h(
-            "button",
-            {
-                type: "button",
-                className: "carbonite-cell-action",
-                "data-column": column.id,
-                "aria-label": column.action_label ? `${column.action_label}: ${text}` : undefined,
-                onClick: () => clickCell(item, column)
-            },
-            text
-        );
+        const value = item.row?.[column.id];
+        // Components as they are; anything else as text, through the format
+        const text = cellText(displayValue(column, value));
+        const content = hasComponents(value) ? value : text;
+        if (!column.action) return content;
+
+        const button = (className, attributes, children) =>
+            h("button", { type: "button", className, "data-column": column.id, onClick: () => clickCell(item, column), ...attributes }, children);
+        if (column.action_icon) {
+            // The content, then an icon-only button (as the R package's action_icon)
+            const label = column.action_label ?? "";
+            return h(
+                "span",
+                { className: "carbonite-cell-with-action" },
+                h("span", null, content),
+                button(
+                    "carbonite-cell-action carbonite-cell-action--icon",
+                    { title: label || undefined, "aria-label": text ? (label ? `${label}: ${text}` : text) : label || undefined },
+                    renderIcon(column.action_icon)
+                )
+            );
+        }
+        return button("carbonite-cell-action", { "aria-label": column.action_label ? `${column.action_label}: ${text}` : undefined }, content);
     };
 
     const sortOf = column => {
@@ -273,7 +288,7 @@ export default function DataTable({
             null,
             h(
                 "cds-table-header-row",
-                { "selection-name": selectable ? "header" : undefined, expandable: flag(hasDetails) },
+                { size, "selection-name": selectable ? "header" : undefined, expandable: flag(hasDetails) },
                 shown.map(column =>
                     h(
                         "cds-table-header-cell",
@@ -299,6 +314,10 @@ export default function DataTable({
                         "cds-table-row",
                         {
                             key: `row-${keyId(item.key)}`,
+                            // Each row's height (as the R package's markup): the
+                            // table passes its size only to the rows it has
+                            // when the size is set
+                            size,
                             "data-row-index": item.index,
                             "selection-name": selectable ? keyId(item.key) : undefined,
                             expandable: flag(hasDetails)
@@ -342,18 +361,26 @@ DataTable.propTypes = {
 
     /**
      * The rows, as a list of dicts (as for `dash_table.DataTable`, e.g.
-     * `df.to_dict("records")`).
+     * `df.to_dict("records")`). A cell can hold components, e.g.
+     * `html.Img(src=..., alt=...)` or `dc.Tag(...)`: search and sorting use
+     * their text.
      */
-    data: PropTypes.arrayOf(PropTypes.object),
+    data: PropTypes.arrayOf(PropTypes.objectOf(PropTypes.oneOfType([PropTypes.node, PropTypes.any]))),
 
     /**
      * The columns: a list of dicts (as for `DataTable`) with `id` and
      * optionally `name` (the heading), `type` ("numeric" sorts by value;
-     * columns of numbers are numeric anyway), `sortable`, `action` (each
-     * cell is a button; clicks set `cell_clicked`) and `action_label` (the
-     * buttons' label for screen readers), showing those columns in that
-     * order; or a dict of {key: heading}, relabelling the data's columns.
-     * Defaults to the data's keys.
+     * columns of numbers are numeric anyway, and text in a numeric column
+     * sorts by the number in it), `format` (as for `DataTable`: a
+     * `dash_table.Format`, e.g. `FormatTemplate.money(2)` or
+     * `Format(precision=1, scheme=Scheme.fixed)`; its `nully` is shown for
+     * missing values), `sortable`, `action` (each cell is a button; clicks
+     * set `cell_clicked`), `action_icon` (with `action`: the cell shows its
+     * value and a button with this icon, from `dash_carbonite.icon()`) and
+     * `action_label` (what the buttons do, for screen readers and, with an
+     * icon, as its tooltip), showing those columns in that order; or a dict
+     * of {key: heading}, relabelling the data's columns. Defaults to the
+     * data's keys.
      */
     columns: PropTypes.oneOfType([
         PropTypes.objectOf(PropTypes.string),
@@ -362,9 +389,20 @@ DataTable.propTypes = {
                 id: PropTypes.string.isRequired,
                 name: PropTypes.string,
                 type: PropTypes.oneOf(["numeric", "text"]),
+                format: PropTypes.shape({
+                    specifier: PropTypes.string,
+                    prefix: PropTypes.number,
+                    locale: PropTypes.object,
+                    nully: PropTypes.any
+                }),
                 sortable: PropTypes.bool,
                 action: PropTypes.bool,
-                action_label: PropTypes.string
+                action_label: PropTypes.string,
+                action_icon: PropTypes.shape({
+                    view_box: PropTypes.string,
+                    svg: PropTypes.string,
+                    size: PropTypes.number
+                })
             })
         )
     ]),

@@ -7,6 +7,9 @@ import pytest
 HERE = Path(__file__).resolve().parent.parent  # py-dash/
 R_LICENSES = HERE.parent / "r-shiny" / "inst" / "licenses"
 
+# Bundled only by Dash (py-dash/src/, not srcjs/core.js)
+DASH_ONLY = {"d3-format-ISC.txt"}
+
 
 def test_license_files_exist():
     assert (HERE / "LICENSE").read_text(encoding="utf-8").startswith("MIT License")
@@ -21,7 +24,8 @@ def test_license_files_exist():
 @pytest.mark.skipif(not R_LICENSES.is_dir(), reason="needs the repository's r-shiny/ (not in an sdist)")
 def test_license_texts_match_the_r_package():
     # The bundles share srcjs/core.js, so they bundle the same third-party
-    # code. Hatchling can only ship files from inside py-dash/, hence copies.
+    # code (and Dash its own, DASH_ONLY). Hatchling can only ship files from
+    # inside py-dash/, hence copies.
     r_texts = {path.name: path.read_bytes() for path in R_LICENSES.glob("*.txt")}
-    dash_texts = {path.name: path.read_bytes() for path in (HERE / "LICENSES").glob("*.txt")}
+    dash_texts = {path.name: path.read_bytes() for path in (HERE / "LICENSES").glob("*.txt") if path.name not in DASH_ONLY}
     assert dash_texts == r_texts

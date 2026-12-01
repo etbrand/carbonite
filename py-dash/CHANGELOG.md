@@ -22,10 +22,13 @@ Shiny package [carbonite](https://github.com/etbrand/carbonite).
   notifications (`Notifications` with `toast()` and `remove_toast()`),
   `ProgressBar`, `ProgressIndicator`.
 - **Data:** `DataTable`, with sorting, search, paging, row selection by key,
-  batch actions, expandable rows and clickable cells, using
-  `dash_table.DataTable`'s names where they mean the same thing.
+  batch actions, expandable rows, clickable cells (or icon buttons beside
+  their values), components in cells, and column formats (`dash_table.Format`),
+  using `dash_table.DataTable`'s names where they mean the same thing.
 
-Choice values can be of any type, commas included. Bundled with fixes for
+Choice values can be of any type, commas included. The text and choice
+inputs take `hide_label`, for an input labelled for screen readers only. Bundled with fixes for
 Carbon issues, among them number input editing, range slider dragging,
-date picker limits and calendar placement, file type filtering, and the
-data table's batch Cancel.
+date picker limits and calendar placement, file type filtering, the data
+table's batch Cancel, and the multi-select's placeholder (shown only while
+nothing is chosen).
