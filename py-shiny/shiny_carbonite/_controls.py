@@ -5,7 +5,7 @@ update messages are the same."""
 from __future__ import annotations
 
 from dataclasses import dataclass, field
-from typing import Any, Literal, Optional, Sequence
+from typing import Literal, Optional, Sequence
 
 from htmltools import Tag, TagChild, TagList, tags
 from shiny.module import resolve_id

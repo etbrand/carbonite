@@ -223,3 +223,17 @@ test("the server can set every input, and new choices", async ({ page }) => {
     await page.locator("#radio cds-radio-button", { hasText: "Alpha" }).click();
     await expectValues(page, { radio: "a", clicks: 1 });
 });
+
+test("a hidden label still names its input, in Chrome's accessibility tree", async ({ page }) => {
+    const region = page.locator("#region");
+    // Not shown
+    await expect(region.locator("label")).toHaveClass(/cds--visually-hidden/);
+
+    // Chrome's own accessibility tree (where an aria-label on the element
+    // left the select unnamed): the select inside the element is "Region"
+    const cdp = await page.context().newCDPSession(page);
+    const { nodes } = await cdp.send("Accessibility.getFullAXTree");
+    const comboboxes = nodes.filter(node => node.role?.value === "combobox").map(node => node.name?.value);
+    expect(comboboxes).toContain("Region");
+    await expect(region.locator("select")).toHaveAccessibleName("Region");
+});

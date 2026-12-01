@@ -9,7 +9,7 @@ import random
 import re
 from typing import Any, Literal, Optional
 
-from htmltools import Tag, TagChild, tags
+from htmltools import Tag, TagAttrValue, TagChild, tags
 from shiny.module import resolve_id
 from shiny.session import Session, require_active_session
 from shiny.ui import insert_ui, remove_ui
@@ -326,11 +326,11 @@ def carbon_inline_notification(
     kind: Literal["info", "success", "warning", "error"] = "info",
     close_button: bool = True,
     low_contrast: bool = False,
-    **attrs: Any,
+    **kwargs: TagAttrValue,
 ) -> Tag:
     """A Carbon inline notification: a message banner in the page."""
     check_choice(kind, "kind", NOTIFICATION_KINDS)
-    return _notification_tag("cds-inline-notification", title, subtitle, kind, close_button, low_contrast, attrs)
+    return _notification_tag("cds-inline-notification", title, subtitle, kind, close_button, low_contrast, kwargs)
 
 
 def show_carbon_notification(

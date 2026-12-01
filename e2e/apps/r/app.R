@@ -24,6 +24,7 @@ ui <- carbon_page(
       carbon_dropdown("dropdown", "Dropdown", choices = choices, placeholder = "Choose"),
       carbon_combobox("combo", "Combo box", choices = choices, placeholder = "Choose"),
       carbon_multiselect("multi", "Multi-select", choices = choices, placeholder = "Choose"),
+      carbon_select("region", "Region", choices = choices, hide_label = TRUE),
       carbon_checkbox_group("checks", "Checkboxes", choices = choices),
       carbon_radio_group("radio", "Radio buttons", choices = choices),
       carbon_tabs(

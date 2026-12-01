@@ -11,6 +11,7 @@ carbon_text_input(
   size = c("md", "xs", "sm", "lg"),
   placeholder = NULL,
   helper_text = NULL,
+  hide_label = FALSE,
   ...
 )
 }
@@ -28,6 +29,11 @@ carbon_text_input(
 empty.}
 
 \item{helper_text}{Optional helper text displayed below the input control.}
+
+\item{hide_label}{If \code{TRUE}, hide the label visually: it still names
+the input for screen readers (Carbon's \code{hide-label}). Needs a
+\code{label}. Use it instead of an \code{aria-label}, which can't reach
+the input inside the Carbon element.}
 
 \item{...}{Additional attributes passed to the underlying Carbon
 text input element.}

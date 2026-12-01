@@ -4,7 +4,7 @@ package)."""
 
 from __future__ import annotations
 
-from htmltools import Tag, TagChild, TagList, tags
+from htmltools import Tag, TagAttrValue, TagChild, TagList, tags
 
 from ._dependencies import carbon_dependency, carbon_page_dependency
 from ._icons import carbon_icon, check_icon_name, slot_icon
@@ -49,10 +49,12 @@ def carbon_header(
     )
 
 
-def carbon_panel(id: str, *args: TagChild) -> Tag:
+def carbon_panel(id: str, *args: TagChild, **kwargs: TagAttrValue) -> Tag:
     """A page of a :func:`carbon_page`, shown when the URL's #hash is its
-    ``id`` (e.g. from a :func:`carbon_nav_item` with that route)."""
-    return tags.div(*args, id=id, class_="carbon-panel")
+    ``id`` (e.g. from a :func:`carbon_nav_item` with that route). Keyword
+    arguments are attributes of its ``<div>``, e.g. ``class_`` (added to
+    its own class)."""
+    return tags.div(*args, id=id, **kwargs).add_class("carbon-panel", prepend=True)
 
 
 def carbon_nav_item(route: str, label: TagChild, icon: str | Tag | None = None) -> Tag:
@@ -67,7 +69,7 @@ def carbon_nav_item(route: str, label: TagChild, icon: str | Tag | None = None) 
     )
 
 
-def carbon_sidebar(*args: TagChild, rail: bool = False, **attrs: object) -> Tag:
+def carbon_sidebar(*args: TagChild, rail: bool = False, **kwargs: TagAttrValue) -> Tag:
     """The side navigation of a :func:`carbon_page`: its
     :func:`carbon_nav_item` links. With ``rail=True``, it collapses to a strip
     of icons that expands on hover. Keyword arguments are attributes of the
@@ -77,7 +79,7 @@ def carbon_sidebar(*args: TagChild, rail: bool = False, **attrs: object) -> Tag:
     return build_carbon_tag(
         "cds-side-nav",
         Tag("cds-side-nav-items", *args),
-        attrs={"id": "carbon-sidebar", "collapse-mode": "rail" if rail else None, **attrs},
+        attrs={"id": "carbon-sidebar", "collapse-mode": "rail" if rail else None, **kwargs},
     )
 
 

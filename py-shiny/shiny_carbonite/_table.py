@@ -14,7 +14,7 @@ import weakref
 from dataclasses import dataclass, field
 from typing import Any, Callable, Literal, Mapping, Optional, Sequence
 
-from htmltools import Tag, TagChild, TagList, tags
+from htmltools import Tag, TagAttrValue, TagChild, TagList, tags
 from shiny import reactive, render, ui
 from shiny.module import ResolvedId, resolve_id
 from shiny.session import Session, get_current_session, require_active_session, session_context
@@ -330,7 +330,7 @@ def carbon_table(
     expand_all: bool = False,
     lazy_details: bool = False,
     id: Optional[str] = None,
-    **attrs: Any,
+    **kwargs: TagAttrValue,
 ) -> Tag:
     """A Carbon data table. Use it in the UI, or return it from
     :func:`render_carbon_table`. Sorting, search and paging happen in the
@@ -498,7 +498,7 @@ def carbon_table(
             # so replies meant for an earlier render are ignored
             "data-lazy-details": lazy.token if lazy is not None else None,
             "data-row-key-type": ("index" if row_key is None else "key") if selectable else None,
-            **attrs,
+            **kwargs,
         },
     )
 
@@ -537,7 +537,7 @@ def carbon_table_output(
     initial_columns: Optional[Sequence[str]] = None,
     initial_rows: int = 5,
     size: Literal["md", "xs", "sm", "lg", "xl"] = "md",
-    **attrs: Any,
+    **kwargs: TagAttrValue,
 ) -> Tag:
     """The place for a :func:`render_carbon_table` output. It shows a loading
     skeleton until the table renders, and again while it re-renders.
@@ -576,7 +576,7 @@ def carbon_table_output(
     # Starts in the loading state; srcjs/carbon-table.js toggles it as the
     # output recalculates and renders
     return tags.div(
-        attrs,
+        kwargs,
         ui.output_ui(id, class_="carbon-table-output__table"),
         skeleton,
         class_="carbon-table-output carbon-table-output--loading",

@@ -13,6 +13,7 @@ carbon_multiselect(
   placeholder = NULL,
   helper_text = NULL,
   sort_choices = FALSE,
+  hide_label = FALSE,
   ...
 )
 }
@@ -40,6 +41,11 @@ selected.}
 \item{sort_choices}{Logical indicating whether choices should be sorted
 alphabetically. Defaults to `FALSE`, preserving the order in which
 `choices` are supplied.}
+
+\item{hide_label}{If \code{TRUE}, hide the label visually: it still names
+the input for screen readers (Carbon's \code{hide-label}). Needs a
+\code{label}. Use it instead of an \code{aria-label}, which can't reach
+the input inside the Carbon element.}
 
 \item{...}{Additional attributes passed to the underlying Carbon
 multiselect element.}

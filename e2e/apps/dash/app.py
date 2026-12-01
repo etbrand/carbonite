@@ -39,6 +39,7 @@ app.layout = dc.Page(
                 dc.Dropdown(id="dropdown", label="Dropdown", options=CHOICES, placeholder="Choose"),
                 dc.ComboBox(id="combo", label="Combo box", options=CHOICES, placeholder="Choose"),
                 dc.MultiSelect(id="multi", label="Multi-select", options=CHOICES, placeholder="Choose"),
+                dc.Select(id="region", label="Region", options=CHOICES, hide_label=True),
                 dc.CheckboxGroup(id="checks", label="Checkboxes", options=CHOICES),
                 dc.RadioGroup(id="radio", label="Radio buttons", options=CHOICES),
                 dc.Tabs(

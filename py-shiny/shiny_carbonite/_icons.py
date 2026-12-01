@@ -11,7 +11,7 @@ from functools import cache
 from pathlib import Path
 from typing import Any
 
-from htmltools import HTML, Tag, tags
+from htmltools import HTML, Tag, TagAttrValue, tags
 
 SIZES = (16, 20, 24, 32)
 
@@ -23,7 +23,7 @@ def _data() -> dict[str, Any]:
         return json.load(file)
 
 
-def carbon_icon(name: str, size: int = 16, title: str | None = None, **attrs: Any) -> Tag:
+def carbon_icon(name: str, size: int = 16, title: str | None = None, **kwargs: TagAttrValue) -> Tag:
     """A Carbon icon, as inline SVG.
 
     Parameters
@@ -38,7 +38,7 @@ def carbon_icon(name: str, size: int = 16, title: str | None = None, **attrs: An
     title
         A title, making the icon an image screen readers announce. Without
         one, it's decorative (hidden from them).
-    **attrs
+    **kwargs
         More attributes for the ``<svg>``.
 
     Returns
@@ -67,7 +67,7 @@ def carbon_icon(name: str, size: int = 16, title: str | None = None, **attrs: An
             "aria-hidden": "true" if title is None else None,
             "role": "img" if title is not None else None,
         },
-        attrs,
+        kwargs,
         tags.title(title) if title is not None else None,
         HTML(artwork["svg"]),
     )

@@ -1,0 +1,12 @@
+[
+  {
+    "type": "input",
+    "id": "x",
+    "message": {
+      "disabled": true,
+      "invalidText": "Too long",
+      "helperText": "H",
+      "value": "Set"
+    }
+  }
+]

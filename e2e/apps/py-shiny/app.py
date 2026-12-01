@@ -30,6 +30,7 @@ app_ui = sc.carbon_page(
             sc.carbon_dropdown("dropdown", "Dropdown", choices=CHOICES, placeholder="Choose"),
             sc.carbon_combobox("combo", "Combo box", choices=CHOICES, placeholder="Choose"),
             sc.carbon_multiselect("multi", "Multi-select", choices=CHOICES, placeholder="Choose"),
+            sc.carbon_select("region", "Region", choices=CHOICES, hide_label=True),
             sc.carbon_checkbox_group("checks", "Checkboxes", choices=CHOICES),
             sc.carbon_radio_group("radio", "Radio buttons", choices=CHOICES),
             sc.carbon_tabs(

@@ -1,0 +1,10 @@
+[
+  {
+    "type": "input",
+    "id": "ta",
+    "message": {
+      "disabled": true,
+      "value": "Hi"
+    }
+  }
+]

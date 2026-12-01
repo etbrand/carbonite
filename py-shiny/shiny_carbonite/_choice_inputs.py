@@ -7,13 +7,13 @@ from __future__ import annotations
 
 from typing import Any, Literal, Mapping, Optional, Sequence
 
-from htmltools import Tag, TagChild
+from htmltools import Tag, TagAttrValue, TagChild
 from shiny.module import resolve_id
 from shiny.session import Session, require_active_session
 
 from ._choices import Choices, as_strings, choice_items, choices_message, sub_id, value_indices, values_json
 from ._inputs import INPUT_SIZES, update_carbon_text_input
-from ._utils import build_carbon_tag, check_bool, check_choice, drop_none
+from ._utils import build_carbon_tag, check_bool, check_choice, drop_none, hide_label_attr
 
 # ----------------------------------------------------------------- select
 
@@ -57,7 +57,8 @@ def carbon_select(
     size: Literal["md", "xs", "sm", "lg"] = "md",
     placeholder: Optional[str] = None,
     helper_text: Optional[str] = None,
-    **attrs: Any,
+    hide_label: bool = False,
+    **kwargs: TagAttrValue,
 ) -> Tag:
     """A Carbon select: a native drop-down. Its input is the chosen value (a
     string), or ``""`` while its placeholder shows.
@@ -80,7 +81,12 @@ def carbon_select(
         Text shown while nothing is chosen.
     helper_text
         Text under it.
+    hide_label
+        Hide the label visually; it still names the input for screen readers
+        (Carbon's ``hide-label``). Needs a ``label``: use it rather than an
+        ``aria_label``, which can't reach the input inside the Carbon element.
     """
+    hide_label = hide_label_attr(hide_label, label, kwargs)
     check_choice(size, "size", INPUT_SIZES)
     # Like shiny.ui.input_select(), start on the first choice, unless there's
     # a placeholder to show instead
@@ -100,7 +106,8 @@ def carbon_select(
             "placeholder": placeholder,
             "helper-text": helper_text,
             "label-text": label,
-            **attrs,
+            "hide-label": hide_label,
+            **kwargs,
         },
     )
 
@@ -112,19 +119,24 @@ def update_carbon_select(
     choices: Optional[Choices] = None,
     helper_text: Optional[str] = None,
     session: Optional[Session] = None,
+    **kwargs: Any,
 ) -> None:
     """Change a :func:`carbon_select` from the server: its chosen value, its
-    choices (keeping the chosen value if it's still one), or its texts."""
-    _send_choice_update(id, "labelText", label, choices, selected, helper_text, session)
+    choices (keeping the chosen value if it's still one), or its texts. Other
+    keyword arguments set the element's properties of those names, e.g.
+    ``disabled=True`` (as R's ``...``)."""
+    _send_choice_update(id, "labelText", label, choices, selected, helper_text, session, attrs=kwargs)
 
 
-def _send_choice_update(id, label_key, label, choices, selected, helper_text, session, placeholder=None, as_list=False):
+def _send_choice_update(id, label_key, label, choices, selected, helper_text, session, placeholder=None, as_list=False, attrs=None):
     session = require_active_session(session)
     # As given: a single value stays one, as R sends it
     value = None if selected is None else (as_strings(selected) if as_list and not isinstance(selected, str) else selected)
+    # Other properties first, as R's `...`: the named arguments win
     session.send_input_message(
         id,
-        drop_none(
+        (attrs or {})
+        | drop_none(
             {
                 label_key: label,
                 "value": value,
@@ -145,7 +157,7 @@ def carbon_checkbox_group(
     choices: Choices = (),
     selected: Optional[Sequence[str]] = None,
     helper_text: Optional[str] = None,
-    **attrs: Any,
+    **kwargs: TagAttrValue,
 ) -> Tag:
     """A group of Carbon checkboxes. Its input is the checked values, as
     strings (empty when none is checked)."""
@@ -161,7 +173,7 @@ def carbon_checkbox_group(
     return build_carbon_tag(
         "cds-checkbox-group",
         *items,
-        attrs={"id": resolved, "data-values": values_json(values), "legend-text": label, "helper-text": helper_text, **attrs},
+        attrs={"id": resolved, "data-values": values_json(values), "legend-text": label, "helper-text": helper_text, **kwargs},
     )
 
 
@@ -172,9 +184,12 @@ def update_carbon_checkbox_group(
     selected: Optional[str | Sequence[str]] = None,
     helper_text: Optional[str] = None,
     session: Optional[Session] = None,
+    **kwargs: Any,
 ) -> None:
-    """Change a :func:`carbon_checkbox_group` from the server."""
-    _send_choice_update(id, "legendText", label, choices, selected, helper_text, session)
+    """Change a :func:`carbon_checkbox_group` from the server. Other keyword
+    arguments set the element's properties of those names, e.g.
+    ``disabled=True`` (as R's ``...``)."""
+    _send_choice_update(id, "legendText", label, choices, selected, helper_text, session, attrs=kwargs)
 
 
 def carbon_radio_group(
@@ -183,7 +198,7 @@ def carbon_radio_group(
     choices: Choices = (),
     selected: Optional[str] = None,
     helper_text: Optional[str] = None,
-    **attrs: Any,
+    **kwargs: TagAttrValue,
 ) -> Tag:
     """A group of Carbon radio buttons. Its input is the chosen value, or
     None."""
@@ -204,7 +219,7 @@ def carbon_radio_group(
             "name": resolved,
             "legend-text": label,
             "helper-text": helper_text,
-            **attrs,
+            **kwargs,
         },
     )
 
@@ -216,9 +231,12 @@ def update_carbon_radio_group(
     selected: Optional[str] = None,
     helper_text: Optional[str] = None,
     session: Optional[Session] = None,
+    **kwargs: Any,
 ) -> None:
-    """Change a :func:`carbon_radio_group` from the server."""
-    _send_choice_update(id, "legendText", label, choices, selected, helper_text, session)
+    """Change a :func:`carbon_radio_group` from the server. Other keyword
+    arguments set the element's properties of those names, e.g.
+    ``disabled=True`` (as R's ``...``)."""
+    _send_choice_update(id, "legendText", label, choices, selected, helper_text, session, attrs=kwargs)
 
 
 # -------------------------------------------------------------- list boxes
@@ -236,10 +254,12 @@ def carbon_dropdown(
     size: Literal["md", "xs", "sm", "lg"] = "md",
     placeholder: Optional[str] = None,
     helper_text: Optional[str] = None,
-    **attrs: Any,
+    hide_label: bool = False,
+    **kwargs: TagAttrValue,
 ) -> Tag:
     """A Carbon dropdown. Its input is the chosen value, or ``""`` while its
-    placeholder shows."""
+    placeholder shows. ``hide_label=True`` hides the label but keeps it for screen readers (an ``aria_label`` can't reach the input inside the Carbon element)."""
+    hide_label = hide_label_attr(hide_label, label, kwargs)
     check_choice(size, "size", INPUT_SIZES)
     resolved = resolve_id(id)
     items, values = _list_box_items(resolved, "cds-dropdown", choices, as_strings(selected)[:1])
@@ -250,10 +270,11 @@ def carbon_dropdown(
             "id": resolved,
             "data-values": values_json(values),
             "title-text": label,
+            "hide-label": hide_label,
             "label": placeholder,
             "size": size,
             "helper-text": helper_text,
-            **attrs,
+            **kwargs,
         },
     )
 
@@ -266,10 +287,12 @@ def carbon_combobox(
     size: Literal["md", "xs", "sm", "lg"] = "md",
     placeholder: Optional[str] = None,
     helper_text: Optional[str] = None,
-    **attrs: Any,
+    hide_label: bool = False,
+    **kwargs: TagAttrValue,
 ) -> Tag:
     """A Carbon combo box: a dropdown the user can type in to filter its
-    choices. Its input is the chosen value, or ``""``."""
+    choices. Its input is the chosen value, or ``""``. ``hide_label=True`` hides the label but keeps it for screen readers (an ``aria_label`` can't reach the input inside the Carbon element)."""
+    hide_label = hide_label_attr(hide_label, label, kwargs)
     check_choice(size, "size", INPUT_SIZES)
     resolved = resolve_id(id)
     chosen = as_strings(selected)[:1]
@@ -282,6 +305,7 @@ def carbon_combobox(
             "id": resolved,
             "data-values": values_json(values),
             "title-text": label,
+            "hide-label": hide_label,
             "label": placeholder,
             # The combo box's value comes from this attribute: the item's index
             "value": value[0] if value else None,
@@ -289,7 +313,7 @@ def carbon_combobox(
             "helper-text": helper_text,
             # Hide the choices that don't match the text
             "should-filter-item": True,
-            **attrs,
+            **kwargs,
         },
     )
 
@@ -303,10 +327,12 @@ def carbon_multiselect(
     placeholder: Optional[str] = None,
     helper_text: Optional[str] = None,
     sort_choices: bool = False,
-    **attrs: Any,
+    hide_label: bool = False,
+    **kwargs: TagAttrValue,
 ) -> Tag:
     """A Carbon multi-select. Its input is the chosen values, as strings, or
-    None when none is chosen."""
+    None when none is chosen. ``hide_label=True`` hides the label but keeps it for screen readers (an ``aria_label`` can't reach the input inside the Carbon element)."""
+    hide_label = hide_label_attr(hide_label, label, kwargs)
     check_choice(size, "size", INPUT_SIZES)
     resolved = resolve_id(id)
     chosen = as_strings(selected)
@@ -319,6 +345,7 @@ def carbon_multiselect(
             "id": resolved,
             "data-values": values_json(values),
             "title-text": label,
+            "hide-label": hide_label,
             "label": placeholder,
             # The chosen items' indices, comma-separated, as Carbon keeps them
             "value": ",".join(value) if value else None,
@@ -326,7 +353,7 @@ def carbon_multiselect(
             "helper-text": helper_text,
             # An attribute, so Carbon doesn't reorder items on first render
             "selection-feedback": None if sort_choices else "fixed",
-            **attrs,
+            **kwargs,
         },
     )
 
@@ -345,9 +372,12 @@ def update_carbon_dropdown(
     placeholder: Optional[str] = None,
     helper_text: Optional[str] = None,
     session: Optional[Session] = None,
+    **kwargs: Any,
 ) -> None:
-    """Change a :func:`carbon_dropdown` from the server."""
-    _send_choice_update(id, "titleText", label, choices, _single(selected), helper_text, session, placeholder)
+    """Change a :func:`carbon_dropdown` from the server. Other keyword
+    arguments set the element's properties of those names, e.g.
+    ``disabled=True`` (as R's ``...``)."""
+    _send_choice_update(id, "titleText", label, choices, _single(selected), helper_text, session, placeholder, attrs=kwargs)
 
 
 def update_carbon_combobox(
@@ -358,9 +388,12 @@ def update_carbon_combobox(
     placeholder: Optional[str] = None,
     helper_text: Optional[str] = None,
     session: Optional[Session] = None,
+    **kwargs: Any,
 ) -> None:
-    """Change a :func:`carbon_combobox` from the server."""
-    _send_choice_update(id, "titleText", label, choices, _single(selected), helper_text, session, placeholder)
+    """Change a :func:`carbon_combobox` from the server. Other keyword
+    arguments set the element's properties of those names, e.g.
+    ``disabled=True`` (as R's ``...``)."""
+    _send_choice_update(id, "titleText", label, choices, _single(selected), helper_text, session, placeholder, attrs=kwargs)
 
 
 def update_carbon_multiselect(
@@ -371,10 +404,13 @@ def update_carbon_multiselect(
     placeholder: Optional[str] = None,
     helper_text: Optional[str] = None,
     session: Optional[Session] = None,
+    **kwargs: Any,
 ) -> None:
-    """Change a :func:`carbon_multiselect` from the server."""
+    """Change a :func:`carbon_multiselect` from the server. Other keyword
+    arguments set the element's properties of those names, e.g.
+    ``disabled=True`` (as R's ``...``)."""
     # The values themselves: the JS finds their items
-    _send_choice_update(id, "titleText", label, choices, selected, helper_text, session, placeholder, as_list=True)
+    _send_choice_update(id, "titleText", label, choices, selected, helper_text, session, placeholder, as_list=True, attrs=kwargs)
 
 
 # ------------------------------------------------------------ other inputs
@@ -397,16 +433,19 @@ def carbon_number_input(
     size: Literal["md", "sm", "lg"] = "md",
     placeholder: Optional[str] = None,
     helper_text: Optional[str] = None,
-    **attrs: Any,
+    hide_label: bool = False,
+    **kwargs: TagAttrValue,
 ) -> Tag:
     """A Carbon number input, with step buttons. Its input is the number, or
-    None while it's empty."""
+    None while it's empty. ``hide_label=True`` hides the label but keeps it for screen readers (an ``aria_label`` can't reach the input inside the Carbon element)."""
+    hide_label = hide_label_attr(hide_label, label, kwargs)
     check_choice(size, "size", ("md", "sm", "lg"))
     return build_carbon_tag(
         "cds-number-input",
         attrs={
             "id": resolve_id(id),
             "label": label,
+            "hide-label": hide_label,
             "value": _number(value),
             "min": _number(min),
             "max": _number(max),
@@ -414,7 +453,7 @@ def carbon_number_input(
             "size": size,
             "placeholder": placeholder,
             "helper-text": helper_text,
-            **attrs,
+            **kwargs,
         },
     )
 
@@ -430,12 +469,16 @@ def update_carbon_number_input(
     placeholder: Optional[str] = None,
     helper_text: Optional[str] = None,
     session: Optional[Session] = None,
+    **kwargs: Any,
 ) -> None:
-    """Change a :func:`carbon_number_input` from the server."""
+    """Change a :func:`carbon_number_input` from the server. Other keyword
+    arguments set the element's properties of those names, e.g.
+    ``disabled=True`` (as R's ``...``)."""
     session = require_active_session(session)
     session.send_input_message(
         id,
-        drop_none(
+        kwargs
+        | drop_none(
             {
                 "value": value,
                 "label": label,
@@ -457,7 +500,7 @@ def carbon_toggle(
     on_label: str = "On",
     off_label: str = "Off",
     size: Literal["md", "sm"] = "md",
-    **attrs: Any,
+    **kwargs: TagAttrValue,
 ) -> Tag:
     """A Carbon toggle (switch). Its input is True or False."""
     check_choice(size, "size", ("md", "sm"))
@@ -472,7 +515,7 @@ def carbon_toggle(
             "label-b": off_label,
             # Carbon's default (medium) size is no size attribute
             "size": "sm" if size == "sm" else None,
-            **attrs,
+            **kwargs,
         },
     )
 
@@ -484,12 +527,15 @@ def update_carbon_toggle(
     on_label: Optional[str] = None,
     off_label: Optional[str] = None,
     session: Optional[Session] = None,
+    **kwargs: Any,
 ) -> None:
-    """Change a :func:`carbon_toggle` from the server."""
+    """Change a :func:`carbon_toggle` from the server. Other keyword arguments
+    set the element's properties of those names, e.g. ``disabled=True`` (as R's
+    ``...``)."""
     if value is not None:
         check_bool(value, "value")
     session = require_active_session(session)
-    session.send_input_message(id, drop_none({"toggled": value, "labelText": label, "labelA": on_label, "labelB": off_label}))
+    session.send_input_message(id, kwargs | drop_none({"toggled": value, "labelText": label, "labelA": on_label, "labelB": off_label}))
 
 
 def carbon_textarea(
@@ -501,11 +547,13 @@ def carbon_textarea(
     helper_text: Optional[str] = None,
     max_count: Optional[int] = None,
     count_by: Literal["character", "word"] = "character",
-    **attrs: Any,
+    hide_label: bool = False,
+    **kwargs: TagAttrValue,
 ) -> Tag:
     """A Carbon text area: multi-line text. Its input is the text, updated as
     the user types. With ``max_count``, it shows a counter of characters or
-    words (``count_by``), and stops the user at the limit."""
+    words (``count_by``), and stops the user at the limit. ``hide_label=True`` hides the label but keeps it for screen readers (an ``aria_label`` can't reach the input inside the Carbon element)."""
+    hide_label = hide_label_attr(hide_label, label, kwargs)
     check_choice(count_by, "count_by", ("character", "word"))
     if not isinstance(rows, int) or isinstance(rows, bool) or rows < 1:
         raise ValueError("`rows` must be a whole number of at least 1.")
@@ -516,6 +564,7 @@ def carbon_textarea(
         attrs={
             "id": resolve_id(id),
             "label": label,
+            "hide-label": hide_label,
             "rows": rows,
             "placeholder": placeholder,
             "helper-text": helper_text,
@@ -523,7 +572,7 @@ def carbon_textarea(
             "max-count": max_count,
             "counter-mode": count_by if max_count is not None else None,
             "value": value,
-            **attrs,
+            **kwargs,
         },
     )
 
@@ -534,10 +583,13 @@ def update_carbon_textarea(
     placeholder: Optional[str] = None,
     helper_text: Optional[str] = None,
     session: Optional[Session] = None,
+    **kwargs: Any,
 ) -> None:
-    """Change a :func:`carbon_textarea` from the server."""
+    """Change a :func:`carbon_textarea` from the server. Other keyword
+    arguments set the element's properties of those names, e.g.
+    ``disabled=True`` (as R's ``...``)."""
     # The same element properties and binding as a text input
-    update_carbon_text_input(id, value=value, placeholder=placeholder, helper_text=helper_text, session=session)
+    update_carbon_text_input(id, value=value, placeholder=placeholder, helper_text=helper_text, session=session, **kwargs)
 
 
 def carbon_password_input(
@@ -550,16 +602,19 @@ def carbon_password_input(
     show_password_label: str = "Show password",
     hide_password_label: str = "Hide password",
     autocomplete: str = "current-password",
-    **attrs: Any,
+    hide_label: bool = False,
+    **kwargs: TagAttrValue,
 ) -> Tag:
     """A Carbon password input: its text hidden, with a button to show it. Its
-    input is the text, updated as the user types."""
+    input is the text, updated as the user types. ``hide_label=True`` hides the label but keeps it for screen readers (an ``aria_label`` can't reach the input inside the Carbon element)."""
+    hide_label = hide_label_attr(hide_label, label, kwargs)
     check_choice(size, "size", INPUT_SIZES)
     return build_carbon_tag(
         "cds-password-input",
         attrs={
             "id": resolve_id(id),
             "label": label,
+            "hide-label": hide_label,
             "value": value,
             "size": size,
             "placeholder": placeholder,
@@ -567,7 +622,7 @@ def carbon_password_input(
             "show-password-label": show_password_label,
             "hide-password-label": hide_password_label,
             "autocomplete": autocomplete,
-            **attrs,
+            **kwargs,
         },
     )
 
@@ -578,6 +633,9 @@ def update_carbon_password_input(
     placeholder: Optional[str] = None,
     helper_text: Optional[str] = None,
     session: Optional[Session] = None,
+    **kwargs: Any,
 ) -> None:
-    """Change a :func:`carbon_password_input` from the server."""
-    update_carbon_text_input(id, value=value, placeholder=placeholder, helper_text=helper_text, session=session)
+    """Change a :func:`carbon_password_input` from the server. Other keyword
+    arguments set the element's properties of those names, e.g.
+    ``disabled=True`` (as R's ``...``)."""
+    update_carbon_text_input(id, value=value, placeholder=placeholder, helper_text=helper_text, session=session, **kwargs)

@@ -8,7 +8,7 @@ import warnings
 from dataclasses import dataclass, field
 from typing import Any, Literal, Optional
 
-from htmltools import Tag, TagChild, TagList, tags
+from htmltools import Tag, TagAttrValue, TagChild, TagList, tags
 from shiny.module import resolve_id
 from shiny.session import Session, require_active_session
 
@@ -124,16 +124,16 @@ def carbon_tag(
     disabled: bool = False,
     id: Optional[str] = None,
     dismissible: bool = False,
-    **attrs: Any,
+    **kwargs: TagAttrValue,
 ) -> Tag:
     """A Carbon tag: a small label, e.g. a status or a category. With
     ``dismissible=True``, a :func:`carbon_dismissible_tag` (needs ``id``)."""
     check_choice(type, "type", TAG_TYPES)
     check_choice(size, "size", TAG_SIZES)
     if dismissible:
-        return carbon_dismissible_tag(id, label, type=type, size=size, icon=icon, disabled=disabled, **attrs)  # type: ignore[arg-type]
+        return carbon_dismissible_tag(id, label, type=type, size=size, icon=icon, disabled=disabled, **kwargs)  # type: ignore[arg-type]
     shared, icon_tag = _tag_attrs(size, disabled, icon)
-    return build_carbon_tag("cds-tag", icon_tag, label, attrs={"id": _id(id), "type": type, **shared, **attrs})
+    return build_carbon_tag("cds-tag", icon_tag, label, attrs={"id": _id(id), "type": type, **shared, **kwargs})
 
 
 def carbon_dismissible_tag(
@@ -143,14 +143,14 @@ def carbon_dismissible_tag(
     size: Literal["md", "sm", "lg"] = "md",
     icon: str | Tag | None = None,
     disabled: bool = False,
-    **attrs: Any,
+    **kwargs: TagAttrValue,
 ) -> Tag:
     """A Carbon tag with a close button. Its input is True once the user has
     closed it."""
     check_choice(type, "type", TAG_TYPES)
     check_choice(size, "size", TAG_SIZES)
     shared, icon_tag = _tag_attrs(size, disabled, icon)
-    return build_carbon_tag("cds-dismissible-tag", icon_tag, attrs={"id": resolve_id(id), "type": type, "text": _text(label), **shared, **attrs})
+    return build_carbon_tag("cds-dismissible-tag", icon_tag, attrs={"id": resolve_id(id), "type": type, "text": _text(label), **shared, **kwargs})
 
 
 def carbon_selectable_tag(
@@ -160,14 +160,14 @@ def carbon_selectable_tag(
     size: Literal["md", "sm", "lg"] = "md",
     icon: str | Tag | None = None,
     disabled: bool = False,
-    **attrs: Any,
+    **kwargs: TagAttrValue,
 ) -> Tag:
     """A Carbon tag the user can select and deselect, e.g. a filter. Its
     input is True while it's selected."""
     check_choice(size, "size", TAG_SIZES)
     check_bool(selected, "selected")
     shared, icon_tag = _tag_attrs(size, disabled, icon)
-    return build_carbon_tag("cds-selectable-tag", icon_tag, attrs={"id": resolve_id(id), "text": _text(label), "selected": selected, **shared, **attrs})
+    return build_carbon_tag("cds-selectable-tag", icon_tag, attrs={"id": resolve_id(id), "text": _text(label), "selected": selected, **shared, **kwargs})
 
 
 def carbon_operational_tag(
@@ -177,13 +177,13 @@ def carbon_operational_tag(
     size: Literal["md", "sm", "lg"] = "md",
     icon: str | Tag | None = None,
     disabled: bool = False,
-    **attrs: Any,
+    **kwargs: TagAttrValue,
 ) -> Tag:
     """A Carbon tag that acts as a button. Its input counts its clicks."""
     check_choice(type, "type", TAG_TYPES)
     check_choice(size, "size", TAG_SIZES)
     shared, icon_tag = _tag_attrs(size, disabled, icon)
-    return build_carbon_tag("cds-operational-tag", icon_tag, attrs={"id": resolve_id(id), "type": type, "text": _text(label), **shared, **attrs})
+    return build_carbon_tag("cds-operational-tag", icon_tag, attrs={"id": resolve_id(id), "type": type, "text": _text(label), **shared, **kwargs})
 
 
 def update_carbon_tag(
@@ -211,12 +211,12 @@ def update_carbon_tag(
 # ------------------------------------------------------------------ tiles
 
 
-def carbon_tile(*args: TagChild, href: Optional[str] = None, id: Optional[str] = None, **attrs: Any) -> Tag:
+def carbon_tile(*args: TagChild, href: Optional[str] = None, id: Optional[str] = None, **kwargs: TagAttrValue) -> Tag:
     """A Carbon tile: a box for content. With ``href``, the whole tile is a
     link."""
     if href is not None and not isinstance(href, str):
         raise TypeError("`href` must be a single string or None.")
-    return build_carbon_tag("cds-tile" if href is None else "cds-clickable-tile", *args, attrs={"id": _id(id), "href": href, **attrs})
+    return build_carbon_tag("cds-tile" if href is None else "cds-clickable-tile", *args, attrs={"id": _id(id), "href": href, **kwargs})
 
 
 def carbon_expandable_tile(
@@ -225,7 +225,7 @@ def carbon_expandable_tile(
     expanded: bool = False,
     interactive: bool = False,
     id: Optional[str] = None,
-    **attrs: Any,
+    **kwargs: TagAttrValue,
 ) -> Tag:
     """A Carbon tile that expands to show more. With an ``id``, it's an input:
     True while it's expanded.
@@ -246,7 +246,7 @@ def carbon_expandable_tile(
         "cds-expandable-tile",
         Tag("cds-tile-above-the-fold-content", {"slot": "above-the-fold-content"}, summary),
         Tag("cds-tile-below-the-fold-content", *args),
-        attrs={"id": _id(id), "expanded": expanded, "with-interactive": interactive, **attrs},
+        attrs={"id": _id(id), "expanded": expanded, "with-interactive": interactive, **kwargs},
     )
 
 
@@ -258,7 +258,7 @@ def update_carbon_expandable_tile(id: str, expanded: bool, session: Optional[Ses
 # -------------------------------------------------------------- accordion
 
 
-def carbon_accordion_item(title: TagChild, *args: TagChild, open: bool = False, disabled: bool = False, id: Optional[str] = None, **attrs: Any) -> Tag:
+def carbon_accordion_item(title: TagChild, *args: TagChild, open: bool = False, disabled: bool = False, id: Optional[str] = None, **kwargs: TagAttrValue) -> Tag:
     """An item of a :func:`carbon_accordion`: a title that opens to show its
     content. With an ``id``, it's an input: True while it's open."""
     check_bool(open, "open")
@@ -269,7 +269,7 @@ def carbon_accordion_item(title: TagChild, *args: TagChild, open: bool = False, 
         "cds-accordion-item",
         tags.span(title, slot="title"),
         *args,
-        attrs={"id": _id(id), "open": open, "disabled": disabled, **attrs},
+        attrs={"id": _id(id), "open": open, "disabled": disabled, **kwargs},
     )
 
 
@@ -284,7 +284,7 @@ def carbon_accordion(
     align: Literal["end", "start"] = "end",
     flush: bool = False,
     id: Optional[str] = None,
-    **attrs: Any,
+    **kwargs: TagAttrValue,
 ) -> Tag:
     """A Carbon accordion: a list of :func:`carbon_accordion_item`s."""
     check_choice(size, "size", TAG_SIZES)
@@ -295,4 +295,4 @@ def carbon_accordion(
     if not all(isinstance(item, Tag) and item.name == "cds-accordion-item" for item in args):
         raise TypeError("Every argument to carbon_accordion() must be a carbon_accordion_item().")
     # Carbon passes size, alignment and flush on to the items itself
-    return build_carbon_tag("cds-accordion", *args, attrs={"id": _id(id), "size": size, "alignment": align, "isflush": flush, **attrs})
+    return build_carbon_tag("cds-accordion", *args, attrs={"id": _id(id), "size": size, "alignment": align, "isflush": flush, **kwargs})

@@ -13,6 +13,7 @@ carbon_textarea(
   helper_text = NULL,
   max_count = NULL,
   count_by = c("character", "word"),
+  hide_label = FALSE,
   ...
 )
 }
@@ -36,6 +37,11 @@ counter.}
 
 \item{count_by}{What \code{max_count} counts: \code{"character"} or
 \code{"word"}.}
+
+\item{hide_label}{If \code{TRUE}, hide the label visually: it still names
+the input for screen readers (Carbon's \code{hide-label}). Needs a
+\code{label}. Use it instead of an \code{aria-label}, which can't reach
+the input inside the Carbon element.}
 
 \item{...}{Additional attributes passed to the underlying
 \code{cds-textarea} element, e.g. \code{disabled = NA}.}

@@ -1,0 +1,10 @@
+[
+  {
+    "type": "input",
+    "id": "s",
+    "message": {
+      "disabled": true,
+      "value": "a"
+    }
+  }
+]

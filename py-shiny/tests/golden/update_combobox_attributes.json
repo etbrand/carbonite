@@ -1,0 +1,9 @@
+[
+  {
+    "type": "input",
+    "id": "cb",
+    "message": {
+      "invalid": true
+    }
+  }
+]

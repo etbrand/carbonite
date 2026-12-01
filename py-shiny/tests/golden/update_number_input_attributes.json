@@ -1,0 +1,10 @@
+[
+  {
+    "type": "input",
+    "id": "n",
+    "message": {
+      "readonly": true,
+      "value": 3
+    }
+  }
+]

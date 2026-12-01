@@ -26,6 +26,10 @@
 #' @param placeholder Optional placeholder text displayed when no value is
 #'   selected.
 #' @param helper_text Optional helper text displayed with the input.
+#' @param hide_label If \code{TRUE}, hide the label visually: it still names
+#'   the input for screen readers (Carbon's \code{hide-label}). Needs a
+#'   \code{label}. Use it instead of an \code{aria-label}, which can't reach
+#'   the input inside the Carbon element.
 #' @param ... Additional attributes passed to the underlying Carbon dropdown
 #'   element.
 #'
@@ -52,8 +56,10 @@ carbon_dropdown <- function(
   size = c("md", "xs", "sm", "lg"),
   placeholder = NULL,
   helper_text = NULL,
+  hide_label = FALSE,
   ...
 ) {
+  hide_label <- .hide_label_attr(hide_label, label, list(...))
   size <- match.arg(size)
   items <- .create_items(inputId, "cds-dropdown", choices, selected)
 
@@ -64,6 +70,7 @@ carbon_dropdown <- function(
         id = inputId,
         `data-values` = .values_json(items$values),
         `title-text` = label,
+        `hide-label` = hide_label,
         label = placeholder,
         size = size,
         `helper-text` = helper_text,
@@ -93,6 +100,10 @@ carbon_dropdown <- function(
 #' @param placeholder Optional placeholder text displayed when no value is
 #'   selected.
 #' @param helper_text Optional helper text displayed with the input.
+#' @param hide_label If \code{TRUE}, hide the label visually: it still names
+#'   the input for screen readers (Carbon's \code{hide-label}). Needs a
+#'   \code{label}. Use it instead of an \code{aria-label}, which can't reach
+#'   the input inside the Carbon element.
 #' @param ... Additional attributes passed to the underlying Carbon combo
 #'   box element.
 #'
@@ -119,8 +130,10 @@ carbon_combobox <- function(
   size = c("md", "xs", "sm", "lg"),
   placeholder = NULL,
   helper_text = NULL,
+  hide_label = FALSE,
   ...
 ) {
+  hide_label <- .hide_label_attr(hide_label, label, list(...))
   size <- match.arg(size)
   items <- .create_items(inputId, "cds-combo-box", choices, selected)
   value <- .value_indices(items$values, selected)
@@ -132,6 +145,7 @@ carbon_combobox <- function(
         id = inputId,
         `data-values` = .values_json(items$values),
         `title-text` = label,
+        `hide-label` = hide_label,
         label = placeholder,
         # Marking the item selected isn't enough: the combo box's value (and
         # so the Shiny input) comes from this attribute: the item's index
@@ -168,6 +182,10 @@ carbon_combobox <- function(
 #' @param sort_choices Logical indicating whether choices should be sorted
 #'   alphabetically. Defaults to `FALSE`, preserving the order in which
 #'   `choices` are supplied.
+#' @param hide_label If \code{TRUE}, hide the label visually: it still names
+#'   the input for screen readers (Carbon's \code{hide-label}). Needs a
+#'   \code{label}. Use it instead of an \code{aria-label}, which can't reach
+#'   the input inside the Carbon element.
 #' @param ... Additional attributes passed to the underlying Carbon
 #'   multiselect element.
 #'
@@ -196,8 +214,10 @@ carbon_multiselect <- function(
   placeholder = NULL,
   helper_text = NULL,
   sort_choices = FALSE,
+  hide_label = FALSE,
   ...
 ) {
+  hide_label <- .hide_label_attr(hide_label, label, list(...))
   size <- match.arg(size)
   items <- .create_items(inputId, "cds-multi-select", choices, selected)
   value <- .value_indices(items$values, selected)
@@ -209,6 +229,7 @@ carbon_multiselect <- function(
         id = inputId,
         `data-values` = .values_json(items$values),
         `title-text` = label,
+        `hide-label` = hide_label,
         label = placeholder,
         # The chosen items' indices, comma-separated, as Carbon keeps them
         value = if (length(value)) paste(value, collapse = ","),

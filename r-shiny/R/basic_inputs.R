@@ -104,6 +104,10 @@ carbon_button <- function(
 #'   starts empty, showing the placeholder, and the input is \code{""} until
 #'   the user picks a choice.
 #' @param helper_text Optional helper text displayed below input.
+#' @param hide_label If \code{TRUE}, hide the label visually: it still names
+#'   the input for screen readers (Carbon's \code{hide-label}). Needs a
+#'   \code{label}. Use it instead of an \code{aria-label}, which can't reach
+#'   the input inside the Carbon element.
 #' @param ... Additional attributes passed to the underlying Carbon
 #'   select element.
 #'
@@ -144,8 +148,10 @@ carbon_select <- function(
   size = c("md", "xs", "sm", "lg"),
   placeholder = NULL,
   helper_text = NULL,
+  hide_label = FALSE,
   ...
 ) {
+  hide_label <- .hide_label_attr(hide_label, label, list(...))
   size <- match.arg(size)
 
   # Like shiny::selectInput(), start on the first choice, unless there's a
@@ -168,6 +174,7 @@ carbon_select <- function(
         placeholder = placeholder,
         `helper-text` = helper_text,
         `label-text` = label,
+        `hide-label` = hide_label,
         items$items
       ),
       list(...)
@@ -188,6 +195,10 @@ carbon_select <- function(
 #' @param placeholder Optional placeholder text displayed when the input is
 #'   empty.
 #' @param helper_text Optional helper text displayed below the input control.
+#' @param hide_label If \code{TRUE}, hide the label visually: it still names
+#'   the input for screen readers (Carbon's \code{hide-label}). Needs a
+#'   \code{label}. Use it instead of an \code{aria-label}, which can't reach
+#'   the input inside the Carbon element.
 #' @param ... Additional attributes passed to the underlying Carbon
 #'   text input element.
 #'
@@ -226,8 +237,10 @@ carbon_text_input <- function(
   size = c("md", "xs", "sm", "lg"),
   placeholder = NULL,
   helper_text = NULL,
+  hide_label = FALSE,
   ...
 ) {
+  hide_label <- .hide_label_attr(hide_label, label, list(...))
   size <- match.arg(size)
   .build_carbon_tag(
     "cds-text-input",
@@ -235,6 +248,7 @@ carbon_text_input <- function(
       list(
         id = inputId,
         label = label,
+        `hide-label` = hide_label,
         value = value,
         size = size,
         placeholder = placeholder,
@@ -408,6 +422,10 @@ carbon_checkbox_group <- function(
 #' @param placeholder Optional placeholder text displayed when the input is
 #'   empty.
 #' @param helper_text Optional helper text displayed below the input control.
+#' @param hide_label If \code{TRUE}, hide the label visually: it still names
+#'   the input for screen readers (Carbon's \code{hide-label}). Needs a
+#'   \code{label}. Use it instead of an \code{aria-label}, which can't reach
+#'   the input inside the Carbon element.
 #' @param ... Additional attributes passed to the underlying Carbon
 #'   number input element.
 #'
@@ -463,8 +481,10 @@ carbon_number_input <- function(
   size = c("md", "sm", "lg"),
   placeholder = NULL,
   helper_text = NULL,
+  hide_label = FALSE,
   ...
 ) {
+  hide_label <- .hide_label_attr(hide_label, label, list(...))
   size <- match.arg(size)
   .build_carbon_tag(
     "cds-number-input",
@@ -472,6 +492,7 @@ carbon_number_input <- function(
       list(
         id = inputId,
         label = label,
+        `hide-label` = hide_label,
         value = value,
         min = min,
         max = max,

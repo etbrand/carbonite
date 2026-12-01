@@ -111,3 +111,39 @@ print2 <- function(...) {
     }
   }))
 }
+
+# The `hide-label` attribute for `hide_label`: Carbon's own, which keeps the
+# label as the input's accessible name but hides it visually. Hiding needs a
+# label to keep. An `aria-label` (or `aria-labelledby`) in `...` would sit on
+# the Carbon element, while the control it should name is in the element's
+# shadow DOM, so it never reaches it: point to `label` and `hide_label`.
+.hide_label_attr <- function(hide_label, label, dots, call = rlang::caller_env()) {
+  if (!rlang::is_bool(hide_label)) {
+    cli::cli_abort("{.arg hide_label} must be {.code TRUE} or {.code FALSE}.", call = call)
+  }
+
+  aria <- grep("^aria[-_]label(ledby)?$", names(dots), ignore.case = TRUE, value = TRUE)
+  if (length(aria) > 0) {
+    cli::cli_abort(
+      c(
+        "{.arg {aria[[1]]}} doesn't name this input: Carbon keeps the input in its shadow DOM, out of the attribute's reach.",
+        "i" = "Give it a {.arg label}, with {.code hide_label = TRUE} to hide the label but keep it for screen readers."
+      ),
+      call = call
+    )
+  }
+
+  empty <- is.null(label) ||
+    (is.atomic(label) && (length(label) == 0 || all(is.na(label) | !nzchar(trimws(as.character(label))))))
+  if (hide_label && empty) {
+    cli::cli_abort(
+      c(
+        "{.code hide_label = TRUE} needs a {.arg label}.",
+        "i" = "The hidden label is what names the input for screen readers."
+      ),
+      call = call
+    )
+  }
+
+  if (hide_label) NA
+}

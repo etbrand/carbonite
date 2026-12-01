@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import re
 from typing import Any
 
 from htmltools import Tag, TagChild
@@ -37,3 +38,29 @@ def check_bool(value: object, arg: str) -> bool:
 def drop_none(message: dict[str, Any]) -> dict[str, Any]:
     """An update message without the values not given."""
     return {key: value for key, value in message.items() if value is not None}
+
+
+_ARIA_LABEL = re.compile(r"aria[-_]label(ledby)?_?", re.IGNORECASE)
+
+
+def hide_label_attr(hide_label: object, label: object, kwargs: dict[str, Any]) -> bool:
+    """The ``hide-label`` attribute for ``hide_label``: Carbon's own, which
+    keeps the label as the input's accessible name but hides it visually.
+
+    Hiding needs a label to keep. An ``aria-label`` (or ``aria-labelledby``)
+    among the attributes would sit on the Carbon element, while the control
+    it should name is in the element's shadow DOM, so it never reaches it:
+    point to ``label`` and ``hide_label`` instead.
+    """
+    check_bool(hide_label, "hide_label")
+    aria = [name for name in kwargs if _ARIA_LABEL.fullmatch(name)]
+    if aria:
+        raise ValueError(
+            f"`{aria[0]}` doesn't name this input: Carbon keeps the input in its shadow DOM, "
+            "out of the attribute's reach. Give it a `label`, with `hide_label=True` to hide "
+            "the label but keep it for screen readers."
+        )
+    empty = label is None or (isinstance(label, str) and not label.strip())
+    if hide_label and empty:
+        raise ValueError("`hide_label=True` needs a `label`: the hidden label is what names the input for screen readers.")
+    return bool(hide_label)

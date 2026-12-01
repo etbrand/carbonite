@@ -1,0 +1,10 @@
+[
+  {
+    "type": "input",
+    "id": "t",
+    "message": {
+      "disabled": true,
+      "toggled": false
+    }
+  }
+]

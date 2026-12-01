@@ -14,6 +14,7 @@ carbon_password_input(
   show_password_label = "Show password",
   hide_password_label = "Hide password",
   autocomplete = "current-password",
+  hide_label = FALSE,
   ...
 )
 }
@@ -38,6 +39,11 @@ tooltip and accessible name, e.g. for translation.}
 \item{autocomplete}{What browsers may autofill: \code{"current-password"}
 (the default) for signing in, \code{"new-password"} for choosing a
 password, or \code{"off"}.}
+
+\item{hide_label}{If \code{TRUE}, hide the label visually: it still names
+the input for screen readers (Carbon's \code{hide-label}). Needs a
+\code{label}. Use it instead of an \code{aria-label}, which can't reach
+the input inside the Carbon element.}
 
 \item{...}{Additional attributes passed to the underlying
 \code{cds-password-input} element, e.g. \code{disabled = NA}.}

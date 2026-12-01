@@ -1,0 +1,10 @@
+[
+  {
+    "type": "input",
+    "id": "m",
+    "message": {
+      "invalid": true,
+      "invalidText": "Pick one"
+    }
+  }
+]

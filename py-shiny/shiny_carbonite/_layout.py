@@ -7,7 +7,7 @@ from __future__ import annotations
 import math
 from typing import Any, Literal, Mapping, Optional, Sequence, Union
 
-from htmltools import Tag, TagChild, TagList, tags
+from htmltools import Tag, TagAttrValue, TagChild, TagList, tags
 from shiny.module import resolve_id
 from shiny.session import Session, require_active_session
 
@@ -100,7 +100,7 @@ def carbon_structured_list(
     row_key: Optional[str] = None,
     condensed: bool = False,
     flush: bool = False,
-    **attrs: Any,
+    **kwargs: TagAttrValue,
 ) -> Tag:
     """A Carbon structured list: a simple, read-only layout for a few rows of
     related content. Cells hold text, or tags.
@@ -175,7 +175,7 @@ def carbon_structured_list(
             # Marks it for the input binding
             "class": "carbonite-structured-list-input" if selectable else None,
             "data-row-key-type": ("index" if row_key is None else "key") if selectable else None,
-            **attrs,
+            **kwargs,
         },
     )
 
@@ -200,17 +200,30 @@ def _spacing_token(step: object, arg: str) -> str:
     return f"var(--cds-spacing-{step:02d}, {_SPACING[step - 1]})"
 
 
-def carbon_grid(*args: TagChild, row_gap: Optional[int] = None) -> Tag:
+def _with_classes(tag: Tag, classes: str, style: Optional[str] = None) -> Tag:
+    # Carbon's class (and style) first, then the caller's, as R's markup has them
+    tag.add_class(classes, prepend=True)
+    if style is not None:
+        tag.add_style(style, prepend=True)
+    return tag
+
+
+def carbon_grid(*args: TagChild, row_gap: Optional[int] = None, **kwargs: TagAttrValue) -> Tag:
     """Carbon's responsive grid: 16 columns on large screens, 8 on medium,
     4 on small. Put :func:`carbon_column`s in it.
 
     Parameters
     ----------
+    *args
+        The grid's content: :func:`carbon_column`s.
     row_gap
         Space between rows: a step of Carbon's spacing scale, 1 to 13.
+    **kwargs
+        Attributes of the grid's ``<div>``, e.g. ``class_`` or ``style``
+        (added to Carbon's).
     """
     style = f"row-gap: {_spacing_token(row_gap, 'row_gap')};" if row_gap is not None else None
-    return tags.div(*args, carbon_dependency(), class_="cds--css-grid", style=style)
+    return _with_classes(tags.div(*args, carbon_dependency(), **kwargs), "cds--css-grid", style)
 
 
 def _column_width(width: object) -> Optional[dict[str, int]]:
@@ -234,17 +247,22 @@ def _column_width(width: object) -> Optional[dict[str, int]]:
     return widths
 
 
-def carbon_column(*args: TagChild, width: object = None) -> Tag:
+def carbon_column(*args: TagChild, width: object = None, **kwargs: TagAttrValue) -> Tag:
     """A column of a :func:`carbon_grid`.
 
     Parameters
     ----------
+    *args
+        The column's content.
     width
         Grid columns to span: a number (at every breakpoint, up to its
         columns), a dict per breakpoint (``{"md": 8, "lg": 4}``; breakpoints
         ``sm``, ``md``, ``lg``, ``xlg``, ``max``), or five numbers, one per
         breakpoint.
+    **kwargs
+        Attributes of the column's ``<div>``, e.g. ``class_`` or ``style``
+        (added to Carbon's).
     """
     widths = _column_width(width)
     classes = "cds--css-grid-column" + "".join(f" cds--{bp}:col-span-{span}" for bp, span in (widths or {}).items())
-    return tags.div(*args, carbon_dependency(), class_=classes)
+    return _with_classes(tags.div(*args, carbon_dependency(), **kwargs), classes)

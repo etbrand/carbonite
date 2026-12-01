@@ -29,4 +29,12 @@ messages.
 Python takes `choices` as Shiny for Python does (a list, or a dict of
 `{value: label}`) and data as a pandas or polars data frame, records or a
 dict of columns. A table column's `formatter` takes a value, and a
-`row_details` function the row as a dict.
+`row_details` function the row as a dict. Where R's `...` takes attributes,
+Python takes keyword arguments (`class_="wide"`); in the `update_carbon_*()`
+functions they set the element's properties (`disabled=True`).
+
+The select, dropdown, combo box, multi-select, and text, text area, password
+and number inputs take `hide_label=True`, which hides the label but keeps it
+as the input's name for screen readers; it needs a `label`. An `aria_label`
+on these inputs raises an error pointing to it, since an attribute on the
+Carbon element can't reach the input inside it.

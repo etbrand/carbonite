@@ -72,6 +72,32 @@
   }
  },
  {
+  "name": "panel_attributes",
+  "r": "carbon_panel",
+  "args": {
+   "id": "home",
+   "...": [
+    {
+     "tag": "p",
+     "text": "Welcome"
+    }
+   ],
+   "class": "wide",
+   "style": "padding: 1rem;"
+  },
+  "py_args": {
+   "...": [
+    "home",
+    {
+     "tag": "p",
+     "text": "Welcome"
+    }
+   ],
+   "class_": "wide",
+   "style": "padding: 1rem;"
+  }
+ },
+ {
   "name": "header",
   "r": "carbon_header",
   "py": "carbon_header",
@@ -341,6 +367,94 @@
   }
  },
  {
+  "name": "select_hide_label",
+  "r": "carbon_select",
+  "args": {
+   "inputId": "region",
+   "label": "Region",
+   "choices": [
+    "a",
+    "b"
+   ],
+   "hide_label": true
+  }
+ },
+ {
+  "name": "dropdown_hide_label",
+  "r": "carbon_dropdown",
+  "args": {
+   "inputId": "region",
+   "label": "Region",
+   "choices": [
+    "a",
+    "b"
+   ],
+   "hide_label": true
+  }
+ },
+ {
+  "name": "combobox_hide_label",
+  "r": "carbon_combobox",
+  "args": {
+   "inputId": "region",
+   "label": "Region",
+   "choices": [
+    "a",
+    "b"
+   ],
+   "hide_label": true
+  }
+ },
+ {
+  "name": "multiselect_hide_label",
+  "r": "carbon_multiselect",
+  "args": {
+   "inputId": "region",
+   "label": "Region",
+   "choices": [
+    "a",
+    "b"
+   ],
+   "hide_label": true
+  }
+ },
+ {
+  "name": "text_input_hide_label",
+  "r": "carbon_text_input",
+  "args": {
+   "inputId": "region",
+   "label": "Region",
+   "hide_label": true
+  }
+ },
+ {
+  "name": "textarea_hide_label",
+  "r": "carbon_textarea",
+  "args": {
+   "inputId": "region",
+   "label": "Region",
+   "hide_label": true
+  }
+ },
+ {
+  "name": "password_input_hide_label",
+  "r": "carbon_password_input",
+  "args": {
+   "inputId": "region",
+   "label": "Region",
+   "hide_label": true
+  }
+ },
+ {
+  "name": "number_input_hide_label",
+  "r": "carbon_number_input",
+  "args": {
+   "inputId": "region",
+   "label": "Region",
+   "hide_label": true
+  }
+ },
+ {
   "name": "update_select",
   "r": "update_carbon_select",
   "update": true,
@@ -356,6 +470,16 @@
     }
    },
    "helper_text": "H"
+  }
+ },
+ {
+  "name": "update_select_attributes",
+  "r": "update_carbon_select",
+  "update": true,
+  "args": {
+   "inputId": "s",
+   "selected": "a",
+   "disabled": true
   }
  },
  {
@@ -492,6 +616,16 @@
   }
  },
  {
+  "name": "update_toggle_attributes",
+  "r": "update_carbon_toggle",
+  "update": true,
+  "args": {
+   "inputId": "t",
+   "value": false,
+   "disabled": true
+  }
+ },
+ {
   "name": "update_textarea",
   "r": "update_carbon_textarea",
   "update": true,
@@ -523,6 +657,19 @@
   }
  },
  {
+  "name": "update_text_input_attributes",
+  "r": "update_carbon_text_input",
+  "update": true,
+  "args": {
+   "inputId": "x",
+   "value": "Set",
+   "helper_text": "H",
+   "disabled": true,
+   "invalidText": "Too long",
+   "helperText": "overridden"
+  }
+ },
+ {
   "name": "update_button",
   "r": "update_carbon_button",
   "update": true,
@@ -531,6 +678,16 @@
    "label": "Stop",
    "kind": "danger",
    "icon": "add"
+  }
+ },
+ {
+  "name": "update_button_attributes",
+  "r": "update_carbon_button",
+  "update": true,
+  "args": {
+   "inputId": "b",
+   "label": "Wait",
+   "disabled": true
   }
  },
  {
@@ -1555,6 +1712,52 @@
   }
  },
  {
+  "name": "grid_attributes",
+  "r": "carbon_grid",
+  "args": {
+   "...": [
+    {
+     "call": "carbon_column",
+     "args": {
+      "...": [
+       {
+        "tag": "p",
+        "text": "A"
+       }
+      ],
+      "width": 4,
+      "class": "summary",
+      "id": "first"
+     }
+    }
+   ],
+   "row_gap": 5,
+   "class": "app-grid",
+   "style": "margin-top: 1rem;"
+  },
+  "py_args": {
+   "...": [
+    {
+     "call": "carbon_column",
+     "args": {
+      "...": [
+       {
+        "tag": "p",
+        "text": "A"
+       }
+      ],
+      "width": 4,
+      "class_": "summary",
+      "id": "first"
+     }
+    }
+   ],
+   "row_gap": 5,
+   "class_": "app-grid",
+   "style": "margin-top: 1rem;"
+  }
+ },
+ {
   "name": "update_progress_indicator",
   "r": "update_carbon_progress_indicator",
   "update": true,
@@ -1933,6 +2136,81 @@
     "Ann",
     "Cy"
    ]
+  }
+ },
+ {
+  "name": "update_multiselect_attributes",
+  "r": "update_carbon_multiselect",
+  "update": true,
+  "args": {
+   "inputId": "m",
+   "invalid": true,
+   "invalidText": "Pick one"
+  }
+ },
+ {
+  "name": "update_number_input_attributes",
+  "r": "update_carbon_number_input",
+  "update": true,
+  "args": {
+   "inputId": "n",
+   "value": 3,
+   "readonly": true
+  }
+ },
+ {
+  "name": "update_textarea_attributes",
+  "r": "update_carbon_textarea",
+  "update": true,
+  "args": {
+   "inputId": "ta",
+   "value": "Hi",
+   "disabled": true
+  }
+ },
+ {
+  "name": "update_password_input_attributes",
+  "r": "update_carbon_password_input",
+  "update": true,
+  "args": {
+   "inputId": "pw",
+   "disabled": true
+  }
+ },
+ {
+  "name": "update_radio_group_attributes",
+  "r": "update_carbon_radio_group",
+  "update": true,
+  "args": {
+   "inputId": "r",
+   "orientation": "vertical"
+  }
+ },
+ {
+  "name": "update_checkbox_group_attributes",
+  "r": "update_carbon_checkbox_group",
+  "update": true,
+  "args": {
+   "inputId": "c",
+   "disabled": true
+  }
+ },
+ {
+  "name": "update_dropdown_attributes",
+  "r": "update_carbon_dropdown",
+  "update": true,
+  "args": {
+   "inputId": "d",
+   "disabled": true
+  }
+ },
+ {
+  "name": "update_combobox_attributes",
+  "r": "update_carbon_combobox",
+  "update": true,
+  "args": {
+   "inputId": "cb",
+   "invalid": true
   }
  },
  {

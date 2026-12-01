@@ -7,7 +7,7 @@ import datetime
 import re
 from typing import Any, Literal, Optional, Sequence, Union
 
-from htmltools import Tag, TagChild
+from htmltools import Tag, TagAttrValue, TagChild
 from shiny.module import resolve_id
 from shiny.session import Session, require_active_session
 
@@ -42,7 +42,7 @@ def carbon_slider(
     min_label: Optional[str] = None,
     max_label: Optional[str] = None,
     disabled: bool = False,
-    **attrs: Any,
+    **kwargs: TagAttrValue,
 ) -> Tag:
     """A Carbon slider, with a number box. Like
     :func:`shiny.ui.input_slider`, a ``value`` of two numbers makes a range
@@ -107,7 +107,7 @@ def carbon_slider(
             "max-label": max_label,
             "hide-text-input": hide_text_input,
             "disabled": disabled,
-            **attrs,
+            **kwargs,
         },
     )
 
@@ -311,7 +311,7 @@ def carbon_date_picker(
     placeholder: str = "mm/dd/yyyy",
     size: Literal["md", "sm", "lg"] = "md",
     disabled: bool = False,
-    **attrs: Any,
+    **kwargs: TagAttrValue,
 ) -> Tag:
     """A Carbon date picker: a box for a date, with a calendar. Its input is
     a ``datetime.date``, or None, like :func:`shiny.ui.input_date`'s.
@@ -329,7 +329,7 @@ def carbon_date_picker(
     min_date, max_date = _iso_date(min, "min"), _iso_date(max, "max")
     _check_limits(min_date, max_date)
     return _date_picker_tag(
-        id, _iso_date(value, "value"), min_date, max_date, date_format, disabled, [_date_input("single", label, placeholder, size)], attrs
+        id, _iso_date(value, "value"), min_date, max_date, date_format, disabled, [_date_input("single", label, placeholder, size)], kwargs
     )
 
 
@@ -345,7 +345,7 @@ def carbon_date_range_picker(
     placeholder: str = "mm/dd/yyyy",
     size: Literal["md", "sm", "lg"] = "md",
     disabled: bool = False,
-    **attrs: Any,
+    **kwargs: TagAttrValue,
 ) -> Tag:
     """A Carbon date range picker: boxes for a start and an end date, with a
     calendar. Its input is the two dates (None for a missing end), like
@@ -362,7 +362,7 @@ def carbon_date_range_picker(
     # Carbon's range value: "start/end"
     value = "/".join(d for d in (start_date, end_date) if d is not None) if start_date is not None else None
     inputs = [_date_input("from", label_start, placeholder, size), _date_input("to", label_end, placeholder, size)]
-    return _date_picker_tag(id, value, min_date, max_date, date_format, disabled, inputs, attrs)
+    return _date_picker_tag(id, value, min_date, max_date, date_format, disabled, inputs, kwargs)
 
 
 def update_carbon_date_picker(

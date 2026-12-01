@@ -1,5 +1,13 @@
 # carbonite (development version)
 
+* `carbon_select()`, `carbon_dropdown()`, `carbon_combobox()`,
+  `carbon_multiselect()`, `carbon_text_input()`, `carbon_textarea()`,
+  `carbon_password_input()` and `carbon_number_input()` gain `hide_label`:
+  `TRUE` hides the label visually but keeps it as the input's name for screen
+  readers (Carbon's `hide-label`). It needs a `label`. An `aria-label` (or
+  `aria-labelledby`) passed to these inputs through `...` is now an error
+  pointing to `label` and `hide_label`: it sat on the Carbon element and
+  never reached the input inside it, leaving the input unnamed.
 * The bundled JavaScript and CSS are served under the package's version, so
   browsers load the new files after an upgrade rather than a cached copy.
 * `carbon_multiselect()` shows its `placeholder` only while nothing is

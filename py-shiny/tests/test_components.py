@@ -234,3 +234,38 @@ def test_table_ids_are_namespaced_in_modules():
 
     rendered = html(people("mod"))
     assert 'id="mod-table"' in rendered and 'id="mod-out"' in rendered
+
+
+# hide_label: Carbon's hide-label (the markup is checked against R's by the
+# parity tests); its checks
+HIDE_LABEL_INPUTS = {
+    "carbon_select": lambda **kw: sc.carbon_select("x", choices=["a"], **kw),
+    "carbon_dropdown": lambda **kw: sc.carbon_dropdown("x", choices=["a"], **kw),
+    "carbon_combobox": lambda **kw: sc.carbon_combobox("x", choices=["a"], **kw),
+    "carbon_multiselect": lambda **kw: sc.carbon_multiselect("x", choices=["a"], **kw),
+    "carbon_text_input": lambda **kw: sc.carbon_text_input("x", **kw),
+    "carbon_password_input": lambda **kw: sc.carbon_password_input("x", **kw),
+    "carbon_textarea": lambda **kw: sc.carbon_textarea("x", **kw),
+    "carbon_number_input": lambda **kw: sc.carbon_number_input("x", **kw),
+}
+
+
+@pytest.mark.parametrize("name", HIDE_LABEL_INPUTS)
+def test_hide_label_hides_a_label_it_keeps(name):
+    make = HIDE_LABEL_INPUTS[name]
+    assert "hide-label" in str(make(label="Region", hide_label=True))
+    assert "hide-label" not in str(make(label="Region"))
+
+    for label in (None, "", "  "):
+        with pytest.raises(ValueError, match="`hide_label=True` needs a `label`"):
+            make(label=label, hide_label=True)
+    with pytest.raises(TypeError, match="`hide_label` must be True or False"):
+        make(label="Region", hide_label="yes")
+
+
+@pytest.mark.parametrize("name", HIDE_LABEL_INPUTS)
+def test_aria_label_points_to_label_and_hide_label(name):
+    make = HIDE_LABEL_INPUTS[name]
+    for attrs in ({"aria_label": "Region"}, {"aria-label": "Region"}, {"aria_labelledby": "heading"}):
+        with pytest.raises(ValueError, match="hide_label=True"):
+            make(**attrs)

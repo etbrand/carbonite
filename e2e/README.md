@@ -62,7 +62,8 @@ Both inputs apps have the same inputs, ids and behaviour, which the scenarios
   "Saved" ("Toast body") that stays until closed. Last, a structured list
   `people` with single selection (rows Ann, Bob and Cy, keyed by name,
   none selected). The select, dropdown, combo box and multi-select
-  have the placeholder "Choose".
+  have the placeholder "Choose". After the multi-select, a select `region`
+  labelled "Region" with its label hidden (`hide_label`), not in `#values`.
 - Choices, for every choice input: Alpha (`"a"`), Beta (`"b"`) and
   "Gamma, Delta" (`"c,d"`: a comma in both label and value).
 - `#values` shows the inputs' values as JSON, with "nothing chosen" written
