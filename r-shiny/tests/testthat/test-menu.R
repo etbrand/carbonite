@@ -1,35 +1,6 @@
-render <- function(x) as.character(htmltools::renderTags(x)$html)
-
-menu_items <- function() {
-  list(
-    carbon_menu_item("edit", "Edit", icon = "edit", shortcut = "Ctrl+E"),
-    carbon_menu_divider(),
-    carbon_menu_item("delete", "Delete", danger = TRUE, disabled = TRUE)
-  )
-}
-
 # Items ------------------------------------------------------------------------
 
-test_that("carbon_menu_item maps its options to cds-menu-item", {
-  item <- carbon_menu_item("edit", "Edit", icon = "edit", shortcut = "Ctrl+E")
-
-  expect_equal(item$name, "cds-menu-item")
-  expect_equal(attr_of(item, "label"), "Edit")
-  expect_equal(attr_of(item, "data-value"), "edit")
-  expect_equal(attr_of(item, "shortcut"), "Ctrl+E")
-  expect_false(has_attr(item, "kind"))
-  expect_false(has_attr(item, "disabled"))
-  expect_equal(attr_of(find_tags(item, "svg")[[1]], "slot"), "render-icon")
-})
-
-test_that("carbon_menu_item: label defaults to value; danger and disabled", {
-  item <- carbon_menu_item("delete", danger = TRUE, disabled = TRUE)
-
-  expect_equal(attr_of(item, "label"), "delete")
-  expect_equal(attr_of(item, "kind"), "danger")
-  expect_true(has_attr(item, "disabled"))
-  expect_length(find_tags(item, "svg"), 0)
-
+test_that("carbon_menu_item validates", {
   expect_error(carbon_menu_item(""), "value")
   expect_error(carbon_menu_item(c("a", "b")), "value")
   expect_error(carbon_menu_item(1), "value")
@@ -58,25 +29,6 @@ test_that("carbon_menu_divider and carbon_submenu", {
 })
 
 # Menu button ------------------------------------------------------------------
-
-test_that("carbon_menu_button wraps its items in a cds-menu", {
-  mb <- carbon_menu_button("actions", "Actions", menu_items())
-
-  expect_equal(mb$name, "cds-menu-button")
-  expect_equal(attr_of(mb, "id"), "actions")
-  expect_equal(attr_of(mb, "class"), "carbonite-menu")
-  expect_equal(attr_of(mb, "label"), "Actions")
-  expect_equal(attr_of(mb, "kind"), "primary")
-  expect_equal(attr_of(mb, "size"), "lg")
-  expect_equal(attr_of(mb, "menu-alignment"), "bottom")
-  expect_false(has_attr(mb, "disabled"))
-
-  menu <- htmltools::tagQuery(mb)$children("cds-menu")$selectedTags()
-  expect_length(menu, 1)
-  expect_equal(attr_of(menu[[1]], "label"), "Actions")
-  expect_length(find_tags(mb, "cds-menu > cds-menu-item"), 2)
-  expect_length(find_tags(mb, "cds-menu > cds-menu-item-divider"), 1)
-})
 
 test_that("carbon_menu_button options, and items as separate arguments or NULL", {
   mb <- carbon_menu_button(
@@ -111,33 +63,7 @@ test_that("menus validate their items", {
 
 # Overflow menu ----------------------------------------------------------------
 
-test_that("carbon_overflow_menu uses Carbon's cds-menu mode and an icon", {
-  om <- carbon_overflow_menu("row", menu_items())
-
-  expect_equal(om$name, "cds-overflow-menu")
-  expect_equal(attr_of(om, "id"), "row")
-  expect_equal(attr_of(om, "class"), "carbonite-menu")
-  expect_equal(attr_of(om, "label"), "Options")
-  expect_equal(attr_of(om, "size"), "md")
-  expect_equal(attr_of(om, "menu-alignment"), "bottom-start")
-  expect_true(has_attr(om, "enable-v12-overflowmenu"))
-
-  icon <- htmltools::tagQuery(om)$children("svg")$selectedTags()
-  expect_length(icon, 1)
-  expect_equal(attr_of(icon[[1]], "slot"), "icon")
-
-  expect_length(htmltools::tagQuery(om)$children("cds-menu")$children("cds-menu-item")$selectedTags(), 2)
-})
-
-test_that("carbon_overflow_menu options", {
-  om <- carbon_overflow_menu(
-    "row", carbon_menu_item("a"),
-    label = "Row actions", icon = "overflow-menu--horizontal", size = "sm", disabled = TRUE
-  )
-
-  expect_equal(attr_of(om, "label"), "Row actions")
-  expect_equal(attr_of(om, "size"), "sm")
-  expect_true(has_attr(om, "disabled"))
+test_that("carbon_overflow_menu validates", {
   expect_error(carbon_overflow_menu("row"), "at least one item")
   expect_error(carbon_overflow_menu("row", carbon_menu_item("a"), icon = "nope"), "Unknown Carbon icon")
 })

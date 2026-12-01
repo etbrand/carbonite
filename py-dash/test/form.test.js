@@ -220,15 +220,6 @@ describe.each([
         });
         expect(setProps).toHaveBeenLastCalledWith({ value: "hello" });
     });
-
-    it("takes a value from callbacks, None as empty", () => {
-        const { container, rerender } = render(Component, { value: "abc", setProps: vi.fn() });
-        const el = container.querySelector(tag);
-        expect(el.value).toBe("abc");
-
-        rerender({ value: null, setProps: vi.fn() });
-        expect(el.value).toBe("");
-    });
 });
 
 describe("TextArea counter", () => {

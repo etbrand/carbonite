@@ -45,6 +45,14 @@
   }
  },
  {
+  "name": "button_default",
+  "r": "carbon_button",
+  "args": {
+   "inputId": "go",
+   "label": "Go"
+  }
+ },
+ {
   "name": "nav_item",
   "r": "carbon_nav_item",
   "py": "carbon_nav_item",
@@ -214,6 +222,17 @@
   }
  },
  {
+  "name": "checkbox_group_none",
+  "r": "carbon_checkbox_group",
+  "args": {
+   "inputId": "c",
+   "choices": [
+    "a",
+    "b"
+   ]
+  }
+ },
+ {
   "name": "radio_group",
   "r": "carbon_radio_group",
   "args": {
@@ -227,6 +246,17 @@
     }
    },
    "selected": "c,d"
+  }
+ },
+ {
+  "name": "radio_group_none",
+  "r": "carbon_radio_group",
+  "args": {
+   "inputId": "r",
+   "choices": [
+    "a",
+    "b"
+   ]
   }
  },
  {
@@ -245,6 +275,17 @@
    "selected": "b",
    "placeholder": "Choose",
    "size": "lg"
+  }
+ },
+ {
+  "name": "dropdown_minimal",
+  "r": "carbon_dropdown",
+  "args": {
+   "inputId": "d",
+   "choices": [
+    "a",
+    "b"
+   ]
   }
  },
  {
@@ -282,6 +323,17 @@
     "c,d"
    ],
    "placeholder": "Choose"
+  }
+ },
+ {
+  "name": "multiselect_empty",
+  "r": "carbon_multiselect",
+  "args": {
+   "inputId": "m",
+   "choices": [
+    "a",
+    "b"
+   ]
   }
  },
  {
@@ -364,6 +416,17 @@
    "label": "Password",
    "placeholder": "Secret",
    "autocomplete": "new-password"
+  }
+ },
+ {
+  "name": "password_input_options",
+  "r": "carbon_password_input",
+  "args": {
+   "inputId": "pw",
+   "value": "x",
+   "size": "sm",
+   "show_password_label": "Afficher",
+   "hide_password_label": "Masquer"
   }
  },
  {
@@ -861,6 +924,24 @@
   }
  },
  {
+  "name": "tile_attributes",
+  "r": "carbon_tile",
+  "args": {
+   "...": [
+    "x"
+   ],
+   "class": "kpi",
+   "style": "height: 8rem"
+  },
+  "py_args": {
+   "...": [
+    "x"
+   ],
+   "class_": "kpi",
+   "style": "height: 8rem"
+  }
+ },
+ {
   "name": "expandable_tile",
   "r": "carbon_expandable_tile",
   "args": {
@@ -877,6 +958,26 @@
    "expanded": true,
    "interactive": true,
    "id": "tile"
+  }
+ },
+ {
+  "name": "expandable_tile_attributes",
+  "r": "carbon_expandable_tile",
+  "args": {
+   "...": [
+    "S",
+    "B"
+   ],
+   "class": "wide",
+   "id": "et"
+  },
+  "py_args": {
+   "...": [
+    "S",
+    "B"
+   ],
+   "class_": "wide",
+   "id": "et"
   }
  },
  {
@@ -911,6 +1012,23 @@
    "size": "lg",
    "align": "start",
    "flush": true
+  }
+ },
+ {
+  "name": "accordion_default",
+  "r": "carbon_accordion",
+  "args": {
+   "...": [
+    {
+     "call": "carbon_accordion_item",
+     "args": {
+      "...": [
+       "A",
+       "a"
+      ]
+     }
+    }
+   ]
   }
  },
  {
@@ -1224,6 +1342,24 @@
   }
  },
  {
+  "name": "menu_button_default",
+  "r": "carbon_menu_button",
+  "args": {
+   "...": [
+    "m",
+    "More",
+    {
+     "call": "carbon_menu_item",
+     "args": {
+      "...": [
+       "a"
+      ]
+     }
+    }
+   ]
+  }
+ },
+ {
   "name": "overflow_menu",
   "r": "carbon_overflow_menu",
   "args": {
@@ -1242,6 +1378,23 @@
    "label": "More",
    "size": "sm",
    "disabled": true
+  }
+ },
+ {
+  "name": "overflow_menu_default",
+  "r": "carbon_overflow_menu",
+  "args": {
+   "...": [
+    "row",
+    {
+     "call": "carbon_menu_item",
+     "args": {
+      "...": [
+       "a"
+      ]
+     }
+    }
+   ]
   }
  },
  {
@@ -1470,6 +1623,26 @@
   }
  },
  {
+  "name": "popover_default",
+  "r": "carbon_popover",
+  "args": {
+   "...": [
+    {
+     "call": "carbon_button",
+     "args": {
+      "inputId": "help",
+      "label": "Help"
+     }
+    },
+    {
+     "tag": "p",
+     "text": "Some help"
+    }
+   ],
+   "id": "help_popover"
+  }
+ },
+ {
   "name": "modal",
   "r": "carbon_modal",
   "args": {
@@ -1536,6 +1709,13 @@
    "close_button": false,
    "low_contrast": true,
    "id": "n"
+  }
+ },
+ {
+  "name": "inline_notification_default",
+  "r": "carbon_inline_notification",
+  "args": {
+   "title": "Saved"
   }
  },
  {
@@ -1639,6 +1819,52 @@
    "id": "people",
    "selection": "single",
    "selected": 2
+  }
+ },
+ {
+  "name": "structured_list_attributes",
+  "r": "carbon_structured_list",
+  "args": {
+   "data": {
+    "data_frame": {
+     "name": [
+      "Ann",
+      "Bob"
+     ],
+     "age": [
+      34,
+      9.5
+     ],
+     "role": [
+      "Admin",
+      null
+     ]
+    }
+   },
+   "id": "p",
+   "class": "mine",
+   "style": "max-width: 40rem"
+  },
+  "py_args": {
+   "data": {
+    "data_frame": {
+     "name": [
+      "Ann",
+      "Bob"
+     ],
+     "age": [
+      34,
+      9.5
+     ],
+     "role": [
+      "Admin",
+      null
+     ]
+    }
+   },
+   "id": "p",
+   "class_": "mine",
+   "style": "max-width: 40rem"
   }
  },
  {

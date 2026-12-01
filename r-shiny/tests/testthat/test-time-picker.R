@@ -61,11 +61,6 @@ test_that("carbon_time_picker validates", {
   expect_error(carbon_time_picker("t", disabled = "no"), "disabled")
 })
 
-test_that("carbon_time_picker attaches the carbon dependency", {
-  deps <- htmltools::findDependencies(carbon_time_picker("t"))
-  expect_true("carbon" %in% vapply(deps, `[[`, character(1), "name"))
-})
-
 test_that("update_carbon_time_picker sends a normalised time", {
   session <- fake_session()
   msg <- capture_input_message(

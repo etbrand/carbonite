@@ -3,9 +3,9 @@
 on:
   push:
     branches: [main, master]
-    paths: ["r-shiny/**", "srcjs/**", ".github/workflows/R-CMD-check.yaml"]
+    paths: ["r-shiny/**", "srcjs/**", "py-shiny/tests/golden/**", ".github/workflows/R-CMD-check.yaml"]
   pull_request:
-    paths: ["r-shiny/**", "srcjs/**", ".github/workflows/R-CMD-check.yaml"]
+    paths: ["r-shiny/**", "srcjs/**", "py-shiny/tests/golden/**", ".github/workflows/R-CMD-check.yaml"]
 
 name: R-CMD-check.yaml
 
@@ -47,7 +47,7 @@ jobs:
 
       - uses: r-lib/actions/setup-r-dependencies@v2
         with:
-          extra-packages: any::rcmdcheck
+          extra-packages: any::rcmdcheck, any::pkgload
           needs: check
           working-directory: r-shiny
 
@@ -56,3 +56,12 @@ jobs:
           working-directory: r-shiny
           upload-snapshots: true
           build_args: 'c("--no-manual","--compact-vignettes=gs+qpdf")'
+
+      # R renders the golden files Shiny for Python's parity tests use
+      # (tests/testthat/test-golden.R). R CMD check skips that test: it runs
+      # from a copy of the package, without the repository's py-shiny/. A
+      # markup change fails here until make.R is rerun and the files committed.
+      - name: R renders the golden files
+        if: matrix.config.os == 'ubuntu-latest' && matrix.config.r == 'release'
+        working-directory: r-shiny
+        run: Rscript -e 'testthat::test_local(filter = "golden", stop_on_failure = TRUE)'

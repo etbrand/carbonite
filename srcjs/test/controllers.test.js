@@ -264,6 +264,16 @@ describe("checkboxGroup controller", () => {
         expect(checkboxGroup.read(el)).toEqual([]);
     });
 
+    it("takes a single value as well as a list, matching it exactly", () => {
+        const el = make();
+
+        // Shiny sends a length-1 R vector as a scalar: "c" isn't "c" or 2 as part of a string
+        checkboxGroup.write(el, "c");
+        expect(checked(el)).toEqual([false, false, true]);
+        checkboxGroup.write(el, 2);
+        expect(checked(el)).toEqual([false, true, false]);
+    });
+
     it("renders checkboxes with labels", () => {
         const el = make();
         checkboxGroup.render(el, ["x", "y"]);
@@ -471,6 +481,27 @@ describe("picker controllers", () => {
         stop();
         fire(el, "cds-slider-changed");
         expect(onChange).toHaveBeenCalledTimes(1);
+    });
+
+    // A 12-hour picker: its text and AM/PM, read as a 24-hour time
+    const twelveHour = (text, period = "AM") =>
+        mount(`<cds-time-picker id="t" data-clock="12" value="${text}"><cds-time-picker-select value="${period}"></cds-time-picker-select></cds-time-picker>`);
+
+    it.each([
+        ["9:30", "AM", "09:30"],
+        ["09:30", "AM", "09:30"],
+        ["12:15", "AM", "00:15"],
+        ["12:15", "PM", "12:15"],
+        ["2:05", "PM", "14:05"],
+        [" 11:59 ", "PM", "23:59"]
+    ])("timePicker reads 12-hour %j %s as %j", async (text, period, expected) => {
+        const { timePicker } = await import("../controllers/pickers.js");
+        expect(timePicker.read(twelveHour(text, period))).toBe(expected);
+    });
+
+    it.each(["", "13:00", "0:30", "9:60", "930", "9:3", "abc"])("timePicker reads 12-hour %j as null", async text => {
+        const { timePicker } = await import("../controllers/pickers.js");
+        expect(timePicker.read(twelveHour(text))).toBeNull();
     });
 
     it("timePicker reads and writes 24-hour times, on either clock", async () => {

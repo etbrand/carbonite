@@ -31,25 +31,6 @@ test_that("carbon_file_uploader renders Carbon's button and a hidden Shiny file 
   expect_length(find_tags(progress, ".progress-bar"), 1)
 })
 
-test_that("multiple, drop zone, and other options", {
-  fu <- carbon_file_uploader(
-    "imgs", multiple = TRUE, accept = c("image/*", ".pdf"), drop_zone = TRUE,
-    size = "sm", disabled = TRUE
-  )
-
-  expect_true(has_attr(fu, "data-multiple"))
-  expect_equal(attr_of(fu, "data-size"), "sm")
-  expect_length(find_tags(fu, "cds-file-uploader-button"), 0)
-
-  drop <- find_tags(fu, "cds-file-uploader-drop-container")[[1]]
-  expect_true(has_attr(drop, "multiple"))
-  expect_true(has_attr(drop, "disabled"))
-  expect_equal(attr_of(drop, "accept"), "image/*,.pdf")
-  expect_match(drop$children[[1]], "Drag and drop")
-  expect_true(has_attr(find_tags(fu, "cds-file-uploader")[[1]], "disabled"))
-  expect_true(has_attr(find_tags(fu, "input")[[1]], "multiple"))
-})
-
 test_that("button labels default by mode, and can be set", {
   label_of <- function(fu) find_tags(fu, "cds-file-uploader-button")[[1]]$children[[1]]
 
@@ -74,9 +55,4 @@ test_that("carbon_file_uploader validates its arguments", {
   expect_error(carbon_file_uploader("a", accept = 1), "accept")
   expect_error(carbon_file_uploader("a", button_kind = "danger"))
   expect_error(carbon_file_uploader("a", size = "xl"))
-})
-
-test_that("the uploader attaches the carbon dependency", {
-  deps <- htmltools::findDependencies(carbon_file_uploader("a"))
-  expect_true("carbon" %in% vapply(deps, `[[`, character(1), "name"))
 })

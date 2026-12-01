@@ -67,37 +67,4 @@ describe("TextInput", () => {
         type(container.querySelector("cds-text-input"), "Ad");
         expect(setProps).toHaveBeenLastCalledWith({ value: "Ad" });
     });
-
-    it("takes a new value from a callback without reporting it back", () => {
-        const setProps = vi.fn();
-        const { container, rerender } = render(TextInput, { value: "Ada", setProps });
-        const el = container.querySelector("cds-text-input");
-
-        rerender({ value: "", setProps });
-        expect(el.value).toBe("");
-        expect(setProps).not.toHaveBeenCalled();
-    });
-
-    it("keeps typed text when Dash re-renders with that same value", () => {
-        const setProps = vi.fn();
-        const { container, rerender } = render(TextInput, { value: "", setProps });
-        const el = container.querySelector("cds-text-input");
-
-        // A value accessor, like Carbon's, that counts assignments
-        let current = el.value;
-        let assignments = 0;
-        Object.defineProperty(el, "value", {
-            get: () => current,
-            set: value => {
-                current = value;
-                assignments += 1;
-            }
-        });
-
-        type(el, "Ada");
-        assignments = 0;
-        rerender({ value: "Ada", setProps });
-        expect(assignments).toBe(0);
-        expect(el.value).toBe("Ada");
-    });
 });

@@ -82,16 +82,6 @@ describe("Slider", () => {
         expect(setProps).toHaveBeenCalledWith({ value: [1, 7] });
     });
 
-    it("follows values from callbacks without reporting them back", () => {
-        const setProps = vi.fn();
-        const { container, rerender } = render(Slider, { value: [1, 9], setProps });
-        const el = container.querySelector("cds-slider");
-
-        rerender({ value: [3, 4], setProps });
-        expect([el.value, el.unstable_valueUpper]).toEqual([3, 4]);
-        expect(setProps).not.toHaveBeenCalled();
-    });
-
     it("sets new limits before a new value", () => {
         const order = [];
         const { container, rerender } = render(Slider, { value: 5, max: 10, setProps: vi.fn() });

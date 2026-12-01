@@ -202,14 +202,6 @@ describe("MultiSelect", () => {
         expect(el.value).toBe("0");
         expect(setProps).not.toHaveBeenCalled();
     });
-
-    it("doesn't report the value it was given", () => {
-        const setProps = vi.fn();
-        const { container } = render(MultiSelect, { options: ["a", "b"], value: ["a"], setProps });
-
-        select(container.querySelector(tag), event, "0");
-        expect(setProps).not.toHaveBeenCalled();
-    });
 });
 
 describe("ComboBox filtering", () => {

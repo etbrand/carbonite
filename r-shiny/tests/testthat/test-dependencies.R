@@ -59,3 +59,21 @@ test_that("the bundled fonts are exactly the ones the CSS uses", {
   expect_true(length(referenced) > 0)
   expect_setequal(referenced, bundled)
 })
+
+# Every component attaching the bundle is checked in test-golden.R, for each
+# golden case
+test_that("the carbon dependency is only rendered once for many components", {
+  ui <- htmltools::tagList(
+    carbon_button("a", "A"),
+    carbon_button("b", "B"),
+    carbon_select("c", choices = "x")
+  )
+
+  rendered <- htmltools::renderTags(ui)
+  dep_names <- vapply(
+    htmltools::resolveDependencies(rendered$dependencies),
+    `[[`, "", "name"
+  )
+
+  expect_equal(sum(dep_names == "carbon"), 1)
+})

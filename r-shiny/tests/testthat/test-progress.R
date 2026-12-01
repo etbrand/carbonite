@@ -22,22 +22,6 @@ test_that("carbon_progress_indicator renders steps from strings and carbon_progr
   expect_equal(attr_of(steps[[1]], "description"), "Account")
 })
 
-test_that("carbon_progress_indicator options", {
-  pi <- carbon_progress_indicator(
-    "s", "A", carbon_progress_step("B", disabled = TRUE),
-    vertical = TRUE, space_equally = TRUE, clickable = TRUE
-  )
-
-  expect_equal(attr_of(pi, "current-index"), "0")
-  expect_true(has_attr(pi, "vertical"))
-  expect_true(has_attr(pi, "space-equally"))
-  expect_true(has_attr(pi, "data-clickable"))
-  expect_true(has_attr(find_tags(pi, "cds-progress-step")[[2]], "disabled"))
-
-  # Without an id: a static indicator
-  expect_false(has_attr(carbon_progress_indicator(NULL, "A", "B"), "id"))
-})
-
 test_that("carbon_progress_indicator validates", {
   expect_error(carbon_progress_indicator("s"), "at least one step")
   expect_error(carbon_progress_indicator("s", "A", 1), "Steps")
@@ -60,21 +44,6 @@ test_that("update_carbon_progress_indicator sends the step", {
 })
 
 # Progress bar -----------------------------------------------------------------
-
-test_that("carbon_progress_bar renders a cds-progress-bar", {
-  pb <- carbon_progress_bar("upload", "Uploading", value = 40, helper_text = "4 of 10 files")
-
-  expect_equal(pb$name, "cds-progress-bar")
-  expect_equal(attr_of(pb, "id"), "upload")
-  expect_equal(attr_of(pb, "label"), "Uploading")
-  expect_equal(attr_of(pb, "value"), "40")
-  expect_equal(attr_of(pb, "max"), "100")
-  expect_equal(attr_of(pb, "helper-text"), "4 of 10 files")
-  expect_equal(attr_of(pb, "status"), "active")
-  expect_equal(attr_of(pb, "type"), "default")
-  expect_equal(attr_of(pb, "size"), "big")
-  expect_false(has_attr(pb, "hide-label"))
-})
 
 test_that("an indeterminate progress bar has no value; other options", {
   pb <- carbon_progress_bar("p", "Loading", max = 10, status = "finished", type = "inline", size = "small", hide_label = TRUE)
@@ -130,11 +99,4 @@ test_that("update_carbon_progress_bar: NA value is indeterminate; validation", {
   expect_error(update_carbon_progress_bar("p", value = -5, session = custom_session()), "from 0")
   expect_error(update_carbon_progress_bar("p", max = 0, session = custom_session()), "max")
   expect_error(update_carbon_progress_bar("p", status = "done", session = custom_session()))
-})
-
-test_that("progress components attach the carbon dependency", {
-  for (x in list(carbon_progress_indicator("s", "A"), carbon_progress_bar("p", "P"))) {
-    deps <- htmltools::findDependencies(x)
-    expect_true("carbon" %in% vapply(deps, `[[`, character(1), "name"))
-  }
 })

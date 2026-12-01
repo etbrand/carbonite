@@ -17,25 +17,6 @@ count_matches <- function(pattern, x) {
   lengths(regmatches(x, gregexpr(pattern, x, fixed = TRUE)))
 }
 
-test_that("carbon_table_output() starts in the loading state", {
-  html <- render(carbon_table_output("tbl"))
-
-  expect_match(html, 'class="carbon-table-output carbon-table-output--loading"')
-  expect_match(html, 'id="tbl"')
-  expect_match(html, "carbon-table-output__table")
-})
-
-test_that("the skeleton is a sized cds-table, not cds-table-skeleton", {
-  html <- render(carbon_table_output("tbl", size = "sm"))
-  skeleton <- find_skeleton(html)
-
-  expect_false(grepl("cds-table-skeleton", html, fixed = TRUE))
-  expect_match(skeleton, 'size="sm"')
-  expect_match(skeleton, 'aria-hidden="true"')
-  expect_match(skeleton, '<cds-table-header-row size="sm">', fixed = TRUE)
-  expect_match(skeleton, '<cds-table-row size="sm">', fixed = TRUE)
-})
-
 test_that("skeleton size defaults to md and is validated", {
   html <- render(carbon_table_output("tbl"))
   expect_match(find_skeleton(html), '<cds-table-row size="md">', fixed = TRUE)
@@ -159,64 +140,6 @@ test_that("rows are numbered in data order", {
 
 cars <- head(mtcars[, c("mpg", "cyl")], 3)
 
-test_that("title and description go in Carbon's header slots", {
-  html <- render(carbon_table(
-    cars,
-    title = "Cars",
-    description = "From mtcars"
-  ))
-
-  expect_match(
-    html,
-    '<cds-table-header-title slot="title">Cars</cds-table-header-title>',
-    fixed = TRUE
-  )
-  expect_match(
-    html,
-    '<cds-table-header-description slot="description">From mtcars</cds-table-header-description>',
-    fixed = TRUE
-  )
-})
-
-test_that("no header or toolbar markup by default", {
-  html <- render(carbon_table(cars))
-
-  expect_false(grepl(
-    "cds-table-header-title|cds-table-toolbar|is-selectable|selection-name",
-    html
-  ))
-})
-
-test_that("carbon_table_toolbar() renders search, content and batch actions", {
-  html <- render(carbon_table(
-    cars,
-    size = "sm",
-    selection = "multiple",
-    toolbar = carbon_table_toolbar(
-      carbon_button("add", "Add"),
-      search_placeholder = "Find",
-      batch_actions = list(carbon_button("del", "Delete"))
-    )
-  ))
-
-  expect_match(
-    html,
-    '<cds-table-toolbar slot="toolbar" size="sm">',
-    fixed = TRUE
-  )
-  expect_match(html, '<cds-table-batch-actions>\\s*<cds-button[^>]*id="del"')
-  expect_match(
-    html,
-    '<cds-table-toolbar-search persistent placeholder="Find" size="sm"></cds-table-toolbar-search>',
-    fixed = TRUE
-  )
-  expect_match(
-    html,
-    '<cds-table-toolbar-content size="sm">[\\s\\S]*id="add"',
-    perl = TRUE
-  )
-})
-
 test_that("toolbar size maps md/xl to lg and search can be turned off", {
   html <- render(carbon_table(
     cars,
@@ -294,13 +217,6 @@ test_that("single selection uses radios and row_key values", {
   )
 })
 
-test_that("rows always carry their key, even without selection", {
-  html <- render(carbon_table(cars))
-
-  expect_match(html, 'data-row-key="2"', fixed = TRUE)
-  expect_false(grepl("selection-name|data-row-key-type", html))
-})
-
 test_that("selected is validated", {
   df <- data.frame(id = c("a", "b"), x = 1:2)
 
@@ -321,13 +237,6 @@ test_that("selected is validated", {
 })
 
 # Pagination ------------------------------------------------------------------
-
-test_that("without page_size the table isn't wrapped or paginated", {
-  tbl <- carbon_table(data.frame(x = 1:30))
-
-  expect_equal(tbl$name, "cds-table")
-  expect_false(grepl("data-page-hidden|cds-pagination", render(tbl)))
-})
 
 test_that("page_size wraps the table with a pagination bar and hides later rows", {
   df <- data.frame(x = 1:12)
@@ -427,13 +336,6 @@ body_children <- function(tbl) {
   }
   find_tags(table, "cds-table-body")[[1]]$children
 }
-
-test_that("without row_details there are no expanded rows", {
-  tbl <- carbon_table(data.frame(x = 1:3))
-
-  expect_false(has_attr(tbl, "expandable"))
-  expect_length(find_tags(tbl, "cds-table-expanded-row"), 0)
-})
 
 test_that("row_details as a vector: each row is followed by its expanded row", {
   tbl <- carbon_table(data.frame(x = 1:3), row_details = c("one", NA, ""))

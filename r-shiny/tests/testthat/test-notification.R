@@ -1,34 +1,6 @@
-render <- function(x) as.character(htmltools::renderTags(x)$html)
-
 # carbon_inline_notification ---------------------------------------------------
 
-test_that("carbon_inline_notification puts title and subtitle in Carbon's slots", {
-  n <- carbon_inline_notification("Saved", "All changes saved.", kind = "success", id = "n1")
-
-  expect_equal(n$name, "cds-inline-notification")
-  expect_equal(attr_of(n, "kind"), "success")
-  expect_equal(attr_of(n, "id"), "n1")
-  # Not as attributes: a `title` attribute would add a browser tooltip
-  expect_false(has_attr(n, "title"))
-  expect_false(has_attr(n, "subtitle"))
-  expect_false(has_attr(n, "hide-close-button"))
-  expect_false(has_attr(n, "low-contrast"))
-
-  expect_match(render(n), '<span slot="title">Saved</span>', fixed = TRUE)
-  expect_match(render(n), '<span slot="subtitle">All changes saved.</span>', fixed = TRUE)
-})
-
-test_that("carbon_inline_notification options", {
-  n <- carbon_inline_notification(
-    htmltools::strong("Read only"), close_button = FALSE, low_contrast = TRUE
-  )
-
-  expect_equal(attr_of(n, "kind"), "info")
-  expect_true(has_attr(n, "hide-close-button"))
-  expect_true(has_attr(n, "low-contrast"))
-  expect_false(grepl('slot="subtitle"', render(n), fixed = TRUE))
-  expect_match(render(n), '<span slot="title">\\s*<strong>Read only</strong>')
-
+test_that("carbon_inline_notification validates", {
   expect_error(carbon_inline_notification("x", kind = "danger"))
   expect_error(carbon_inline_notification("x", close_button = "no"), "close_button")
   expect_error(carbon_inline_notification("x", low_contrast = NA), "low_contrast")

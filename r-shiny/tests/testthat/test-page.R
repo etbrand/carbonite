@@ -10,15 +10,6 @@ panel_class <- function(page, id) {
   htmltools::tagGetAttribute(panel, "class")
 }
 
-test_that("carbon_page() with no content renders an empty page", {
-  page <- carbon_page()
-  app <- app_div(page)
-
-  expect_s3_class(page, "shiny.tag")
-  expect_null(htmltools::tagGetAttribute(app, "data-default-route"))
-  expect_match(render(page), '<main id="carbon-main" class="carbon-main carbonite-page__main"></main>', fixed = TRUE)
-})
-
 test_that("carbon_page() sets a viewport for phones, in the document head", {
   rendered <- htmltools::renderTags(carbon_page())
 
@@ -57,14 +48,6 @@ test_that("a title that isn't plain text needs a window_title", {
     fixed = TRUE
   )
   expect_error(carbon_page(window_title = c("a", "b")), "single string")
-})
-
-test_that("carbon_page() shows non-panel content as is", {
-  html <- render(carbon_page(htmltools::h1("Hello"), htmltools::p("World")))
-
-  expect_match(html, "<h1>Hello</h1>", fixed = TRUE)
-  expect_match(html, "<p>World</p>", fixed = TRUE)
-  expect_false(grepl("data-default-route", html, fixed = TRUE))
 })
 
 # The layout classes: .carbonite-page* (shared with the Dash package's Page,
@@ -121,24 +104,13 @@ test_that("carbon_sidebar() keeps named arguments as attributes of the nav", {
   expect_length(find_tags(nav, "cds-side-nav-items > cds-side-nav-link"), 1)
 })
 
-test_that("carbon_sidebar() is not a rail by default and validates rail", {
-  html <- render(carbon_sidebar(carbon_nav_item("a", "A")))
-
-  expect_false(grepl("collapse-mode", html, fixed = TRUE))
+test_that("carbon_sidebar() validates rail", {
   expect_error(carbon_sidebar(rail = "yes"), "rail")
 })
 
-test_that("carbon_nav_item() puts its icon in the title-icon slot", {
-  item <- carbon_nav_item("home", "Home", icon = "home")
-  svg <- htmltools::tagQuery(item)$find("svg")$selectedTags()[[1]]
-
-  expect_equal(htmltools::tagGetAttribute(svg, "slot"), "title-icon")
-  expect_match(render(item), "</svg>\\s*Home\\s*</cds-side-nav-link>")
-
+test_that("carbon_nav_item() takes an icon tag, and validates icon names", {
   custom <- carbon_nav_item("home", "Home", icon = carbon_icon("home", class = "x"))
   expect_match(render(custom), 'slot="title-icon"', fixed = TRUE)
-
-  expect_false(grepl("<svg", render(carbon_nav_item("home", "Home")), fixed = TRUE))
   expect_error(carbon_nav_item("home", "Home", icon = "not-an-icon"), "Unknown Carbon icon")
 })
 
@@ -193,16 +165,6 @@ test_that("carbon_page puts header_content on the right of the header", {
   expect_length(area, 1)
   expect_length(find_tags(area[[1]], "cds-select#region"), 1)
   expect_length(find_tags(carbon_page(carbon_panel("home", "Home")), ".carbonite-header-content"), 0)
-})
-
-test_that("the header title is in its own span, with no logo by default", {
-  name <- find_tags(carbon_header("Sales"), "cds-header-name")[[1]]
-
-  expect_null(htmltools::tagGetAttribute(name, "class"))
-  expect_length(find_tags(name, ".carbonite-header-logo"), 0)
-  title <- find_tags(name, "span.carbonite-header-title")
-  expect_length(title, 1)
-  expect_match(render(title[[1]]), ">Sales</span>", fixed = TRUE)
 })
 
 test_that("an icon-name logo renders that icon before the title", {

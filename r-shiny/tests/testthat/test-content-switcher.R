@@ -1,9 +1,5 @@
 render <- function(x) as.character(htmltools::renderTags(x)$html)
 
-switcher_of <- function(x) {
-  if (inherits(x, "shiny.tag.list")) x[[1]] else x
-}
-
 test_that("without content, the switcher is a single tag selecting the first option", {
   cs <- carbon_content_switcher(
     "view",
@@ -68,25 +64,6 @@ test_that("selected-index counts only enabled options", {
   expect_equal(attr_of(default, "selected-index"), "0")
 })
 
-test_that("icon options show an icon, with the label as tooltip", {
-  cs <- carbon_content_switcher(
-    "layout",
-    carbon_switch("list", "List view", icon = "list"),
-    carbon_switch("grid", "Grid view", icon = "grid"),
-    size = "sm",
-    low_contrast = TRUE
-  )
-
-  expect_equal(attr_of(cs, "size"), "sm")
-  expect_true(has_attr(cs, "low-contrast"))
-
-  item <- find_tags(cs, "cds-content-switcher-item")[[1]]
-  expect_true(has_attr(item, "icon"))
-  expect_length(find_tags(item, "svg"), 1)
-  expect_null(attr_of(find_tags(item, "svg")[[1]], "slot"))
-  expect_match(render(item), '<span slot="tooltip-content">List view</span>', fixed = TRUE)
-})
-
 test_that("carbon_switch validates", {
   expect_error(carbon_switch(""), "value")
   expect_error(carbon_switch(1), "value")
@@ -108,11 +85,6 @@ test_that("carbon_content_switcher validates its options and selection", {
   expect_error(carbon_content_switcher("s", a, b, size = "xl"))
   expect_error(carbon_content_switcher("s", a, b, low_contrast = NA), "low_contrast")
   expect_no_error(carbon_content_switcher("s", a, NULL, b))
-})
-
-test_that("the switcher attaches the carbon dependency", {
-  deps <- htmltools::findDependencies(carbon_content_switcher("s", carbon_switch("a"), carbon_switch("b")))
-  expect_true("carbon" %in% vapply(deps, `[[`, character(1), "name"))
 })
 
 test_that("update_carbon_content_switcher sends the value", {
