@@ -1,0 +1,81 @@
+# Development builds of the Python packages, for installing from GitHub
+# before (or between) PyPI releases: on each push to main, build both wheels
+# and attach them to the `dev` pre-release, replacing the last ones:
+#
+#   pip install https://github.com/etbrand/carbonite/releases/download/dev/shiny_carbonite-<version>-py3-none-any.whl
+#   pip install https://github.com/etbrand/carbonite/releases/download/dev/dash_carbonite-<version>-py3-none-any.whl
+#
+# (`pip install git+https://...` can't work: the wheels bundle the JavaScript
+# build's output, which isn't in git.) A wheel's file name has its version,
+# so when a version changes, update the URLs in the READMEs and pages/.
+on:
+  push:
+    branches: [main, master]
+    paths: ["srcjs/**", "py-dash/**", "py-shiny/**", ".github/workflows/dev-wheels.yaml"]
+  workflow_dispatch:
+
+name: dev-wheels.yaml
+
+permissions: read-all
+
+# One update of the release at a time
+concurrency:
+  group: dev-wheels
+  cancel-in-progress: false
+
+jobs:
+  wheels:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+
+    steps:
+      - uses: actions/checkout@v6
+
+      - uses: actions/setup-node@v6
+        with:
+          node-version: lts/*
+
+      - uses: astral-sh/setup-uv@v7
+
+      - name: Build the shared JavaScript
+        working-directory: srcjs
+        run: |
+          npm ci
+          npm run build
+
+      - name: Build the Dash wheel
+        working-directory: py-dash
+        run: |
+          npm ci
+          uv sync
+          npm run build
+          uv build --wheel --out-dir ../wheels
+
+      - name: Build the Shiny for Python wheel
+        working-directory: py-shiny
+        run: uv build --wheel --out-dir ../wheels
+
+      # In an empty folder, so it's the wheels that are imported
+      - name: The wheels install and import
+        working-directory: ${{ runner.temp }}
+        env:
+          WHEELS: ${{ github.workspace }}/wheels
+        run: |
+          uv run --isolated --no-project --with "$WHEELS"/dash_carbonite-*.whl \
+            python -c "import dash_carbonite as dc; dc.icon('home'); print('dash_carbonite', dc.__version__)"
+          uv run --isolated --no-project --with "$WHEELS"/shiny_carbonite-*.whl \
+            python -c "import shiny_carbonite as sc; sc.carbon_icon('home'); print('shiny_carbonite', sc.__version__)"
+
+      # Recreated each time, so its tag is this commit
+      - name: Replace the dev release's wheels
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release delete dev --yes --cleanup-tag || true
+          gh release create dev wheels/*.whl \
+            --prerelease \
+            --latest=false \
+            --target "$GITHUB_SHA" \
+            --title "Development builds" \
+            --notes "Wheels of dash-carbonite and shiny-carbonite built from main ($GITHUB_SHA), for installing before they're on PyPI. Replaced on every push to main. Install one with pip install, giving the wheel's URL below."

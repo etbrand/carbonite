@@ -6,6 +6,19 @@ it, from srcjs/ in the repository.
 """
 
 import mimetypes as _mimetypes
+from pathlib import Path as _Path
+
+# The Carbon bundle and icon data are built (by `npm run build` in srcjs/) and
+# aren't in git: a copy without them, e.g. installed straight from the
+# repository, would render pages with no Carbon components
+_here = _Path(__file__).parent
+if not (_here / "www" / "carbon" / "carbonite.min.js").exists() or not (_here / "icons.json.gz").exists():
+    raise ImportError(
+        "shiny_carbonite is missing its built files (the Carbon bundle and icon data). "
+        "Install a released wheel (from PyPI, or the `dev` release on GitHub: "
+        "https://github.com/etbrand/carbonite/releases/tag/dev) rather than from the "
+        "repository's source; in a clone, run `npm install && npm run build` in srcjs/ first."
+    )
 
 # The bundled IBM Plex fonts are .woff2 files, which Python before 3.11 doesn't
 # know, so it would serve them as application/octet-stream
