@@ -1095,6 +1095,27 @@ def test_structured_list_selects_rows(dash_duo):
     assert dash_duo.get_logs() == []
 
 
+def test_structured_list_cells_hold_links(dash_duo):
+    app = Dash(__name__)
+    app.layout = html.Div(
+        [
+            dc.StructuredList(
+                id="sources",
+                data=[
+                    {"indicator": "GDP", "source": html.A("World Bank", href="https://data.worldbank.org", id="wb")},
+                    {"indicator": "Capital", "source": html.A("Wikidata", href="https://www.wikidata.org", id="wd")},
+                ],
+                columns={"indicator": "Indicator", "source": "Source"},
+            ),
+        ]
+    )
+
+    dash_duo.start_server(app)
+    dash_duo.wait_for_text_to_equal("#wb", "World Bank")
+    assert dash_duo.find_element("#sources cds-structured-list-cell #wd").get_attribute("href") == "https://www.wikidata.org/"
+    assert dash_duo.get_logs() == []
+
+
 def test_data_table_details_from_a_callback_and_derived_data(dash_duo):
     import time
 

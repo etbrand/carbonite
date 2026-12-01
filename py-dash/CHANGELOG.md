@@ -17,7 +17,8 @@ Shiny package [carbonite](https://github.com/etbrand/carbonite).
   tags (`SelectableTag`, `DismissibleTag`, `OperationalTag`).
 - **Display:** `Tile`, `ExpandableTile`, `Accordion`/`AccordionItem`,
   `Tabs`, `Tag`, `Icon` (with `icon()` and `icon_names()` for Carbon's
-  icons), `Grid` and `Column`, `StructuredList`.
+  icons), `Grid` and `Column`, `StructuredList` (its cells can hold
+  components, e.g. links).
 - **Feedback:** `Modal`, `Popover`, `InlineNotification`, toast
   notifications (`Notifications` with `toast()` and `remove_toast()`),
   `ProgressBar`, `ProgressIndicator`.

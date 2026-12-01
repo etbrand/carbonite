@@ -1,3 +1,4 @@
+import React from "react";
 import { describe, expect, it, vi } from "vitest";
 import StructuredList, { listColumns } from "../src/components/StructuredList.js";
 
@@ -53,6 +54,16 @@ describe("StructuredList", () => {
         expect(el).toMatchObject({ condensed: true, flush: true });
         expect(el.hasAttribute("selection-name")).toBe(false);
         expect(rows(container)[0].hasAttribute("selection-value")).toBe(false);
+    });
+
+    it("renders components in cells, e.g. links", () => {
+        // A component as Dash renders it: a DashWrapper element holding its JSON
+        const DashWrapper = ({ _passedComponent: { props } }) => React.createElement("a", { href: props.href }, props.children);
+        const link = React.createElement(DashWrapper, { _passedComponent: { type: "A", namespace: "dash_html_components", props: { href: "https://data.worldbank.org", children: "World Bank" } } });
+        const { container } = render(StructuredList, { data: [{ indicator: "GDP", source: link }], setProps: vi.fn() });
+
+        const anchor = rows(container)[0].querySelector("cds-structured-list-cell a");
+        expect([anchor.textContent, anchor.getAttribute("href")]).toEqual(["World Bank", "https://data.worldbank.org"]);
     });
 
     it("with single selection, selects `selected` by row_key, and reports the user's choice", async () => {

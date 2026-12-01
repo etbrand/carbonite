@@ -2,6 +2,7 @@ import React from "react";
 import PropTypes from "prop-types";
 import { structuredList } from "../../../srcjs/controllers/choices.js";
 import { useController, useProperties } from "../element.js";
+import { cellText, hasComponents } from "../table.js";
 
 const { createElement: h, useId, useMemo, useRef } = React;
 
@@ -22,14 +23,15 @@ export function listColumns(data, columns) {
     return keys.map(key => [key, columns?.[key] ?? key]);
 }
 
-// A cell's text: empty for None
-const cellText = value => (value == null ? "" : typeof value === "object" ? JSON.stringify(value) : String(value));
+// A cell: its components (e.g. a link), or its value as text (empty for None)
+const cellContent = value => (hasComponents(value) ? value : cellText(value));
 
 /**
  * A Carbon structured list: rows of data with column headings, lighter than
  * a table. With `selection="single"`, the user selects a row (with its radio
  * button, or the arrow keys), and `selected` is its key: its value in the
- * `row_key` column, or its index (from 0) without one.
+ * `row_key` column, or its index (from 0) without one. Cells can hold
+ * components, e.g. `html.A` links.
  */
 export default function StructuredList({
     id,
@@ -76,7 +78,7 @@ export default function StructuredList({
                 h(
                     "cds-structured-list-row",
                     { key: String(keys[i] ?? i), "selection-name": name, "selection-value": selectable ? String(i) : undefined },
-                    shown.map(([key]) => h("cds-structured-list-cell", { key }, cellText(row?.[key])))
+                    shown.map(([key]) => h("cds-structured-list-cell", { key }, cellContent(row?.[key])))
                 )
             )
         )
@@ -91,9 +93,10 @@ StructuredList.propTypes = {
 
     /**
      * The rows, as a list of dicts (like `dash_table.DataTable`'s `data`, or
-     * `df.to_dict("records")`).
+     * `df.to_dict("records")`). A cell can hold components, e.g.
+     * `html.A("World Bank", href=...)`.
      */
-    data: PropTypes.arrayOf(PropTypes.object),
+    data: PropTypes.arrayOf(PropTypes.objectOf(PropTypes.oneOfType([PropTypes.node, PropTypes.any]))),
 
     /**
      * The columns' headings: a dict of {key: heading}, relabelling the data's
