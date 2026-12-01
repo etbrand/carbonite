@@ -1,0 +1,113 @@
+# The documentation site, https://etbrand.github.io/carbonite/: a landing
+# page (pages/), and each package's documentation under it:
+#   /r/         the R package's pkgdown site (r-shiny/_pkgdown.yml)
+#   /py-shiny/  shiny-carbonite's quartodoc site (py-shiny/docs/)
+#   /dash/      dash-carbonite's quartodoc site (py-dash/docs/)
+#
+# Setup, once: in the repository's Settings > Pages, set Source to
+# "GitHub Actions".
+on:
+  push:
+    branches: [main, master]
+  workflow_dispatch:
+
+name: docs.yaml
+
+permissions: read-all
+
+# One deployment at a time; a newer push replaces one waiting
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+
+    env:
+      # R packages come from setup-r-dependencies, not renv: don't let
+      # r-shiny/.Rprofile switch to the renv library
+      RENV_CONFIG_AUTOLOADER_ENABLED: "false"
+
+    steps:
+      - uses: actions/checkout@v6
+
+      - uses: actions/setup-node@v6
+        with:
+          node-version: lts/*
+
+      - uses: astral-sh/setup-uv@v7
+
+      - uses: r-lib/actions/setup-pandoc@v2
+
+      - uses: r-lib/actions/setup-r@v2
+        with:
+          use-public-rspm: true
+
+      - uses: r-lib/actions/setup-r-dependencies@v2
+        with:
+          working-directory: r-shiny
+          extra-packages: any::pkgdown, local::.
+          needs: website
+
+      - uses: quarto-dev/quarto-actions/setup@v2
+
+      # The Shiny bundle (for the R and Shiny for Python packages), and the
+      # Dash components, whose classes the Dash reference documents
+      - name: Build the shared JavaScript
+        working-directory: srcjs
+        run: |
+          npm ci
+          npm run build
+
+      - name: Build the Dash components
+        working-directory: py-dash
+        run: |
+          npm ci
+          uv sync --group docs
+          npm run build
+
+      - name: R site
+        working-directory: r-shiny
+        run: Rscript -e 'pkgdown::build_site_github_pages(new_process = FALSE, install = FALSE)'
+
+      - name: Shiny for Python site
+        working-directory: py-shiny/docs
+        run: |
+          uv sync --group docs
+          uv run --group docs quartodoc build
+          uv run --group docs quarto render
+
+      - name: Dash site
+        working-directory: py-dash/docs
+        run: |
+          uv run --group docs quartodoc build
+          uv run --group docs python tidy_reference.py
+          uv run --group docs quarto render
+
+      - name: Put the sites together
+        run: |
+          mkdir _site
+          cp -r pages/. _site/
+          cp -r r-shiny/docs _site/r
+          cp -r py-shiny/docs/_site _site/py-shiny
+          cp -r py-dash/docs/_site _site/dash
+          touch _site/.nojekyll
+
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: _site
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v4

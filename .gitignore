@@ -52,3 +52,12 @@ node_modules
 r-shiny/data-raw/minimal_*
 /.quarto/
 **/*.quarto_ipynb
+
+# Previews of the Markdown files (e.g. Positron's or `quarto preview`), in
+# any folder: an .html page and its _files/ folder next to the .md
+README.html
+README_files/
+NEWS.html
+NEWS_files/
+CHANGELOG.html
+CHANGELOG_files/

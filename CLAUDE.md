@@ -49,6 +49,12 @@ Run from `py-shiny/`, after `npm run build` in `srcjs/` (which puts the shared b
 - **Release:** push a tag `dash-carbonite-v<version>` or `shiny-carbonite-v<version>`: the workflow checks the tag matches the package's version, runs `twine check --strict`, checks the wheel imports, and publishes to TestPyPI, then PyPI (Trusted Publishing, through the `testpypi` and `pypi` environments).
 - **Minimum versions:** each package's CI has an `oldest` job testing the built wheel on Python 3.10 with the minimum dependencies, pinned in the workflow: change those pins with `requires-python` or `dependencies` in `pyproject.toml`.
 
+### Documentation Site
+https://etbrand.github.io/carbonite/, built and published by `.github/workflows/docs.yaml` on each push to `main` (Settings > Pages > Source: GitHub Actions): the landing page `pages/index.html`, and under it each package's site.
+- **R (`/r/`):** pkgdown, configured in `r-shiny/_pkgdown.yml` (every exported function must be in a `reference` section). Build from `r-shiny/` with `Rscript -e "pkgdown::build_site()"` into `docs/`; it needs Pandoc (locally, `RSTUDIO_PANDOC` can point at Quarto's, in its `bin/tools`).
+- **Shiny for Python (`/py-shiny/`) and Dash (`/dash/`):** Quarto with quartodoc, configured in `py-shiny/docs/_quarto.yml` and `py-dash/docs/_quarto.yml` (their reference sections list every function or component); the home pages include the READMEs and changelogs. Build from the `docs/` folder with `uv run --group docs quartodoc build`, then (Dash) `uv run --group docs python tidy_reference.py`, then `uv run --group docs quarto render`, into `_site/`. The `docs` dependency groups pin `griffe<2` (quartodoc 0.11 passes an option griffe 2 dropped). Dash's components are listed as `Button.Button` (each class is in a module of its own name, which `dash_carbonite.Button` would also name); `tidy_reference.py` shows them as `Button` and replaces dash-generate-components' "A Button component." summaries with each docstring's first sentence.
+- **Links:** READMEs appear on the docs site and PyPI, so link to files in the repository with full GitHub URLs, not relative paths.
+
 ### Shared Browser Tests
 Run from `e2e/` (Playwright, with the installed Chrome): `npm install`, then `npm test` (every package), `npm run test:r`, `npm run test:dash` or `npm run test:py-shiny`. Playwright starts the apps itself (R from `r-shiny/`, Dash from `py-dash/`, Shiny for Python from `py-shiny/`, which must be built), and reuses one already running on its port, so stop stale ones after changing a package.
 

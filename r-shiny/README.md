@@ -136,7 +136,7 @@ has small demo apps for the components.
 carbonite is released under the MIT license. It bundles Carbon's web
 components, styles and icons (Apache-2.0, IBM), IBM Plex fonts (SIL Open
 Font License 1.1, IBM), and other open-source libraries; see
-[`inst/COPYRIGHTS`](inst/COPYRIGHTS) for their copyright holders and licenses.
+[`inst/COPYRIGHTS`](https://github.com/etbrand/carbonite/blob/main/r-shiny/inst/COPYRIGHTS) for their copyright holders and licenses.
 
 IBM, Carbon, and IBM Plex are trademarks of IBM Corp. carbonite is not
 affiliated with or endorsed by IBM.

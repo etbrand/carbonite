@@ -1,0 +1,139 @@
+# The R package's documentation site, the /r/ part of
+# https://etbrand.github.io/carbonite/ (built with the Python packages' by
+# .github/workflows/docs.yaml). Build it locally from r-shiny/ with
+#   Rscript -e "pkgdown::build_site()"
+# into docs/ (not in git).
+url: https://etbrand.github.io/carbonite/r/
+
+template:
+  bootstrap: 5
+
+navbar:
+  structure:
+    left: [reference, news]
+    right: [other, github]
+  components:
+    other:
+      text: Other packages
+      menu:
+        - text: All of carbonite
+          href: https://etbrand.github.io/carbonite/
+        - text: Shiny for Python (shiny-carbonite)
+          href: https://etbrand.github.io/carbonite/py-shiny/
+        - text: Dash (dash-carbonite)
+          href: https://etbrand.github.io/carbonite/dash/
+
+reference:
+  - title: Page and navigation
+    desc: The application shell, with panels routed by the URL's `#hash`.
+    contents:
+      - carbon_page
+      - carbon_header
+      - carbon_sidebar
+      - carbon_nav_item
+      - carbon_panel
+
+  - title: Text and number inputs
+    contents:
+      - carbon_text_input
+      - update_carbon_text_input
+      - carbon_textarea
+      - update_carbon_textarea
+      - carbon_password_input
+      - update_carbon_password_input
+      - carbon_number_input
+      - update_carbon_number_input
+
+  - title: Choices
+    contents:
+      - carbon_select
+      - update_carbon_select
+      - carbon_dropdown
+      - update_carbon_dropdown
+      - carbon_combobox
+      - update_carbon_combobox
+      - carbon_multiselect
+      - update_carbon_multiselect
+      - carbon_checkbox_group
+      - update_carbon_checkbox_group
+      - carbon_radio_group
+      - update_carbon_radio_group
+      - carbon_toggle
+      - update_carbon_toggle
+      - carbon_content_switcher
+      - carbon_switch
+      - update_carbon_content_switcher
+
+  - title: Sliders and pickers
+    contents:
+      - carbon_slider
+      - update_carbon_slider
+      - carbon_date_picker
+      - carbon_date_range_picker
+      - update_carbon_date_picker
+      - carbon_time_picker
+      - update_carbon_time_picker
+      - carbon_file_uploader
+
+  - title: Buttons, menus and tags
+    contents:
+      - carbon_button
+      - update_carbon_button
+      - carbon_menu_button
+      - carbon_overflow_menu
+      - carbon_menu_item
+      - carbon_menu_divider
+      - carbon_submenu
+      - update_carbon_menu
+      - carbon_tag
+      - carbon_selectable_tag
+      - carbon_dismissible_tag
+      - carbon_operational_tag
+      - update_carbon_tag
+
+  - title: Layout and display
+    contents:
+      - carbon_grid
+      - carbon_column
+      - carbon_tabs
+      - carbon_tab
+      - update_carbon_tabs
+      - carbon_tile
+      - carbon_expandable_tile
+      - update_carbon_expandable_tile
+      - carbon_accordion
+      - carbon_accordion_item
+      - update_carbon_accordion_item
+      - carbon_structured_list
+      - update_carbon_structured_list
+
+  - title: Feedback
+    contents:
+      - carbon_modal
+      - carbon_modal_close_button
+      - show_carbon_modal
+      - remove_carbon_modal
+      - show_carbon_notification
+      - remove_carbon_notification
+      - carbon_inline_notification
+      - carbon_progress_bar
+      - update_carbon_progress_bar
+      - carbon_progress_indicator
+      - carbon_progress_step
+      - update_carbon_progress_indicator
+      - carbon_popover
+      - update_carbon_popover
+
+  - title: Data tables
+    contents:
+      - carbon_table
+      - carbon_table_column
+      - carbon_table_toolbar
+      - carbon_table_output
+      - render_carbon_table
+      - update_carbon_table_selection
+
+  - title: Icons
+    contents:
+      - carbon_icon
+      - carbon_icon_names

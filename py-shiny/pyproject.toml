@@ -40,6 +40,10 @@ Changelog = "https://github.com/etbrand/carbonite/blob/main/py-shiny/CHANGELOG.m
 
 [dependency-groups]
 dev = ["pytest>=8"]
+docs = [
+    "griffe<2",
+    "quartodoc>=0.11.1",
+]
 
 [tool.hatch.version]
 path = "shiny_carbonite/_version.py"

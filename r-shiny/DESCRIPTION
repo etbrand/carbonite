@@ -11,7 +11,7 @@ Description: 'shiny' bindings for IBM's 'Carbon Design System'
 License: MIT + file LICENSE
 Copyright: See the file inst/COPYRIGHTS for the copyright holders and
     licenses of the bundled Carbon Design System code and fonts.
-URL: https://github.com/etbrand/carbonite
+URL: https://etbrand.github.io/carbonite/r/, https://github.com/etbrand/carbonite
 BugReports: https://github.com/etbrand/carbonite/issues
 Depends:
     R (>= 4.1.0)

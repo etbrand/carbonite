@@ -45,6 +45,10 @@ dev = [
     "dash[dev,testing]>=4.0",
     "pytest>=8",
 ]
+docs = [
+    "griffe<2",
+    "quartodoc>=0.11.1",
+]
 
 # One version for the npm and Python packages: package.json's
 [tool.hatch.version]

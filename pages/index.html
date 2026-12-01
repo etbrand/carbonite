@@ -1,0 +1,104 @@
+<!doctype html>
+<!-- The landing page of https://etbrand.github.io/carbonite/, linking each
+     package's documentation (built under it by .github/workflows/docs.yaml). -->
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>carbonite: IBM's Carbon Design System for Shiny and Dash</title>
+  <meta name="description" content="Carbon's web components as Shiny and Dash components, for R and Python.">
+  <style>
+    :root {
+      color-scheme: light dark;
+      --text: #161616;
+      --muted: #525252;
+      --background: #ffffff;
+      --layer: #f4f4f4;
+      --border: #e0e0e0;
+      --link: #0f62fe;
+    }
+    @media (prefers-color-scheme: dark) {
+      :root {
+        --text: #f4f4f4;
+        --muted: #c6c6c6;
+        --background: #161616;
+        --layer: #262626;
+        --border: #393939;
+        --link: #78a9ff;
+      }
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: "IBM Plex Sans", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+      color: var(--text);
+      background: var(--background);
+      line-height: 1.5;
+    }
+    header {
+      border-bottom: 1px solid var(--border);
+      padding: 0.75rem 1rem;
+      font-weight: 600;
+    }
+    main {
+      max-width: 60rem;
+      margin: 0 auto;
+      padding: 3rem 1rem 4rem;
+    }
+    h1 { font-size: 2.5rem; font-weight: 300; margin: 0 0 1rem; }
+    .lead { font-size: 1.25rem; color: var(--muted); max-width: 42rem; margin: 0 0 2.5rem; }
+    .packages {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(16rem, 1fr));
+      gap: 1rem;
+    }
+    a.package {
+      display: block;
+      padding: 1.5rem;
+      background: var(--layer);
+      color: inherit;
+      text-decoration: none;
+      border-bottom: 2px solid transparent;
+    }
+    a.package:hover, a.package:focus-visible { border-bottom-color: var(--link); }
+    a.package:focus-visible { outline: 2px solid var(--link); outline-offset: 2px; }
+    .package h2 { font-size: 1.25rem; font-weight: 400; margin: 0 0 0.25rem; }
+    .package code { font-family: "IBM Plex Mono", ui-monospace, Consolas, monospace; font-size: 0.875rem; color: var(--muted); }
+    .package p { margin: 0.75rem 0 0; color: var(--muted); }
+    footer { margin-top: 3rem; color: var(--muted); font-size: 0.875rem; }
+    footer a { color: var(--link); }
+  </style>
+</head>
+<body>
+  <header>carbonite</header>
+  <main>
+    <h1>IBM's Carbon Design System for Shiny and Dash</h1>
+    <p class="lead">
+      Carbon's web components as inputs, layouts and outputs for R Shiny,
+      Shiny for Python and Dash: the same components and the same browser
+      code in each.
+    </p>
+    <div class="packages">
+      <a class="package" href="r/">
+        <h2>R Shiny</h2>
+        <code>install.packages("carbonite")</code>
+        <p>The R package: <code>carbon_page()</code>, <code>carbon_select()</code>, <code>carbon_table()</code> and the rest.</p>
+      </a>
+      <a class="package" href="py-shiny/">
+        <h2>Shiny for Python</h2>
+        <code>pip install shiny-carbonite</code>
+        <p>The same functions under the same names, for Shiny for Python.</p>
+      </a>
+      <a class="package" href="dash/">
+        <h2>Dash</h2>
+        <code>pip install dash-carbonite</code>
+        <p>The components as Dash components, with Dash's conventions: <code>dc.Select</code>, <code>dc.DataTable</code>.</p>
+      </a>
+    </div>
+    <footer>
+      Source, issues and changelogs on <a href="https://github.com/etbrand/carbonite">GitHub</a>.
+      IBM, Carbon and IBM Plex are trademarks of IBM Corp.; carbonite is not affiliated with or endorsed by IBM.
+    </footer>
+  </main>
+</body>
+</html>

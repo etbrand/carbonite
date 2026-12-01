@@ -281,8 +281,8 @@ close matches. Browse them all in
 
 dash-carbonite is MIT licensed. Its wheel bundles Carbon's web components,
 styles and icons (Apache-2.0, IBM), IBM Plex fonts (SIL Open Font License
-1.1, IBM), and other open-source libraries; see [NOTICE](NOTICE) for their
-copyright holders, and [LICENSES/](LICENSES/) for the license texts.
+1.1, IBM), and other open-source libraries; see [NOTICE](https://github.com/etbrand/carbonite/blob/main/py-dash/NOTICE) for their
+copyright holders, and [LICENSES/](https://github.com/etbrand/carbonite/tree/main/py-dash/LICENSES) for the license texts.
 
 IBM, Carbon, and IBM Plex are trademarks of IBM Corp. dash-carbonite is not
 affiliated with or endorsed by IBM.
