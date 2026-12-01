@@ -1,0 +1,125 @@
+# dash-carbonite's documentation site, the /dash/ part of
+# https://etbrand.github.io/carbonite/ (built with the other packages' by
+# .github/workflows/docs.yaml). Build it locally from py-dash/docs/, after
+# `npm run build` in py-dash/ (the component classes are generated), with
+#   uv run --group docs quartodoc build && uv run --group docs quarto render
+# into _site/ (not in git).
+project:
+  type: website
+  output-dir: _site
+
+website:
+  title: dash-carbonite
+  site-url: https://etbrand.github.io/carbonite/dash/
+  repo-url: https://github.com/etbrand/carbonite
+  navbar:
+    left:
+      - href: index.qmd
+        text: Get started
+      - href: reference/index.qmd
+        text: Reference
+      - href: changelog.qmd
+        text: Changelog
+    right:
+      - text: Other packages
+        menu:
+          - text: All of carbonite
+            href: https://etbrand.github.io/carbonite/
+          - text: R (carbonite)
+            href: https://etbrand.github.io/carbonite/r/
+          - text: Shiny for Python (shiny-carbonite)
+            href: https://etbrand.github.io/carbonite/py-shiny/
+      - icon: github
+        href: https://github.com/etbrand/carbonite
+
+format:
+  html:
+    theme: cosmo
+    toc: true
+
+quartodoc:
+  package: dash_carbonite
+  parser: google
+  title: Reference
+  sidebar: reference/_sidebar.yml
+  # A component's page is its description and props; not the methods every
+  # Dash component inherits. Components are named as Module.Class: each is in
+  # a module of its own name, which `dash_carbonite.Button` would mean too.
+  options:
+    members: []
+    signature_name: short
+  sections:
+    - title: Page and navigation
+      contents:
+        - Page.Page
+        - SideNav.SideNav
+        - NavItem.NavItem
+        - page_nav_items
+
+    - title: Text and number inputs
+      contents:
+        - TextInput.TextInput
+        - TextArea.TextArea
+        - PasswordInput.PasswordInput
+        - NumberInput.NumberInput
+
+    - title: Choices
+      contents:
+        - Select.Select
+        - Dropdown.Dropdown
+        - ComboBox.ComboBox
+        - MultiSelect.MultiSelect
+        - CheckboxGroup.CheckboxGroup
+        - RadioGroup.RadioGroup
+        - Toggle.Toggle
+        - ContentSwitcher.ContentSwitcher
+
+    - title: Sliders and pickers
+      contents:
+        - Slider.Slider
+        - DatePicker.DatePicker
+        - DateRangePicker.DateRangePicker
+        - TimePicker.TimePicker
+        - FileUploader.FileUploader
+
+    - title: Buttons, menus and tags
+      contents:
+        - Button.Button
+        - MenuButton.MenuButton
+        - OverflowMenu.OverflowMenu
+        - Tag.Tag
+        - SelectableTag.SelectableTag
+        - DismissibleTag.DismissibleTag
+        - OperationalTag.OperationalTag
+
+    - title: Layout and display
+      contents:
+        - Grid.Grid
+        - Column.Column
+        - Tabs.Tabs
+        - Tile.Tile
+        - ExpandableTile.ExpandableTile
+        - Accordion.Accordion
+        - AccordionItem.AccordionItem
+        - StructuredList.StructuredList
+
+    - title: Feedback
+      contents:
+        - Modal.Modal
+        - Popover.Popover
+        - InlineNotification.InlineNotification
+        - Notifications.Notifications
+        - toast
+        - remove_toast
+        - ProgressBar.ProgressBar
+        - ProgressIndicator.ProgressIndicator
+
+    - title: Data tables
+      contents:
+        - DataTable.DataTable
+
+    - title: Icons
+      contents:
+        - Icon.Icon
+        - icon
+        - icon_names

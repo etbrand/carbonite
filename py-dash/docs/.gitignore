@@ -1,0 +1,8 @@
+_site/
+.quarto/
+reference/
+objects.json
+_sidebar.yml
+
+/.quarto/
+**/*.quarto_ipynb

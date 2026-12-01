@@ -1,0 +1,5 @@
+---
+title: shiny-carbonite
+---
+
+{{< include ../README.md >}}
