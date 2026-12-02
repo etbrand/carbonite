@@ -57,3 +57,5 @@ import "./table-expand.js";
 import "./expandable-tile.js";
 // A multi-select's placeholder only while nothing is chosen
 import "./multi-select.js";
+// A select's hover text is the chosen option's label, not its index
+import "./select-title.js";

@@ -1,5 +1,7 @@
 # carbonite (development version)
 
+* Hovering a `carbon_select()` shows the chosen option's label, not its index
+  (Carbon showed the value, which is the item's position).
 * `carbon_select()`, `carbon_dropdown()`, `carbon_combobox()`,
   `carbon_multiselect()`, `carbon_text_input()`, `carbon_textarea()`,
   `carbon_password_input()` and `carbon_number_input()` gain `hide_label`:

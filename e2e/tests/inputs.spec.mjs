@@ -87,11 +87,18 @@ test("toggle switches on and off", async ({ page }) => {
 });
 
 test("select reports the chosen value, commas included", async ({ page }) => {
-    await page.locator("#select select").selectOption({ label: "Gamma, Delta" });
-    await expectValues(page, { select: "c,d" });
+    const select = page.locator("#select select");
+    // While the placeholder shows, no hover text
+    await expect(select).not.toHaveAttribute("title");
 
-    await page.locator("#select select").selectOption({ label: "Alpha" });
+    await select.selectOption({ label: "Gamma, Delta" });
+    await expectValues(page, { select: "c,d" });
+    // Hovering shows the chosen label, not the item's index (Carbon's title)
+    await expect(select).toHaveAttribute("title", "Gamma, Delta");
+
+    await select.selectOption({ label: "Alpha" });
     await expectValues(page, { select: "a" });
+    await expect(select).toHaveAttribute("title", "Alpha");
 });
 
 test("dropdown reports the chosen item and shows it", async ({ page }) => {

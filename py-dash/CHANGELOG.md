@@ -31,5 +31,6 @@ Choice values can be of any type, commas included. The text and choice
 inputs take `hide_label`, for an input labelled for screen readers only. Bundled with fixes for
 Carbon issues, among them number input editing, range slider dragging,
 date picker limits and calendar placement, file type filtering, the data
-table's batch Cancel, and the multi-select's placeholder (shown only while
-nothing is chosen).
+table's batch Cancel, the multi-select's placeholder (shown only while
+nothing is chosen), and the select's hover text (the chosen label, not its
+index).
