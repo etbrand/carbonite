@@ -1,10 +1,10 @@
 # Changelog
 
-## 0.1.0
+## 0.1.0 (2026-12-01)
 
 First release: IBM's Carbon Design System for Dash, wrapping Carbon's web
 components (`@carbon/web-components`), with the same components as the R
-Shiny package [carbonite](https://github.com/etbrand/carbonite).
+Shiny package [carbonite](https://github.com/etbrand/carbonite/tree/main/r-shiny).
 
 - **Page and navigation:** `Page` (header, logo, theme), `SideNav` and
   `NavItem` (links that move within the app like `dcc.Link`, a collapsible

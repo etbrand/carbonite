@@ -1,6 +1,6 @@
 Package: carbonite
 Title: IBM's 'Carbon Design System' for 'shiny'
-Version: 0.1.0
+Version: 0.1.0.9000
 Authors@R: c(
     person("Evan", "Brand", , "etbrand@gmail.com", role = c("aut", "cre", "cph")),
     person("IBM Corp.", role = "cph", comment = "Carbon Design System assets")

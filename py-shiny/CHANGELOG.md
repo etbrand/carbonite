@@ -1,9 +1,9 @@
 # Changelog
 
-## 0.1.0
+## 0.1.0 (2026-12-01)
 
 First release: IBM's Carbon Design System for Shiny for Python, the Python
-counterpart of the R package [carbonite](https://github.com/etbrand/carbonite).
+counterpart of the R package [carbonite](https://github.com/etbrand/carbonite/tree/main/r-shiny).
 It has every component of the R package, under the same names, with the
 same browser side, and is tested against the R package's markup and update
 messages.

@@ -10,8 +10,14 @@ It has the same components as the R Shiny package
 [carbonite](https://github.com/etbrand/carbonite), with Dash's conventions:
 see [Components](#components).
 
-It isn't on PyPI yet. Install the latest build from GitHub (with pip, or
-`uv add` in a uv project):
+Install it from PyPI (with pip, or `uv add` in a uv project):
+
+```sh
+pip install dash-carbonite
+```
+
+For the latest changes on `main`, not yet released, install the
+development build from GitHub instead:
 
 ```sh
 pip install https://github.com/etbrand/carbonite/releases/download/dev/dash_carbonite-0.1.0-py3-none-any.whl

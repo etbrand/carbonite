@@ -11,8 +11,14 @@ It is the Python counterpart of the R package
 under the same names, and the same browser side: R's docs and examples carry
 over by changing `inputId` to `id`.
 
-It isn't on PyPI yet. Install the latest build from GitHub (with pip, or
-`uv add` in a uv project):
+Install it from PyPI (with pip, or `uv add` in a uv project):
+
+```sh
+pip install shiny-carbonite
+```
+
+For the latest changes on `main`, not yet released, install the
+development build from GitHub instead:
 
 ```sh
 pip install https://github.com/etbrand/carbonite/releases/download/dev/shiny_carbonite-0.1.0-py3-none-any.whl
