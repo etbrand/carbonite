@@ -1,6 +1,8 @@
 # shiny-carbonite
 
 <a href="https://github.com/etbrand/carbonite/actions/workflows/py-shiny.yaml"><img src="https://github.com/etbrand/carbonite/actions/workflows/py-shiny.yaml/badge.svg" alt="Tests"></a>
+<a href="https://pypi.org/project/shiny-carbonite/"><img src="https://img.shields.io/pypi/v/shiny-carbonite" alt="PyPI version"></a>
+<a href="https://pypi.org/project/shiny-carbonite/"><img src="https://img.shields.io/pypi/pyversions/shiny-carbonite" alt="Python versions"></a>
 
 IBM's [Carbon Design System](https://carbondesignsystem.com/) for
 [Shiny for Python](https://shiny.posit.co/py/): Carbon's web components as

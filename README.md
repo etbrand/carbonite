@@ -4,6 +4,8 @@
 [![R-CMD-check](https://github.com/etbrand/carbonite/actions/workflows/R-CMD-check.yaml/badge.svg)](https://github.com/etbrand/carbonite/actions/workflows/R-CMD-check.yaml)
 [![Dash tests](https://github.com/etbrand/carbonite/actions/workflows/py-dash.yaml/badge.svg)](https://github.com/etbrand/carbonite/actions/workflows/py-dash.yaml)
 [![Shiny for Python tests](https://github.com/etbrand/carbonite/actions/workflows/py-shiny.yaml/badge.svg)](https://github.com/etbrand/carbonite/actions/workflows/py-shiny.yaml)
+[![shiny-carbonite on PyPI](https://img.shields.io/pypi/v/shiny-carbonite?label=shiny-carbonite)](https://pypi.org/project/shiny-carbonite/)
+[![dash-carbonite on PyPI](https://img.shields.io/pypi/v/dash-carbonite?label=dash-carbonite)](https://pypi.org/project/dash-carbonite/)
 <!-- badges: end -->
 
 IBM's [Carbon Design System](https://www.carbondesignsystem.com/) for
@@ -35,32 +37,31 @@ dark theme in a browser set to dark mode, as in the screenshot above.*
 
 ## Installation
 
-None of the packages is on CRAN or PyPI yet. Install them from GitHub:
-
-**R Shiny**
+**R Shiny** (not on CRAN yet: from GitHub)
 
 ```r
 # install.packages("pak")
 pak::pak("etbrand/carbonite/r-shiny")
 ```
 
-**Shiny for Python**
+**Shiny for Python** ([PyPI](https://pypi.org/project/shiny-carbonite/))
 
 ```sh
-pip install https://github.com/etbrand/carbonite/releases/download/dev/shiny_carbonite-0.1.0-py3-none-any.whl
+pip install shiny-carbonite
 ```
 
-**Dash**
+**Dash** ([PyPI](https://pypi.org/project/dash-carbonite/))
 
 ```sh
-pip install https://github.com/etbrand/carbonite/releases/download/dev/dash_carbonite-0.1.0-py3-none-any.whl
+pip install dash-carbonite
 ```
 
-The Python wheels are the latest builds from `main`, on the
-[`dev` release](https://github.com/etbrand/carbonite/releases/tag/dev). In a
-uv project, `uv add` takes the same URLs. (`pip install git+https://...`
-doesn't work for the Python packages: they bundle the output of the
-JavaScript build, which isn't in git.)
+In a uv project, use `uv add`. For changes on `main` that aren't released
+yet, the [`dev` release](https://github.com/etbrand/carbonite/releases/tag/dev)
+has development builds of the Python packages' wheels, to `pip install` by
+their URL. (`pip install git+https://...` doesn't work for the Python
+packages: they bundle the output of the JavaScript build, which isn't in
+git.)
 
 ## Repository layout
 

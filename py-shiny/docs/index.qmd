@@ -1,5 +1,7 @@
 ---
-title: shiny-carbonite
+# The README starts with its own "# shiny-carbonite" heading: the page's only
+# heading, so only the browser tab gets the title
+pagetitle: shiny-carbonite
 ---
 
 {{< include ../README.md >}}

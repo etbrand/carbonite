@@ -1,5 +1,7 @@
 ---
-title: dash-carbonite
+# The README starts with its own "# dash-carbonite" heading: the page's only
+# heading, so only the browser tab gets the title
+pagetitle: dash-carbonite
 ---
 
 {{< include ../README.md >}}

@@ -1,6 +1,8 @@
 # dash-carbonite
 
 <a href="https://github.com/etbrand/carbonite/actions/workflows/py-dash.yaml"><img src="https://github.com/etbrand/carbonite/actions/workflows/py-dash.yaml/badge.svg" alt="Tests"></a>
+<a href="https://pypi.org/project/dash-carbonite/"><img src="https://img.shields.io/pypi/v/dash-carbonite" alt="PyPI version"></a>
+<a href="https://pypi.org/project/dash-carbonite/"><img src="https://img.shields.io/pypi/pyversions/dash-carbonite" alt="Python versions"></a>
 
 IBM's [Carbon Design System](https://carbondesignsystem.com/) for
 [Dash](https://dash.plotly.com/). dash-carbonite wraps Carbon's official web
