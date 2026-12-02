@@ -10,9 +10,9 @@
 `carbonite` wraps Carbon's official web components (`@carbon/web-components`)
 as Shiny inputs, outputs and layouts. Use Carbon for Shiny apps, without managing JavaScript dependencies or CDN assets.
 
-[![World Data Dashboard, a carbonite app: a dark Carbon page with side navigation, headline figure tiles, tabs and a searchable table of countries](man/figures/README-demo-glance.webp)](https://evan-brand-worlddata.share.connect.posit.cloud/)
+[![World Data Dashboard, a carbonite app: a dark Carbon page with side navigation, headline figure tiles, tabs and a searchable table of countries](man/figures/README-demo-glance.webp)](https://evan-brand-world-data-r-shiny.share.connect.posit.cloud/)
 
-*[World Data Dashboard](https://evan-brand-worlddata.share.connect.posit.cloud/),
+*[World Data Dashboard](https://evan-brand-world-data-r-shiny.share.connect.posit.cloud/),
 built with carbonite. Data from the World Bank and Wikidata.*
 
 ## Installation
@@ -89,12 +89,17 @@ outside `carbon_page()` in any Shiny UI.
 
 ## Demo app
 
-[World Data Dashboard](https://evan-brand-worlddata.share.connect.posit.cloud/)
-is a larger carbonite app in Carbon's dark `"g100"` theme: country
-profiles, charts of social and economic indicators, and comparisons, using data from the World Bank and Wikidata (view source code at
-[etbrand/worlddata](https://github.com/etbrand/worlddata)).
+[World Data Dashboard](https://evan-brand-world-data-r-shiny.share.connect.posit.cloud/)
+is a larger carbonite app: country profiles, charts of social and economic
+indicators, and comparisons, using data from the World Bank and Wikidata
+(source code at [etbrand/world-data](https://github.com/etbrand/world-data/tree/main/r-shiny)).
+It uses Carbon's light theme, and switches to the dark theme in a browser
+set to dark mode: the screenshot at the top is in dark mode, the one below in
+light. The same app is also built with
+[Shiny for Python](https://evan-brand-world-data-py-shiny.share.connect.posit.cloud/) and
+[Dash](https://evan-brand-world-data-py-dash.share.connect.posit.cloud/).
 
-[![The World Data Dashboard's economic indicators page: Carbon tiles with a treemap of economies and a chart of inflation](man/figures/README-demo-economic.webp)](https://evan-brand-worlddata.share.connect.posit.cloud/)
+[![The World Data Dashboard's economic indicators page in Carbon's light theme: a treemap of economies and a chart of inflation](man/figures/README-demo-economic.webp)](https://evan-brand-world-data-r-shiny.share.connect.posit.cloud/)
 
 ## Components
 

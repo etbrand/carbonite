@@ -78,6 +78,18 @@ app = App(app_ui, server)
 `#hash`, which the side navigation's links set; `input.carbon_page()` is the
 panel shown.
 
+## Demo app
+
+[World Data Dashboard](https://evan-brand-world-data-py-shiny.share.connect.posit.cloud/) is a larger shiny-carbonite app: country profiles,
+charts of social and economic indicators, and comparisons, using data from
+the World Bank and Wikidata (source code at
+[etbrand/world-data](https://github.com/etbrand/world-data/tree/main/py-shiny)). It uses Carbon's light
+theme, and switches to the dark theme in a browser set to dark mode. The same
+app is also built with [R Shiny](https://evan-brand-world-data-r-shiny.share.connect.posit.cloud/) and
+[Dash](https://evan-brand-world-data-py-dash.share.connect.posit.cloud/).
+
+[![The World Data Dashboard's social indicators page in Carbon's light theme: life expectancy and internet use charts in Carbon tiles](https://raw.githubusercontent.com/etbrand/carbonite/main/py-shiny/docs/figures/demo-social.webp)](https://evan-brand-world-data-py-shiny.share.connect.posit.cloud/)
+
 ## Development
 
 From a clone of the repository, build the shared bundle (it is copied into

@@ -26,7 +26,9 @@ app = Dash(__name__, title="Greeter")
 app.layout = dc.Page(
     [
         dc.TextInput(id="name", label="Name"),
-        dc.Select(id="greeting", label="Greeting", options=["Hello", "Welcome"], value="Hello"),
+        dc.Select(
+            id="greeting", label="Greeting", options=["Hello", "Welcome"], value="Hello"
+        ),
         dc.Button("Greet", id="greet"),
         html.P(id="message"),
     ],
@@ -44,6 +46,18 @@ app.layout = dc.Page(
 def greet(n_clicks, name, greeting):
     return f"{greeting}, {name}!" if n_clicks else ""
 ```
+
+## Demo app
+
+[World Data Dashboard](https://evan-brand-world-data-py-dash.share.connect.posit.cloud/) is a larger dash-carbonite app: country profiles,
+charts of social and economic indicators, and comparisons, using data from
+the World Bank and Wikidata (source code at
+[etbrand/world-data](https://github.com/etbrand/world-data/tree/main/py-dash)). It uses Carbon's light
+theme, and switches to the dark theme in a browser set to dark mode. The same
+app is also built with [R Shiny](https://evan-brand-world-data-r-shiny.share.connect.posit.cloud/) and
+[Shiny for Python](https://evan-brand-world-data-py-shiny.share.connect.posit.cloud/).
+
+[![The World Data Dashboard's comparisons page in Carbon's dark theme: two indicator dropdowns and a bubble chart of countries](https://raw.githubusercontent.com/etbrand/carbonite/main/py-dash/docs/figures/demo-compare.webp)](https://evan-brand-world-data-py-dash.share.connect.posit.cloud/)
 
 ## Components
 
@@ -165,7 +179,11 @@ appear in the window's top-right corner wherever it is). A callback shows
 one by setting its `toast` prop:
 
 ```python
-@app.callback(Output("toasts", "toast", allow_duplicate=True), Input("save", "n_clicks"), prevent_initial_call=True)
+@app.callback(
+    Output("toasts", "toast", allow_duplicate=True),
+    Input("save", "n_clicks"),
+    prevent_initial_call=True,
+)
 def saved(_):
     return dc.toast("Saved", subtitle="3 rows updated", kind="success")
 ```

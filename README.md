@@ -9,10 +9,19 @@ IBM's [Carbon Design System](https://www.carbondesignsystem.com/) for
 components (`@carbon/web-components`) as inputs, outputs and layouts, without
 managing JavaScript dependencies or CDN assets.
 
-[![World Data Dashboard, a carbonite app: a dark Carbon page with side navigation, headline figure tiles, tabs and a searchable table of countries](r-shiny/man/figures/README-demo-glance.webp)](https://evan-brand-worlddata.share.connect.posit.cloud/)
+[![World Data Dashboard, a carbonite app: a dark Carbon page with side navigation, headline figure tiles, tabs and a searchable table of countries](r-shiny/man/figures/README-demo-glance.webp)](https://evan-brand-world-data-r-shiny.share.connect.posit.cloud/)
 
-*[World Data Dashboard](https://evan-brand-worlddata.share.connect.posit.cloud/),
-built with carbonite ([source](https://github.com/etbrand/worlddata)).*
+*World Data Dashboard, built with carbonite in each framework:
+[R Shiny](https://evan-brand-world-data-r-shiny.share.connect.posit.cloud/),
+[Shiny for Python](https://evan-brand-world-data-py-shiny.share.connect.posit.cloud/) and
+[Dash](https://evan-brand-world-data-py-dash.share.connect.posit.cloud/)
+([source](https://github.com/etbrand/world-data)). It uses Carbon's light theme, and switches to the
+dark theme in a browser set to dark mode, as in the screenshot above.*
+
+<p>
+  <a href="https://evan-brand-world-data-r-shiny.share.connect.posit.cloud/"><img src="r-shiny/man/figures/README-demo-economic.webp" width="49%" alt="The World Data Dashboard's economic indicators page in Carbon's light theme: a treemap of economies and a chart of inflation"></a>
+  <a href="https://evan-brand-world-data-r-shiny.share.connect.posit.cloud/"><img src="pages/figures/demo-profile.webp" width="49%" alt="A country profile in a Carbon modal: Brazil's flag, key facts in a table, and an overview from Wikipedia"></a>
+</p>
 
 ## Packages
 
@@ -22,12 +31,34 @@ built with carbonite ([source](https://github.com/etbrand/worlddata)).*
 | carbonite for Dash | [`py-dash/`](py-dash/) | Available: see the [Dash package README](py-dash/README.md) |
 | carbonite for Shiny for Python | [`py-shiny/`](py-shiny/) | Available: see the [Shiny Python package README](py-shiny/README.md) |
 
-Install the R package with:
+## Installation
+
+None of the packages is on CRAN or PyPI yet. Install them from GitHub:
+
+**R Shiny**
 
 ```r
 # install.packages("pak")
 pak::pak("etbrand/carbonite/r-shiny")
 ```
+
+**Shiny for Python**
+
+```sh
+pip install https://github.com/etbrand/carbonite/releases/download/dev/shiny_carbonite-0.1.0-py3-none-any.whl
+```
+
+**Dash**
+
+```sh
+pip install https://github.com/etbrand/carbonite/releases/download/dev/dash_carbonite-0.1.0-py3-none-any.whl
+```
+
+The Python wheels are the latest builds from `main`, on the
+[`dev` release](https://github.com/etbrand/carbonite/releases/tag/dev). In a
+uv project, `uv add` takes the same URLs. (`pip install git+https://...`
+doesn't work for the Python packages: they bundle the output of the
+JavaScript build, which isn't in git.)
 
 ## Repository layout
 
@@ -36,11 +67,14 @@ pak::pak("etbrand/carbonite/r-shiny")
   components, and the Python package `dash_carbonite`.
 - `py-shiny/` — the Python Shiny package `shiny_carbonite`.
 - `e2e/` — browser tests shared by the packages: the same scenarios run
-  against an R Shiny app and a Dash app ([`e2e/README.md`](e2e/README.md)).
+  against an R Shiny app, a Shiny for Python app and a Dash app
+  ([`e2e/README.md`](e2e/README.md)).
 - `srcjs/` — the JavaScript and Sass shared by the packages. `core.js` loads
   Carbon's components, styles and fixes for every package; `carbonite.js`
   adds the Shiny input bindings. `cd srcjs && npm install && npm run build`
-  rebuilds the R package's `r-shiny/inst/www/carbon/` bundle.
+  rebuilds the R package's `r-shiny/inst/www/carbon/` bundle and copies it,
+  with the icon data, into the Shiny for Python package. The Dash package
+  builds its own bundle from `py-dash/` (`npm run build` there).
 
 ## License
 

@@ -7,7 +7,8 @@
 #
 # (`pip install git+https://...` can't work: the wheels bundle the JavaScript
 # build's output, which isn't in git.) A wheel's file name has its version,
-# so when a version changes, update the URLs in the READMEs and pages/.
+# so when a version changes, update the URLs in the READMEs (the root one
+# and each package's) and pages/index.html.
 on:
   push:
     branches: [main, master]
