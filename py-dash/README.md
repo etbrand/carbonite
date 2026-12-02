@@ -22,7 +22,7 @@ For the latest changes on `main`, not yet released, install the
 development build from GitHub instead:
 
 ```sh
-pip install https://github.com/etbrand/carbonite/releases/download/dev/dash_carbonite-0.1.0-py3-none-any.whl
+pip install https://github.com/etbrand/carbonite/releases/download/dev/dash_carbonite-0.1.1.dev0-py3-none-any.whl
 ```
 
 (`pip install git+https://...` doesn't work: the package bundles the

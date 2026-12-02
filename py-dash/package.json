@@ -1,6 +1,6 @@
 {
   "name": "dash-carbonite",
-  "version": "0.1.0",
+  "version": "0.1.1-dev.0",
   "description": "IBM's Carbon Design System for Dash",
   "private": true,
   "license": "MIT",

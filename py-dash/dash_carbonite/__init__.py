@@ -2,6 +2,7 @@
 
 import json as _json
 import mimetypes as _mimetypes
+import re as _re
 from pathlib import Path as _Path
 
 # The bundled IBM Plex fonts are .woff2 files, which Python before 3.11 doesn't
@@ -18,8 +19,14 @@ __all__ = [*_components, "icon", "icon_names", "page_nav_items", "remove_toast",
 
 _here = _Path(__file__).parent
 
-# package-info.json is package.json, copied by dash-generate-components
-__version__ = _json.loads((_here / "package-info.json").read_text(encoding="utf-8"))["version"]
+# package-info.json is package.json, copied by dash-generate-components. Its
+# version is npm's (semver): a development version is written "0.1.1-dev.0",
+# which Python's packaging, and so pip, normalises to "0.1.1.dev0"; so here.
+__version__ = _re.sub(
+    r"-dev\.?(\d+)$",
+    r".dev\1",
+    _json.loads((_here / "package-info.json").read_text(encoding="utf-8"))["version"],
+)
 
 # The JavaScript and CSS bundle, built from src/ by `npm run build`
 _js_dist = [
