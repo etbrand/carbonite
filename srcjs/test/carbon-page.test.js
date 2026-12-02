@@ -1,4 +1,4 @@
-import { describe, it, expect, vi, beforeAll, afterEach } from "vitest";
+import { describe, it, expect, vi, beforeAll, beforeEach, afterEach } from "vitest";
 
 let page;
 
@@ -198,7 +198,7 @@ describe("carbon_page nav links", () => {
 
         link.click();
 
-        expect(pushState).toHaveBeenCalledWith(null, "", "#b");
+        expect(pushState).toHaveBeenCalledWith(null, "", page.routeURL("b"));
         expect(window.location.hash).toBe("#b");
         expect(active()).toEqual(["b"]);
         expect(globalThis.Shiny.setInputValue).toHaveBeenLastCalledWith("carbon_page", "b", { priority: "event" });
@@ -219,6 +219,31 @@ describe("carbon_page nav links", () => {
         expect(pushState).not.toHaveBeenCalled();
         expect(active()).toEqual(["b"]);
         vi.restoreAllMocks();
+    });
+
+    // Routing under the <base> is checked in a real browser (e2e's "nav links
+    // keep the app's own address under a worker's <base>"): happy-dom
+    // resolves pushState's URL against the address, not the <base>, as
+    // browsers do
+    describe("under a <base> (Posit Connect's worker path)", () => {
+        let base;
+        beforeEach(() => {
+            base = document.createElement("base");
+            base.href = "_w_9a6a72f9/";
+            document.head.append(base);
+        });
+        afterEach(() => base.remove());
+
+        it("points the nav links at the page's own address, not the worker's", () => {
+            mountApp({ panels: ["a", "b"], nav: ["a", "b"] });
+
+            page.anchorNavLinks();
+
+            const hrefs = [...document.querySelectorAll("cds-side-nav-link")].map(link => link.getAttribute("href"));
+            expect(hrefs).toEqual([page.routeURL("a"), page.routeURL("b")]);
+            expect(hrefs.every(href => href.startsWith(window.location.origin + window.location.pathname))).toBe(true);
+            expect(hrefs.some(href => href.includes("_w_"))).toBe(false);
+        });
     });
 
     it("scrolls to the top when the hash changes another way", () => {

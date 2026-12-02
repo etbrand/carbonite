@@ -39,6 +39,28 @@ test.describe("on a large screen", () => {
         expect(await page.evaluate(() => window.notReloaded)).toBe(true);
     });
 
+    test("nav links keep the app's own address under a worker's <base>, as on Posit Connect", async ({ page, pagesURL, routes }) => {
+        // Posit Connect and Shiny Server serve each session through a
+        // worker, giving the page <base href="_w_<id>/">: a link written as
+        // "#route" would resolve to the worker's URL, /_w_<id>/#route
+        await openPage(page, pagesURL);
+        await page.evaluate(() => {
+            const base = document.createElement("base");
+            base.href = "_w_0123abcd/";
+            document.head.prepend(base);
+        });
+        expect(await page.evaluate(() => document.baseURI)).toContain("/_w_0123abcd/");
+        const reports = new URL(routes.Reports, pagesURL).href;
+
+        // Opened in a new tab or copied, a link is the app's page
+        const href = await navLink(page, "Reports").evaluate(link => new URL(link.getAttribute("href"), document.baseURI).href);
+        expect(href).toBe(reports);
+
+        await navLink(page, "Reports").click();
+        await expect(heading(page)).toHaveText("Reports");
+        expect(page.url()).toBe(reports);
+    });
+
     test("back and forward move between the pages visited", async ({ page, pagesURL }) => {
         await openPage(page, pagesURL);
         await navLink(page, "Reports").click();

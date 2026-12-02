@@ -23,6 +23,24 @@ export function getCurrentRoute() {
     return route || getDefaultRoute();
 }
 
+// A route's URL: this page's own address with the route as its hash. Not
+// "#route" resolved against the document's base: Posit Connect and Shiny
+// Server give the page a <base href="_w_<worker id>/">, against which
+// "#route" is the worker's URL (/_w_9a6a.../#social), not the app's.
+export function routeURL(route) {
+    const url = new URL(window.location.href);
+    url.hash = route;
+    return url.href;
+}
+
+// The nav links' hrefs, for opening one in a new tab or copying it: written
+// as "#route", they'd be the worker's URLs too
+export function anchorNavLinks() {
+    document
+        .querySelectorAll("[data-carbon-nav][data-route]")
+        .forEach(link => link.setAttribute("href", routeURL(link.dataset.route)));
+}
+
 export function showPanel(id) {
     document
         .querySelectorAll(".carbon-panel")
@@ -102,6 +120,7 @@ export function revealWhenReady({
 }
 
 document.addEventListener("DOMContentLoaded", () => {
+    if (app()) anchorNavLinks();
     navigate(getCurrentRoute());
     revealWhenReady();
 });
@@ -128,7 +147,7 @@ document.addEventListener("click", e => {
 
     const route = nav.dataset.route;
     if (window.location.hash !== `#${route}`) {
-        history.pushState(null, "", `#${route}`);
+        history.pushState(null, "", routeURL(route));
     }
     navigate(route);
     afterNavigate(nav);

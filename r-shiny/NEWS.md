@@ -1,5 +1,9 @@
 # carbonite (development version)
 
+* `carbon_page()`'s navigation keeps the app's own address on Posit Connect
+  and Shiny Server, which give the page a `<base>` for the session's worker:
+  moving to another panel, or opening a nav link in a new tab, gave the
+  worker's URL (`/_w_<id>/#social`) instead of the app's (`/#social`).
 * Hovering a `carbon_select()` shows the chosen option's label, not its index
   (Carbon showed the value, which is the item's position).
 * `carbon_select()`, `carbon_dropdown()`, `carbon_combobox()`,
