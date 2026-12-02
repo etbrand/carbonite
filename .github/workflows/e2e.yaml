@@ -7,7 +7,7 @@ on:
   pull_request:
     paths: ["e2e/**", "srcjs/**", "r-shiny/**", "py-dash/**", "py-shiny/**", ".github/workflows/e2e.yaml"]
 
-name: e2e.yaml
+name: Browser tests
 
 permissions: read-all
 

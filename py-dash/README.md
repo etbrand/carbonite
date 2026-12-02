@@ -1,5 +1,7 @@
 # dash-carbonite
 
+<a href="https://github.com/etbrand/carbonite/actions/workflows/py-dash.yaml"><img src="https://github.com/etbrand/carbonite/actions/workflows/py-dash.yaml/badge.svg" alt="Tests"></a>
+
 IBM's [Carbon Design System](https://carbondesignsystem.com/) for
 [Dash](https://dash.plotly.com/). dash-carbonite wraps Carbon's official web
 components (`@carbon/web-components`) as Dash components.
@@ -57,7 +59,7 @@ theme, and switches to the dark theme in a browser set to dark mode. The same
 app is also built with [R Shiny](https://evan-brand-world-data-r-shiny.share.connect.posit.cloud/) and
 [Shiny for Python](https://evan-brand-world-data-py-shiny.share.connect.posit.cloud/).
 
-[![The World Data Dashboard's comparisons page in Carbon's dark theme: two indicator dropdowns and a bubble chart of countries](https://raw.githubusercontent.com/etbrand/carbonite/main/py-dash/docs/figures/demo-compare.webp)](https://evan-brand-world-data-py-dash.share.connect.posit.cloud/)
+<a href="https://evan-brand-world-data-py-dash.share.connect.posit.cloud/"><img src="https://raw.githubusercontent.com/etbrand/carbonite/main/py-dash/docs/figures/demo-compare.webp" alt="The World Data Dashboard's comparisons page in Carbon's dark theme: two indicator dropdowns and a bubble chart of countries" width="100%"></a>
 
 ## Components
 

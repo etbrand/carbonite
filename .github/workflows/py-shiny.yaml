@@ -6,7 +6,7 @@ on:
   pull_request:
     paths: ["py-shiny/**", "srcjs/**", ".github/workflows/py-shiny.yaml"]
 
-name: py-shiny.yaml
+name: Shiny for Python tests
 
 permissions: read-all
 

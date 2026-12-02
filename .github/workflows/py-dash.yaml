@@ -6,7 +6,7 @@ on:
   pull_request:
     paths: ["py-dash/**", "srcjs/**", ".github/workflows/py-dash.yaml"]
 
-name: py-dash.yaml
+name: Dash tests
 
 permissions: read-all
 

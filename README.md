@@ -2,6 +2,8 @@
 
 <!-- badges: start -->
 [![R-CMD-check](https://github.com/etbrand/carbonite/actions/workflows/R-CMD-check.yaml/badge.svg)](https://github.com/etbrand/carbonite/actions/workflows/R-CMD-check.yaml)
+[![Dash tests](https://github.com/etbrand/carbonite/actions/workflows/py-dash.yaml/badge.svg)](https://github.com/etbrand/carbonite/actions/workflows/py-dash.yaml)
+[![Shiny for Python tests](https://github.com/etbrand/carbonite/actions/workflows/py-shiny.yaml/badge.svg)](https://github.com/etbrand/carbonite/actions/workflows/py-shiny.yaml)
 <!-- badges: end -->
 
 IBM's [Carbon Design System](https://www.carbondesignsystem.com/) for
