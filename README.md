@@ -13,14 +13,14 @@ IBM's [Carbon Design System](https://www.carbondesignsystem.com/) for
 components (`@carbon/web-components`) as inputs, outputs and layouts, without
 managing JavaScript dependencies or CDN assets.
 
-[![World Data Dashboard, a carbonite app: a dark Carbon page with side navigation, headline figure tiles, tabs and a searchable table of countries](r-shiny/man/figures/README-demo-glance.webp)](https://evan-brand-world-data-r-shiny.share.connect.posit.cloud/)
+[![An animated walkthrough of the World Data Dashboard, a carbonite app: its overview page with headline figure tiles and a table of countries, then pages of charts of social and economic indicators and a comparison bubble chart, a search of the table for Brazil and its country profile in a modal, and finally the same overview in dark mode](pages/figures/demo-walkthrough.webp)](https://evan-brand-world-data-r-shiny.share.connect.posit.cloud/)
 
 *World Data Dashboard, built with carbonite in each framework:
 [R Shiny](https://evan-brand-world-data-r-shiny.share.connect.posit.cloud/),
 [Shiny for Python](https://evan-brand-world-data-py-shiny.share.connect.posit.cloud/) and
 [Dash](https://evan-brand-world-data-py-dash.share.connect.posit.cloud/)
 ([source](https://github.com/etbrand/world-data)). It uses Carbon's light theme, and switches to the
-dark theme in a browser set to dark mode, as in the screenshot above.*
+dark theme in a browser set to dark mode, as at the end of the animation.*
 
 <p>
   <a href="https://evan-brand-world-data-r-shiny.share.connect.posit.cloud/"><img src="r-shiny/man/figures/README-demo-economic.webp" width="49%" alt="The World Data Dashboard's economic indicators page in Carbon's light theme: a treemap of economies and a chart of inflation"></a>

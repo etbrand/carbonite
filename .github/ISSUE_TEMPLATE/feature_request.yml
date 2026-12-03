@@ -1,0 +1,36 @@
+name: Feature request
+description: A Carbon component, option or behaviour you'd like
+labels: ["enhancement"]
+body:
+  - type: textarea
+    id: what
+    attributes:
+      label: What would you like?
+      description: >
+        For a Carbon component carbonite doesn't wrap yet, a link to it on
+        https://carbondesignsystem.com/ helps.
+    validations:
+      required: true
+
+  - type: textarea
+    id: why
+    attributes:
+      label: What would you use it for?
+
+  - type: dropdown
+    id: package
+    attributes:
+      label: Packages
+      description: Which packages would you use it in?
+      multiple: true
+      options:
+        - R (carbonite)
+        - Shiny for Python (shiny-carbonite)
+        - Dash (dash-carbonite)
+
+  - type: checkboxes
+    id: help
+    attributes:
+      label: Contributing
+      options:
+        - label: I'd like to help build it (see CONTRIBUTING.md)

@@ -1,0 +1,5 @@
+blank_issues_enabled: true
+contact_links:
+  - name: Documentation
+    url: https://etbrand.github.io/carbonite/
+    about: Guides and the reference for the R, Shiny for Python and Dash packages.
